@@ -5,6 +5,7 @@ export default {
   dutyStationPresetName: 'Duty Station',
   validationTitle: 'Validation',
   validationNameRequiredMsg: 'Please enter a zone name.',
+  validationMemberRequiredMsg: 'Choose at least one child for this zone, otherwise no phone will receive it.',
   deleteZoneTitle: 'Delete Zone',
   deleteZoneMsg: 'Remove "{{name}}" geofence?',
   cancelButton: 'Cancel',

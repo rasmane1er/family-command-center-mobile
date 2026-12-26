@@ -1,17 +1,13 @@
-import React, { useEffect, useState, useCallback, useRef } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import {
   Alert,
-  Image,
   ActivityIndicator,
-  FlatList,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
-import * as FileSystem from 'expo-file-system';
-import * as Sharing from 'expo-sharing';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -68,119 +64,15 @@ export function ChildDeviceDetailScreen({ navigation, route }: any) {
   const pendingCommands = useGuardianStore((s) => s.pendingCommands);
   const hydrate = useGuardianStore((s) => s.hydrate);
   const removeDevice = useGuardianStore((s) => s.removeDevice);
-  const streamingDeviceId = useGuardianStore((s) => s.streamingDeviceId);
-  const setStreamingDeviceId = useGuardianStore((s) => s.setStreamingDeviceId);
 
   const [repairCode, setRepairCode] = useState<string | null>(null);
   const [repairing, setRepairing] = useState(false);
-
-  // Screenshot / live view state
-  const [screenshot, setScreenshot] = useState<string | null>(null);
-  const [screenshotAt, setScreenshotAt] = useState<string | null>(null);
-  const [screenshotLoading, setScreenshotLoading] = useState(false);
-  // liveViewActive is derived from the store so it persists across navigations
-  const liveViewActive = streamingDeviceId === deviceId;
-  const liveViewInterval = useRef<ReturnType<typeof setInterval> | null>(null);
-
-  // Web filter toggle — initialised from server state and kept in sync
-  const [webFilterOn, setWebFilterOn] = useState(false);
 
   // Notification feed state
   const [notifications, setNotifications] = useState<
     { id: string; packageName: string; title: string; text: string; receivedAt: string }[]
   >([]);
   const [notifLoading, setNotifLoading] = useState(false);
-
-  const fetchScreenshot = useCallback(async () => {
-    if (!deviceId) return;
-    try {
-      const { apiRequest } = await import('../../../api/client');
-      const res = await apiRequest(`/guardian/devices/${deviceId}/screenshot`) as { jpeg: string | null; capturedAt: string | null };
-      if (res.jpeg) {
-        setScreenshot(res.jpeg);
-        setScreenshotAt(res.capturedAt);
-      }
-    } catch { /* silent */ }
-  }, [deviceId]);
-
-  const handleTakeScreenshot = useCallback(async () => {
-    if (!deviceId) return;
-    setScreenshotLoading(true);
-    const sentAt = Date.now();
-    sendCommand(deviceId, 'take_screenshot');
-    // Poll every 2s for up to 30s — child may need to grant screen capture permission first
-    const poll = async () => {
-      try {
-        const { apiRequest } = await import('../../../api/client');
-        const res = await apiRequest(`/guardian/devices/${deviceId}/screenshot`) as { jpeg: string | null; capturedAt: string | null };
-        if (res.jpeg && res.capturedAt && new Date(res.capturedAt).getTime() >= sentAt) {
-          setScreenshot(res.jpeg);
-          setScreenshotAt(res.capturedAt);
-          setScreenshotLoading(false);
-          return true;
-        }
-      } catch { /* retry */ }
-      return false;
-    };
-    for (let i = 0; i < 15; i++) {
-      await new Promise(r => setTimeout(r, 2000));
-      if (await poll()) return;
-    }
-    setScreenshotLoading(false);
-  }, [deviceId, sendCommand]);
-
-  const toggleLiveView = useCallback(async () => {
-    if (!deviceId) return;
-    if (liveViewActive) {
-      sendCommand(deviceId, 'stop_screen_stream');
-      if (liveViewInterval.current) clearInterval(liveViewInterval.current);
-      liveViewInterval.current = null;
-      setStreamingDeviceId(null);
-    } else {
-      sendCommand(deviceId, 'start_screen_stream', { intervalMs: 1500 });
-      setStreamingDeviceId(deviceId);
-      // Poll for frames every 1.5s
-      liveViewInterval.current = setInterval(fetchScreenshot, 1500);
-    }
-  }, [deviceId, liveViewActive, sendCommand, fetchScreenshot, setStreamingDeviceId]);
-
-  const handleSaveScreenshot = useCallback(async () => {
-    if (!screenshot || !deviceId) return;
-    try {
-      const filename = `child_screenshot_${Date.now()}.jpg`;
-      const path = `${FileSystem.cacheDirectory}${filename}`;
-      await FileSystem.writeAsStringAsync(path, screenshot, {
-        encoding: FileSystem.EncodingType.Base64,
-      });
-      // Share sheet lets guardian save to Photos, Files, AirDrop, etc.
-      const canShare = await Sharing.isAvailableAsync();
-      if (canShare) {
-        await Sharing.shareAsync(path, { mimeType: 'image/jpeg', dialogTitle: 'Save Screenshot' });
-      }
-      // Delete from server after sharing so it doesn't persist there
-      try {
-        const { apiRequest } = await import('../../../api/client');
-        await apiRequest(`/guardian/devices/${deviceId}/screenshot`, { method: 'DELETE' });
-      } catch { /* non-fatal */ }
-      setScreenshot(null);
-      setScreenshotAt(null);
-    } catch {
-      Alert.alert('Error', 'Could not save screenshot.');
-    }
-  }, [screenshot, deviceId]);
-
-  // Resume polling if live view was active when we navigated back
-  useEffect(() => {
-    if (liveViewActive && !liveViewInterval.current) {
-      liveViewInterval.current = setInterval(fetchScreenshot, 1500);
-    }
-    return () => {
-      if (liveViewInterval.current) {
-        clearInterval(liveViewInterval.current);
-        liveViewInterval.current = null;
-      }
-    };
-  }, [liveViewActive]);
 
   const fetchNotifications = useCallback(async () => {
     if (!deviceId) return;
@@ -198,7 +90,6 @@ export function ChildDeviceDetailScreen({ navigation, route }: any) {
 
   useEffect(() => {
     fetchNotifications();
-    fetchScreenshot();
   }, [deviceId]);
 
   const handleRepair = useCallback(async () => {
@@ -220,13 +111,7 @@ export function ChildDeviceDetailScreen({ navigation, route }: any) {
 
   const device = devices.find((d) => d.id === deviceId);
   const member = members.find((m) => m.id === device?.memberId);
-
-  // Sync web filter toggle from server-side device state (single source of truth)
-  useEffect(() => {
-    if (device?.webFilterEnabled !== undefined) {
-      setWebFilterOn(device.webFilterEnabled);
-    }
-  }, [device?.webFilterEnabled]);
+  const webFilterOn = !!device?.webFilterEnabled;
 
   if (!device) {
     return (
@@ -279,6 +164,7 @@ export function ChildDeviceDetailScreen({ navigation, route }: any) {
       | 'bedtime_on'
       | 'bedtime_off'
       | 'location_request'
+      | 'ring_device'
   ) => {
     const labels: Record<string, string> = {
       lock: 'Lock Device',
@@ -288,6 +174,7 @@ export function ChildDeviceDetailScreen({ navigation, route }: any) {
       bedtime_on: 'Enable Bedtime',
       bedtime_off: 'Disable Bedtime',
       location_request: 'Request Location Update',
+      ring_device: 'Ring Phone',
     };
 
     Alert.alert(
@@ -321,6 +208,7 @@ export function ChildDeviceDetailScreen({ navigation, route }: any) {
     executed: { icon: 'checkmark-circle', label: 'Delivered', color: '#22C55E' },
     failed: { icon: 'alert-circle', label: 'Not delivered', color: '#EF4444' },
     expired: { icon: 'alert-circle', label: 'Not delivered', color: '#EF4444' },
+    unconfirmed: { icon: 'help-circle', label: t('family.screens.guardianCommands.notConfirmed'), color: '#F59E0B' },
   } as const)[lastCommand.status];
 
   const platformLabel = device.platform === 'ios' ? 'iOS' : 'Android';
@@ -524,13 +412,13 @@ export function ChildDeviceDetailScreen({ navigation, route }: any) {
 
             <View style={styles.commandsRow}>
               {[
-                (device.status === 'restricted' || (device.status as string) === 'locked')
+                device.controlMode === 'locked'
                   ? { label: 'Unlock', icon: 'lock-open', color: colors.success, cmd: 'unlock' as const }
                   : { label: 'Lock', icon: 'lock-closed', color: colors.danger, cmd: 'lock' as const },
-                device.status === 'school_mode'
+                device.controlMode === 'school'
                   ? { label: 'School ✓', icon: 'school', color: '#2980B9', cmd: 'school_off' as const }
                   : { label: 'School', icon: 'school', color: '#2980B9', cmd: 'school_on' as const },
-                device.status === 'bedtime'
+                device.controlMode === 'bedtime'
                   ? { label: 'Bedtime ✓', icon: 'moon', color: '#6A1B9A', cmd: 'bedtime_off' as const }
                   : { label: 'Bedtime', icon: 'moon', color: '#6A1B9A', cmd: 'bedtime_on' as const },
                 {
@@ -539,6 +427,10 @@ export function ChildDeviceDetailScreen({ navigation, route }: any) {
                   color: colors.success,
                   cmd: 'location_request' as const,
                 },
+                // An iPhone's silent switch would mute it, so only offered for Android.
+                ...(device.platform === 'android'
+                  ? [{ label: 'Ring', icon: 'volume-high', color: colors.warning, cmd: 'ring_device' as const }]
+                  : []),
               ].map((item) => (
                 <Pressable accessibilityRole="button"
                   key={item.cmd}
@@ -762,101 +654,6 @@ export function ChildDeviceDetailScreen({ navigation, route }: any) {
               )}
             </View>
 
-            {/* ── Remote Screenshot / Live View ── */}
-            <View style={[styles.card, shadows.card]}>
-              <View style={styles.cardHeader}>
-                <Ionicons name="phone-portrait" size={18} color="#2980B9" />
-                <Text style={styles.cardTitle}>Remote Screen</Text>
-                {liveViewActive && device.platform !== 'ios' && (
-                  <View style={styles.liveBadge}>
-                    <View style={styles.liveDot} />
-                    <Text style={styles.liveBadgeText}>LIVE</Text>
-                  </View>
-                )}
-              </View>
-
-              {device.platform === 'ios' ? (
-                <View style={styles.iosScreenNote}>
-                  <Ionicons name="lock-closed-outline" size={28} color={colors.textMuted} />
-                  <Text style={styles.iosScreenNoteTitle}>Not available on iOS</Text>
-                  <Text style={styles.iosScreenNoteText}>
-                    Apple's iOS sandbox prevents silent screen capture from third-party apps.
-                    Use the Screen Time data above to monitor app usage.
-                  </Text>
-                  <Pressable accessibilityRole="button"
-                    style={[styles.screenshotBtn, { marginTop: 12, alignSelf: 'stretch' }]}
-                    onPress={() => sendCommand(device.id, 'open_app_picker')}
-                  >
-                    <Ionicons name="apps-outline" size={16} color={colors.primary} />
-                    <Text style={styles.screenshotBtnText}>Pick Apps to Block (on child device)</Text>
-                  </Pressable>
-                </View>
-              ) : (
-                <>
-                  {screenshot ? (
-                    <View>
-                      <Image
-                        source={{ uri: `data:image/jpeg;base64,${screenshot}` }}
-                        style={styles.screenshotImg}
-                        resizeMode="contain"
-                      />
-                      {screenshotAt && (
-                        <Text style={styles.coordSubText}>
-                          Captured {formatLastSeen(screenshotAt)}{liveViewActive ? ' · Live' : ''}
-                        </Text>
-                      )}
-                    </View>
-                  ) : (
-                    <Text style={styles.noLocationText}>No screenshot yet</Text>
-                  )}
-
-                  {/* Action buttons row */}
-                  <View style={styles.screenshotActions}>
-                    <Pressable accessibilityRole="button"
-                      style={[styles.screenshotBtn, { flex: 1 }]}
-                      onPress={handleTakeScreenshot}
-                      disabled={screenshotLoading || liveViewActive}
-                    >
-                      {screenshotLoading
-                        ? <ActivityIndicator size="small" color={colors.primary} />
-                        : <Ionicons name="camera" size={16} color={liveViewActive ? colors.textMuted : colors.primary} />
-                      }
-                      <Text style={[styles.screenshotBtnText, liveViewActive && { color: colors.textMuted }]}>
-                        {screenshotLoading ? 'Capturing…' : 'Screenshot'}
-                      </Text>
-                    </Pressable>
-
-                    <Pressable accessibilityRole="button"
-                      style={[
-                        styles.screenshotBtn,
-                        { flex: 1, backgroundColor: liveViewActive ? colors.danger + '18' : colors.background },
-                      ]}
-                      onPress={toggleLiveView}
-                    >
-                      <Ionicons
-                        name={liveViewActive ? 'stop-circle' : 'videocam'}
-                        size={16}
-                        color={liveViewActive ? colors.danger : '#2980B9'}
-                      />
-                      <Text style={[styles.screenshotBtnText, { color: liveViewActive ? colors.danger : '#2980B9' }]}>
-                        {liveViewActive ? 'Stop Live' : 'Live View'}
-                      </Text>
-                    </Pressable>
-
-                    {screenshot && (
-                      <Pressable accessibilityRole="button"
-                        style={[styles.screenshotBtn, { flex: 1 }]}
-                        onPress={handleSaveScreenshot}
-                      >
-                        <Ionicons name="download-outline" size={16} color={colors.success} />
-                        <Text style={[styles.screenshotBtnText, { color: colors.success }]}>Save</Text>
-                      </Pressable>
-                    )}
-                  </View>
-                </>
-              )}
-            </View>
-
             {/* ── Web Filter ── */}
             <View style={[styles.card, shadows.card]}>
               <View style={styles.cardHeader}>
@@ -871,13 +668,11 @@ export function ChildDeviceDetailScreen({ navigation, route }: any) {
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
                 <Pressable accessibilityRole="button"
                   style={[
-                    styles.screenshotBtn,
+                    styles.filterBtn,
                     { flex: 1, backgroundColor: webFilterOn ? '#E8F5E9' : undefined },
                   ]}
                   onPress={() => {
-                    const next = !webFilterOn;
-                    setWebFilterOn(next);
-                    if (next) {
+                    if (!webFilterOn) {
                       sendCommand(device.id, 'web_filter_on', {
                         categories: ['adult', 'violence', 'gambling'],
                       });
@@ -891,7 +686,7 @@ export function ChildDeviceDetailScreen({ navigation, route }: any) {
                     size={16}
                     color={webFilterOn ? '#16A085' : colors.textMuted}
                   />
-                  <Text style={[styles.screenshotBtnText, webFilterOn && { color: '#16A085' }]}>
+                  <Text style={[styles.filterBtnText, webFilterOn && { color: '#16A085' }]}>
                     {webFilterOn ? 'Web Filter ON' : 'Enable Web Filter'}
                   </Text>
                 </Pressable>
@@ -1382,21 +1177,7 @@ const styles = StyleSheet.create({
     color: colors.text,
   },
 
-  screenshotImg: {
-    width: '100%',
-    height: 220,
-    borderRadius: 10,
-    backgroundColor: '#000',
-    marginBottom: 6,
-  },
-
-  screenshotActions: {
-    flexDirection: 'row',
-    gap: 8,
-    marginTop: 12,
-  },
-
-  screenshotBtn: {
+  filterBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -1407,52 +1188,10 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
   },
 
-  screenshotBtnText: {
+  filterBtnText: {
     fontSize: 12,
     fontWeight: '700',
     color: colors.primary,
-  },
-
-  iosScreenNote: {
-    alignItems: 'center',
-    paddingVertical: 20,
-    gap: 8,
-  },
-  iosScreenNoteTitle: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: colors.textMuted,
-  },
-  iosScreenNoteText: {
-    fontSize: 12,
-    color: colors.textMuted,
-    textAlign: 'center',
-    lineHeight: 18,
-    paddingHorizontal: 8,
-  },
-
-  liveBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    backgroundColor: colors.danger + '18',
-    paddingVertical: 4,
-    paddingHorizontal: 8,
-    borderRadius: 999,
-  },
-
-  liveDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: colors.danger,
-  },
-
-  liveBadgeText: {
-    fontSize: 10,
-    fontWeight: '800',
-    color: colors.danger,
-    letterSpacing: 1,
   },
 
   notifRow: {

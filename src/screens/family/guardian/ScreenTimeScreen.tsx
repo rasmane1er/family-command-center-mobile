@@ -4,7 +4,6 @@ import {
   Alert,
   FlatList,
   Modal,
-  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -17,7 +16,6 @@ import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { GuardianNative } from '../../../native/GuardianNative';
 import { useGuardianStore } from '../../../store/useGuardianStore';
 import { useAuthStore } from '../../../store/useAuthStore';
 import { useFamilyStore } from '../../../store/useFamilyStore';
@@ -110,6 +108,7 @@ export function ScreenTimeScreen({ navigation }: any) {
   const updateScreenTimeRule = useGuardianStore((s) => s.updateScreenTimeRule);
   const removeScreenTimeRule = useGuardianStore((s) => s.removeScreenTimeRule);
   const devices = useGuardianStore((s) => s.devices);
+  const sendCommand = useGuardianStore((s) => s.sendCommand);
 
   const members = useFamilyStore((s) => s.members);
   const family = useFamilyStore((s) => s.family);
@@ -124,18 +123,13 @@ export function ScreenTimeScreen({ navigation }: any) {
   const [dtDays, setDtDays] = useState<DayOfWeek[]>(ALL_DAYS);
 
   const [appInput, setAppInput] = useState('');
-  const [blockedMode, setBlockedMode] = useState(true);
 
   // Installed apps picker state
   const [installedApps, setInstalledApps] = useState<{ packageName: string; label: string }[]>([]);
   const [appsLoading, setAppsLoading] = useState(false);
   const [appsSearch, setAppsSearch] = useState('');
 
-  const [iosPickerResult, setIosPickerResult] = useState<{
-    applicationCount: number;
-    categoryCount: number;
-  } | null>(null);
-  const [iosPickerLoading, setIosPickerLoading] = useState(false);
+  const [iosPickerSending, setIosPickerSending] = useState(false);
 
   const childMembers = members.filter((m) => m.role === 'child');
   const activeMemberId = selectedMemberId ?? childMembers[0]?.id ?? null;
@@ -169,19 +163,11 @@ export function ScreenTimeScreen({ navigation }: any) {
 
   const handleToggleApp = (pkg: string, currentlyBlocked: boolean) => {
     const rid = ensureRule();
-    if (blockedMode) {
-      const existing = memberRule?.blockedApps ?? [];
-      const next = currentlyBlocked
-        ? existing.filter((a) => a !== pkg)
-        : [...existing, pkg];
-      updateScreenTimeRule(rid, { blockedApps: next });
-    } else {
-      const existing = memberRule?.allowedApps ?? [];
-      const next = currentlyBlocked
-        ? existing.filter((a) => a !== pkg)
-        : [...existing, pkg];
-      updateScreenTimeRule(rid, { allowedApps: next });
-    }
+    const existing = memberRule?.blockedApps ?? [];
+    const next = currentlyBlocked
+      ? existing.filter((a) => a !== pkg)
+      : [...existing, pkg];
+    updateScreenTimeRule(rid, { blockedApps: next });
   };
 
   const ensureRule = (): string => {
@@ -296,66 +282,48 @@ export function ScreenTimeScreen({ navigation }: any) {
     const rid = ensureRule();
     const pkg = resolvePackageName(appInput);
 
-    if (blockedMode) {
-      const existing = memberRule?.blockedApps ?? [];
-      if (existing.includes(pkg)) { setAppInput(''); setShowAddApp(false); return; }
-      updateScreenTimeRule(rid, {
-        blockedApps: [...existing, pkg],
-      });
-    } else {
-      const existing = memberRule?.allowedApps ?? [];
-      updateScreenTimeRule(rid, {
-        allowedApps: [...existing, pkg],
-      });
-    }
+    const existing = memberRule?.blockedApps ?? [];
+    if (existing.includes(pkg)) { setAppInput(''); setShowAddApp(false); return; }
+    updateScreenTimeRule(rid, {
+      blockedApps: [...existing, pkg],
+    });
 
     setAppInput('');
     setShowAddApp(false);
   };
 
-  const handleRemoveApp = (pkg: string, type: 'blocked' | 'allowed') => {
+  const handleRemoveApp = (pkg: string) => {
     if (!memberRule) return;
 
-    if (type === 'blocked') {
-      updateScreenTimeRule(memberRule.id, {
-        blockedApps: memberRule.blockedApps.filter((a) => a !== pkg),
-      });
-    } else {
-      updateScreenTimeRule(memberRule.id, {
-        allowedApps: memberRule.allowedApps.filter((a) => a !== pkg),
-      });
-    }
+    updateScreenTimeRule(memberRule.id, {
+      blockedApps: memberRule.blockedApps.filter((a) => a !== pkg),
+    });
   };
 
+  // Apple's picker (and the restrictions it sets) only exist on the phone being
+  // restricted, so for an iOS child both actions are sent to that device.
   const handleIOSPickApps = async () => {
-    setIosPickerLoading(true);
-
-    try {
-      const result = await GuardianNative.presentAppPicker();
-
-      if (!result.cancelled) {
-        setIosPickerResult({
-          applicationCount: result.applicationCount,
-          categoryCount: result.categoryCount,
-        });
-      }
-    } catch (e: any) {
-      Alert.alert(t('common.error'), e?.message ?? t('common.errorOpeningApp'));
-    } finally {
-      setIosPickerLoading(false);
-    }
+    if (!activeDevice) return;
+    setIosPickerSending(true);
+    const sent = await sendCommand(activeDevice.id, 'open_app_picker');
+    setIosPickerSending(false);
+    // A failed send is already reported by the store.
+    if (!sent) return;
+    const values = { name: activeMember?.name ?? '', device: activeDevice.deviceName };
+    Alert.alert(
+      t('family.screens.screenTime.iosFinishTitle', values),
+      t('family.screens.screenTime.iosFinishMsg', values),
+    );
   };
 
-  const handleIOSClearRestrictions = async () => {
+  const handleIOSClearRestrictions = () => {
+    if (!activeDevice) return;
     Alert.alert(t('common.clearTitle'), t('common.clearConfirmMsg'), [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Clear',
         style: 'destructive',
-        onPress: async () => {
-          await GuardianNative.clearRestrictions();
-          setIosPickerResult(null);
-        },
+        onPress: () => { sendCommand(activeDevice.id, 'clear_app_restrictions'); },
       },
     ]);
   };
@@ -367,7 +335,6 @@ export function ScreenTimeScreen({ navigation }: any) {
     memberRule?.scheduledDowntime.filter((d) => d.isActive).length ?? 0;
 
   const blockedCount = memberRule?.blockedApps.length ?? 0;
-  const allowedCount = memberRule?.allowedApps.length ?? 0;
 
   const screenHeader = (
     <LinearGradient
@@ -635,7 +602,6 @@ export function ScreenTimeScreen({ navigation }: any) {
 
                   <Pressable accessibilityRole="button"
                     onPress={() => {
-                      setBlockedMode(true);
                       setAppsSearch('');
                       setShowAddApp(true);
                       loadInstalledApps();
@@ -663,7 +629,7 @@ export function ScreenTimeScreen({ navigation }: any) {
                     <Text style={styles.appChipText} numberOfLines={1}>
                       {pkg}
                     </Text>
-                    <Pressable accessibilityRole="button" onPress={() => handleRemoveApp(pkg, 'blocked')}>
+                    <Pressable accessibilityRole="button" onPress={() => handleRemoveApp(pkg)}>
                       <Ionicons
                         name="close-circle"
                         size={16}
@@ -674,115 +640,41 @@ export function ScreenTimeScreen({ navigation }: any) {
                 ))}
               </View>
 
-              {Platform.OS === 'ios' && (
+              {activeDevice?.platform === 'ios' && (
                 <View style={[styles.card, shadows.card]}>
                   <View style={styles.cardHeader}>
                     <Ionicons name="phone-portrait" size={18} color="#007AFF" />
-                    <Text style={styles.cardTitle}>iOS App Restrictions</Text>
+                    <Text style={styles.cardTitle}>{t('family.screens.screenTime.iosRestrictionsTitle')}</Text>
                   </View>
 
                   <Text style={styles.emptyHint}>
-                    Use Apple's Screen Time picker to visually select apps to block.
-                    Requires Family Controls authorization.
+                    {t('family.screens.screenTime.iosRestrictionsHint', { name: activeMember?.name ?? '' })}
                   </Text>
-
-                  {iosPickerResult &&
-                  (iosPickerResult.applicationCount > 0 ||
-                    iosPickerResult.categoryCount > 0) ? (
-                    <View style={styles.iosResultRow}>
-                      <Ionicons
-                        name="checkmark-circle"
-                        size={16}
-                        color={colors.success}
-                      />
-                      <Text style={styles.iosResultText}>
-                        {iosPickerResult.applicationCount} app
-                        {iosPickerResult.applicationCount !== 1 ? 's' : ''}{' '}
-                        selected
-                        {iosPickerResult.categoryCount > 0
-                          ? `, ${iosPickerResult.categoryCount} categor${
-                              iosPickerResult.categoryCount !== 1 ? 'ies' : 'y'
-                            }`
-                          : ''}
-                      </Text>
-                    </View>
-                  ) : null}
 
                   <Pressable accessibilityRole="button"
                     style={[
                       styles.saveBtn,
                       styles.iosPickerBtn,
-                      iosPickerLoading && { opacity: 0.6 },
+                      iosPickerSending && { opacity: 0.6 },
                     ]}
                     onPress={handleIOSPickApps}
-                    disabled={iosPickerLoading}
+                    disabled={iosPickerSending}
                   >
                     <Text style={styles.saveBtnText}>
-                      {iosPickerLoading ? 'Opening Picker…' : 'Choose Apps to Block'}
+                      {iosPickerSending
+                        ? t('family.screens.screenTime.iosSending')
+                        : t('family.screens.screenTime.iosChooseApps')}
                     </Text>
                   </Pressable>
-
-                  {iosPickerResult && (
-                    <Pressable accessibilityRole="button"
-                      style={[styles.cancelBtn, { marginTop: 10 }]}
-                      onPress={handleIOSClearRestrictions}
-                    >
-                      <Text style={styles.cancelBtnText}>Clear Restrictions</Text>
-                    </Pressable>
-                  )}
-                </View>
-              )}
-
-              <View style={[styles.card, shadows.card]}>
-                <View style={styles.cardHeaderRow}>
-                  <View style={styles.cardHeader}>
-                    <Ionicons
-                      name="checkmark-circle"
-                      size={18}
-                      color={colors.success}
-                    />
-                    <Text style={styles.cardTitle}>Allowed Apps Only</Text>
-                  </View>
 
                   <Pressable accessibilityRole="button"
-                    onPress={() => {
-                      setBlockedMode(false);
-                      setAppsSearch('');
-                      setShowAddApp(true);
-                      loadInstalledApps();
-                    }}
-                    style={styles.smallAddBtn}
+                    style={[styles.cancelBtn, { marginTop: 10 }]}
+                    onPress={handleIOSClearRestrictions}
                   >
-                    <Ionicons name="add" size={18} color={colors.primary} />
+                    <Text style={styles.cancelBtnText}>{t('family.screens.screenTime.iosClearRestrictions')}</Text>
                   </Pressable>
                 </View>
-
-                <Text style={styles.emptyHint}>
-                  {(memberRule?.allowedApps ?? []).length === 0
-                    ? 'Empty = all apps allowed. Add package names to restrict to specific apps only.'
-                    : `${allowedCount} apps on allowlist`}
-                </Text>
-
-                {(memberRule?.allowedApps ?? []).map((pkg) => (
-                  <View key={pkg} style={styles.appChipRow}>
-                    <Ionicons
-                      name="checkmark-circle-outline"
-                      size={14}
-                      color={colors.success}
-                    />
-                    <Text style={styles.appChipText} numberOfLines={1}>
-                      {pkg}
-                    </Text>
-                    <Pressable accessibilityRole="button" onPress={() => handleRemoveApp(pkg, 'allowed')}>
-                      <Ionicons
-                        name="close-circle"
-                        size={16}
-                        color={colors.danger}
-                      />
-                    </Pressable>
-                  </View>
-                ))}
-              </View>
+              )}
             </ScrollView>
           )}
         </CollapsibleHeader>
@@ -867,9 +759,7 @@ export function ScreenTimeScreen({ navigation }: any) {
         <View style={styles.modal}>
           <View style={styles.modalHandle} />
           <View style={styles.pickerHeader}>
-            <Text style={styles.modalTitle}>
-              {blockedMode ? 'Block Apps' : 'Allow Apps'}
-            </Text>
+            <Text style={styles.modalTitle}>Block Apps</Text>
             <Pressable accessibilityRole="button" onPress={() => setShowAddApp(false)} style={styles.pickerClose}>
               <Ionicons name="close" size={22} color={colors.text} />
             </Pressable>
@@ -907,7 +797,7 @@ export function ScreenTimeScreen({ navigation }: any) {
                 placeholderTextColor={colors.textMuted}
               />
               <Pressable accessibilityRole="button" style={[styles.saveBtn, { marginHorizontal: 16, marginTop: 12 }]} onPress={handleAddApp}>
-                <Text style={styles.saveBtnText}>{blockedMode ? 'Block App' : 'Add to Allowlist'}</Text>
+                <Text style={styles.saveBtnText}>Block App</Text>
               </Pressable>
             </View>
           ) : (
@@ -921,19 +811,17 @@ export function ScreenTimeScreen({ navigation }: any) {
               style={{ flex: 1 }}
               contentContainerStyle={{ paddingBottom: 40 }}
               renderItem={({ item }) => {
-                const isBlocked = blockedMode
-                  ? (memberRule?.blockedApps ?? []).includes(item.packageName)
-                  : (memberRule?.allowedApps ?? []).includes(item.packageName);
+                const isBlocked = (memberRule?.blockedApps ?? []).includes(item.packageName);
                 return (
                   <Pressable accessibilityRole="button"
                     style={styles.appPickerRow}
                     onPress={() => handleToggleApp(item.packageName, isBlocked)}
                   >
-                    <View style={[styles.appPickerIcon, { backgroundColor: isBlocked ? (blockedMode ? '#fef2f2' : '#f0fdf4') : '#f5f5f5' }]}>
+                    <View style={[styles.appPickerIcon, { backgroundColor: isBlocked ? '#fef2f2' : '#f5f5f5' }]}>
                       <Ionicons
-                        name={isBlocked ? (blockedMode ? 'ban' : 'checkmark-circle') : 'apps-outline'}
+                        name={isBlocked ? 'ban' : 'apps-outline'}
                         size={20}
-                        color={isBlocked ? (blockedMode ? colors.danger : colors.success) : colors.textMuted}
+                        color={isBlocked ? colors.danger : colors.textMuted}
                       />
                     </View>
                     <View style={{ flex: 1 }}>
@@ -944,7 +832,7 @@ export function ScreenTimeScreen({ navigation }: any) {
                       <Ionicons
                         name="checkmark-circle"
                         size={20}
-                        color={blockedMode ? colors.danger : colors.success}
+                        color={colors.danger}
                       />
                     )}
                   </Pressable>
@@ -1314,19 +1202,6 @@ const styles = StyleSheet.create({
 
   iosPickerBtn: {
     marginTop: 14,
-  },
-
-  iosResultRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    marginTop: 10,
-  },
-
-  iosResultText: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: colors.success,
   },
 
   modal: {

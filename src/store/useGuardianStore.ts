@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import { Alert } from 'react-native';
+import i18n from 'i18next';
 import { mmkvStorage } from '../storage/mmkvStorage';
 import { captureError } from '../config/sentry';
 
@@ -40,9 +41,21 @@ function trimPendingCommands(commands: GuardianCommand[]): GuardianCommand[] {
 // whether the child device actually got it.
 const COMMAND_POLL_INTERVAL_MS = 3000;
 const COMMAND_POLL_MAX_ATTEMPTS = 20; // ~60s — long enough to cover a normal poll/push round-trip
-async function pollCommandResolution(serverCommandId: string, localId: string): Promise<void> {
-  for (let attempt = 0; attempt < COMMAND_POLL_MAX_ATTEMPTS; attempt++) {
+// The child only acks open_app_picker once someone has finished choosing apps
+// on that phone, so wait longer for it.
+const APP_PICKER_POLL_MAX_ATTEMPTS = 100; // ~5 min
+
+async function pollCommandResolution(serverCommandId: string, localId: string, deviceOffline: boolean): Promise<void> {
+  const findLocal = () => useGuardianStore.getState().pendingCommands.find((c) => c.id === localId);
+  const sent = findLocal();
+  if (!sent) return;
+  const isAppPicker = sent.type === 'open_app_picker';
+  const maxAttempts = isAppPicker ? APP_PICKER_POLL_MAX_ATTEMPTS : COMMAND_POLL_MAX_ATTEMPTS;
+
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
     await new Promise((resolve) => setTimeout(resolve, COMMAND_POLL_INTERVAL_MS));
+    // Entry gone (stores reset on sign-out) — nothing left to report on.
+    if (!findLocal()) return;
     try {
       const { command } = await guardianService.fetchCommandStatus(serverCommandId);
       if (command.status === 'executed') {
@@ -51,6 +64,8 @@ async function pollCommandResolution(serverCommandId: string, localId: string): 
       }
       if (command.status === 'failed' || command.status === 'expired') {
         useGuardianStore.getState().markCommandFailed(localId);
+        await resyncDevices();
+        alertCommandProblem('failed', sent.deviceId, sent.type);
         return;
       }
       // still 'pending' — keep polling
@@ -58,8 +73,62 @@ async function pollCommandResolution(serverCommandId: string, localId: string): 
       // transient network/API error — keep trying until the attempt cap
     }
   }
-  // Gave up without a resolution — leave the entry as 'pending'. That's
-  // honest: the device may still be offline, not a definite failure.
+
+  // Gave up without a resolution. Not a definite failure (the command stays
+  // queued server-side), but it must not read "Sending…" forever.
+  useGuardianStore.setState((s) => ({
+    pendingCommands: s.pendingCommands.map((c) => (c.id === localId ? { ...c, status: 'unconfirmed' } : c)),
+  }));
+  await resyncDevices();
+  // Already told at send time: "queued" for an unreachable device, or "finish
+  // on the child's phone" for the app picker.
+  if (!deviceOffline && !isAppPicker) alertCommandProblem('unconfirmed', sent.deviceId, sent.type);
+}
+
+// Re-reads device state so optimistic values don't outlive a failed command.
+async function resyncDevices(): Promise<void> {
+  try {
+    await useGuardianStore.getState().refreshDevices();
+  } catch {
+    // offline — the next hydrate() will catch up
+  }
+}
+
+function alertCommandProblem(kind: 'failed' | 'unconfirmed', deviceId: string, type: string): void {
+  const tr = (key: string, options?: Record<string, unknown>) =>
+    i18n.t(`family.screens.guardianCommands.${key}`, { ns: 'family', ...options }) as string;
+  const device = useGuardianStore.getState().devices.find((d) => d.id === deviceId);
+  const values = {
+    command: tr(`types.${type}`, { defaultValue: type }),
+    device: device?.deviceName ?? tr('unknownDevice'),
+  };
+  Alert.alert(tr(`${kind}Title`), tr(`${kind}Msg`, values));
+}
+
+// The device fields a command is expected to change, applied before the server
+// or the child has answered.
+function optimisticDevicePatch(type: string): Partial<ChildDevice> | undefined {
+  switch (type) {
+    case 'lock': return { status: 'restricted', controlMode: 'locked' };
+    case 'school_on': return { status: 'school_mode', controlMode: 'school' };
+    case 'bedtime_on': return { status: 'bedtime', controlMode: 'bedtime' };
+    case 'unlock':
+    case 'school_off':
+    case 'bedtime_off': return { status: 'online', controlMode: 'normal' };
+    case 'web_filter_on': return { webFilterEnabled: true };
+    case 'web_filter_off': return { webFilterEnabled: false };
+    default: return undefined;
+  }
+}
+
+// A command sent to an unreachable phone doesn't make it reachable, so
+// 'offline' is never optimistically overwritten.
+function applyDevicePatch(device: ChildDevice, patch: Partial<ChildDevice>): ChildDevice {
+  return {
+    ...device,
+    ...patch,
+    status: device.status === 'offline' ? 'offline' : patch.status ?? device.status,
+  };
 }
 
 // appUsage currently has no callers anywhere in the app (reporting-only,
@@ -71,23 +140,32 @@ const MAX_APP_USAGE = 1000;
 // `geo-${Date.now()}`) and, in a few places (ScreenTimeScreen's
 // `ensureRule()`), immediately chain an update against that same id in the
 // same synchronous tick — before the backend create request could possibly
-// have resolved. So local ids are never swapped for server ids once
-// assigned; instead each in-flight create's real server id is tracked here
-// and resolved lazily by any update/delete that targets it while the create
-// is still pending. Rows loaded via hydrate() already carry their real
-// server id, so resolution for them is a same-value no-op.
+// have resolved. Each in-flight create's real server id is tracked here, and
+// the local->server mapping is kept after it resolves: screens may still hold
+// the local id after the row has been switched to the server id. Rows loaded
+// via hydrate() already carry their real server id, so resolution for them is
+// a same-value no-op.
 function createPendingIdTracker() {
   const pending = new Map<string, Promise<string>>();
+  const resolved = new Map<string, string>();
   return {
     track(localId: string, serverIdPromise: Promise<string>) {
       pending.set(localId, serverIdPromise);
-      serverIdPromise.finally(() => {
-        if (pending.get(localId) === serverIdPromise) pending.delete(localId);
-      });
+      serverIdPromise
+        .then((serverId) => { resolved.set(localId, serverId); })
+        // A failed create is already handled where it was made.
+        .catch(() => {})
+        .finally(() => {
+          if (pending.get(localId) === serverIdPromise) pending.delete(localId);
+        });
+    },
+    // The id the row carries right now.
+    current(id: string): string {
+      return resolved.get(id) ?? id;
     },
     async resolve(localId: string): Promise<string> {
       const p = pending.get(localId);
-      if (!p) return localId;
+      if (!p) return resolved.get(localId) ?? localId;
       try {
         return await p;
       } catch {
@@ -173,14 +251,11 @@ interface GuardianStore {
   respondToApproval: (id: string, status: 'approved' | 'denied', respondedBy: string, extraMinutes?: number) => void;
 
   // Commands
-  sendCommand: (deviceId: string, type: GuardianCommand['type'], payload?: Record<string, unknown>) => void;
+  // Resolves true once the server has accepted the command.
+  sendCommand: (deviceId: string, type: GuardianCommand['type'], payload?: Record<string, unknown>) => Promise<boolean>;
   markCommandExecuted: (id: string) => void;
   markCommandFailed: (id: string) => void;
   setPendingCommands: (deviceId: string, commands: GuardianCommand[]) => void;
-
-  // Live screen stream tracking (persists across navigation)
-  streamingDeviceId: string | null;
-  setStreamingDeviceId: (id: string | null) => void;
 }
 
 export const useGuardianStore = create<GuardianStore>()(
@@ -243,36 +318,24 @@ export const useGuardianStore = create<GuardianStore>()(
           // command means we intentionally changed the status locally; keeping
           // the server value would flip the button back immediately.
           //
-          // Bounded to PENDING_MASK_MAX_AGE_MS: pollCommandResolution gives up
-          // polling after ~60s and leaves the local entry at status:'pending'
-          // forever if the child device never resolves it in time (its own
-          // comment says so explicitly) — which was routine before today's
-          // native-execution fix, with real delays of 5-70+ minutes. That left
-          // permanent ghost entries masking the dashboard with stale
-          // lock/unlock state indefinitely, even long after a legitimately
-          // executed newer command should have taken over. A pending command
-          // this old is either genuinely still in flight (rare, and the real
-          // server status is the more honest thing to show at that point
-          // anyway) or a ghost from a resolution that timed out — either way,
-          // trusting the server over an indefinitely-stale local guess is
-          // strictly more correct.
+          // Bounded to PENDING_MASK_MAX_AGE_MS: a command still unresolved
+          // after that long (e.g. the app picker waiting on the child's
+          // phone, or a poll suspended while this app was backgrounded) must
+          // not keep masking the server's state.
           const PENDING_MASK_MAX_AGE_MS = 90_000;
           const now = Date.now();
-          const pendingByDevice = new Map<string, string>();
+          const pendingByDevice = new Map<string, Partial<ChildDevice>>();
           for (const cmd of s.pendingCommands) {
             if (cmd.status === 'pending' && now - new Date(cmd.sentAt).getTime() < PENDING_MASK_MAX_AGE_MS) {
-              if (cmd.type === 'lock') pendingByDevice.set(cmd.deviceId, 'restricted');
-              else if (cmd.type === 'unlock') pendingByDevice.set(cmd.deviceId, 'online');
-              else if (cmd.type === 'school_on') pendingByDevice.set(cmd.deviceId, 'school_mode');
-              else if (cmd.type === 'bedtime_on') pendingByDevice.set(cmd.deviceId, 'bedtime');
-              else if (cmd.type === 'school_off' || cmd.type === 'bedtime_off') pendingByDevice.set(cmd.deviceId, 'online');
+              const patch = optimisticDevicePatch(cmd.type);
+              if (patch) pendingByDevice.set(cmd.deviceId, { ...pendingByDevice.get(cmd.deviceId), ...patch });
             }
           }
 
           const mergedDevices = newDevices
             ? newDevices.map((d) => {
-                const pendingStatus = pendingByDevice.get(d.id);
-                return pendingStatus ? { ...d, status: pendingStatus as typeof d.status } : d;
+                const patch = pendingByDevice.get(d.id);
+                return patch ? applyDevicePatch(d, patch) : d;
               })
             : s.devices;
 
@@ -385,8 +448,10 @@ export const useGuardianStore = create<GuardianStore>()(
             linkedMembers: zone.linkedMembers,
           })
           .then((res) => {
+            // Keep the local fields (they may hold edits made while the create
+            // was in flight) but switch the row to the server's id.
             set((s) => ({
-              geofenceZones: s.geofenceZones.map((z) => (z.id === zone.id ? { ...res.zone, id: z.id } : z)),
+              geofenceZones: s.geofenceZones.map((z) => (z.id === zone.id ? { ...res.zone, ...z, id: res.zone.id } : z)),
             }));
             return res.zone.id;
           })
@@ -400,7 +465,7 @@ export const useGuardianStore = create<GuardianStore>()(
 
       updateGeofenceZone: (id, updates) => {
         set((s) => ({
-          geofenceZones: s.geofenceZones.map((z) => (z.id === id ? { ...z, ...updates } : z)),
+          geofenceZones: s.geofenceZones.map((z) => (z.id === geofenceIds.current(id) ? { ...z, ...updates } : z)),
         }));
         (async () => {
           try {
@@ -413,7 +478,7 @@ export const useGuardianStore = create<GuardianStore>()(
       },
 
       removeGeofenceZone: (id) => {
-        set((s) => ({ geofenceZones: s.geofenceZones.filter((z) => z.id !== id) }));
+        set((s) => ({ geofenceZones: s.geofenceZones.filter((z) => z.id !== geofenceIds.current(id)) }));
         (async () => {
           try {
             const serverId = await geofenceIds.resolve(id);
@@ -440,7 +505,7 @@ export const useGuardianStore = create<GuardianStore>()(
           })
           .then((res) => {
             set((s) => ({
-              screenTimeRules: s.screenTimeRules.map((r) => (r.id === rule.id ? { ...res.rule, id: r.id } : r)),
+              screenTimeRules: s.screenTimeRules.map((r) => (r.id === rule.id ? { ...res.rule, ...r, id: res.rule.id } : r)),
             }));
             return res.rule.id;
           })
@@ -462,7 +527,7 @@ export const useGuardianStore = create<GuardianStore>()(
 
       updateScreenTimeRule: (id, updates) => {
         set((s) => ({
-          screenTimeRules: s.screenTimeRules.map((r) => (r.id === id ? { ...r, ...updates } : r)),
+          screenTimeRules: s.screenTimeRules.map((r) => (r.id === screenTimeIds.current(id) ? { ...r, ...updates } : r)),
         }));
         (async () => {
           try {
@@ -475,7 +540,7 @@ export const useGuardianStore = create<GuardianStore>()(
       },
 
       removeScreenTimeRule: (id) => {
-        set((s) => ({ screenTimeRules: s.screenTimeRules.filter((r) => r.id !== id) }));
+        set((s) => ({ screenTimeRules: s.screenTimeRules.filter((r) => r.id !== screenTimeIds.current(id)) }));
         (async () => {
           try {
             const serverId = await screenTimeIds.resolve(id);
@@ -617,34 +682,20 @@ export const useGuardianStore = create<GuardianStore>()(
         };
         set((s) => ({ pendingCommands: trimPendingCommands([...s.pendingCommands, optimistic]) }));
 
-        // Snapshot the pre-optimistic status so we can roll back if the request
-        // fails. Must be read BEFORE the optimistic set() below — reading it
-        // after (as this previously did, despite its own comment claiming
-        // otherwise) always captures the just-applied optimistic value itself,
-        // making the failure-path rollback further down a silent no-op: it
-        // "rolled back" to the same value it was rolling back from.
-        const previousStatus = useGuardianStore.getState().devices.find((d) => d.id === deviceId)?.status;
+        // Snapshot the pre-optimistic values so we can roll back if the request
+        // fails. Must be read BEFORE the optimistic set() below.
+        const previous = useGuardianStore.getState().devices.find((d) => d.id === deviceId);
 
-        // Immediately flip the device status locally so buttons update
-        // without waiting for the next hydrate or child confirmation.
-        const OPTIMISTIC_STATUS: Partial<Record<string, import('../types').ChildDeviceStatus>> = {
-          lock: 'restricted',
-          unlock: 'online',
-          school_on: 'school_mode',
-          school_off: 'online',
-          bedtime_on: 'bedtime',
-          bedtime_off: 'online',
-        };
-        const optimisticStatus = OPTIMISTIC_STATUS[type];
-        if (optimisticStatus) {
+        // Immediately update the device locally so buttons update without
+        // waiting for the next hydrate or child confirmation.
+        const patch = optimisticDevicePatch(type);
+        if (patch) {
           set((s) => ({
-            devices: s.devices.map((d) =>
-              d.id === deviceId ? { ...d, status: optimisticStatus } : d,
-            ),
+            devices: s.devices.map((d) => (d.id === deviceId ? applyDevicePatch(d, patch) : d)),
           }));
         }
 
-        (async () => {
+        return (async () => {
           try {
             const serverDeviceId = await deviceIds.resolve(deviceId);
             const { command, deviceOffline } = await guardianService.sendCommand(serverDeviceId, type as guardianService.GuardianCommandType, payload);
@@ -670,14 +721,16 @@ export const useGuardianStore = create<GuardianStore>()(
             // device executes it, with no way to tell "still pending" from
             // "will never happen" apart from the device's own status
             // eventually refreshing on its own poll cadence.
-            pollCommandResolution(command.id, optimistic.id);
+            pollCommandResolution(command.id, optimistic.id, !!deviceOffline);
+            return true;
           } catch (err: any) {
-            // Roll back optimistic status
-            if (optimisticStatus && previousStatus) {
+            // Roll back the optimistic values
+            if (patch && previous) {
+              const rollback = Object.fromEntries(
+                Object.keys(patch).map((key) => [key, previous[key as keyof ChildDevice]]),
+              ) as Partial<ChildDevice>;
               set((s) => ({
-                devices: s.devices.map((d) =>
-                  d.id === deviceId ? { ...d, status: previousStatus } : d,
-                ),
+                devices: s.devices.map((d) => (d.id === deviceId ? { ...d, ...rollback } : d)),
               }));
             }
             set((s) => ({
@@ -712,6 +765,10 @@ export const useGuardianStore = create<GuardianStore>()(
                 [{ text: 'OK' }],
               );
             }
+            // The request may have reached the server even though the response
+            // didn't reach us, so trust the server over the rollback if we can.
+            await resyncDevices();
+            return false;
           }
         })();
       },
@@ -734,9 +791,6 @@ export const useGuardianStore = create<GuardianStore>()(
           ...commands,
         ]),
       })),
-
-      streamingDeviceId: null,
-      setStreamingDeviceId: (id) => set({ streamingDeviceId: id }),
     }),
     {
       name: 'guardian-store',

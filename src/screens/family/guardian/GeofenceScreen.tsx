@@ -191,7 +191,8 @@ export function GeofenceScreen({ navigation }: any) {
       action: "alert_both",
       color: preset === "dutyStation" ? "#4A7C59" : ZONE_COLORS[0],
       icon: preset === "dutyStation" ? "shield" : ZONE_ICONS[0],
-      linkedMembers: [],
+      // A zone only reaches the phones of linked members, so start with every child.
+      linkedMembers: childMembers.map((m) => m.id),
     });
   };
 
@@ -219,6 +220,10 @@ export function GeofenceScreen({ navigation }: any) {
     if (!draftZone) return;
     if (!draftZone.name.trim()) {
       Alert.alert(t('common.validationTitle'), t('common.validationMsg'));
+      return;
+    }
+    if (!childMembers.some((m) => draftZone.linkedMembers.includes(m.id))) {
+      Alert.alert(t('common.validationTitle'), t('family.screens.geofence.validationMemberRequiredMsg'));
       return;
     }
 

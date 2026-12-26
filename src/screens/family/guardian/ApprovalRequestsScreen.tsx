@@ -24,6 +24,8 @@ const TYPE_LABEL_KEYS: Record<ParentApprovalRequest['type'], string> = {
   location_override: 'family.screens.approvalRequests.typeLocationOverride',
   purchase: 'family.screens.approvalRequests.typePurchase',
   website: 'family.screens.approvalRequests.typeWebsite',
+  unlock: 'family.screens.approvalRequests.typeUnlock',
+  bedtime: 'family.screens.approvalRequests.typeBedtime',
 };
 
 const FILTER_LABEL_KEYS: Record<FilterTab, string> = {
@@ -44,6 +46,8 @@ const TYPE_ICONS: Record<ParentApprovalRequest['type'], string> = {
   location_override: 'location',
   purchase: 'card',
   website: 'globe',
+  unlock: 'lock-open',
+  bedtime: 'moon',
 };
 
 const TYPE_COLORS: Record<ParentApprovalRequest['type'], string> = {
@@ -52,6 +56,8 @@ const TYPE_COLORS: Record<ParentApprovalRequest['type'], string> = {
   location_override: '#27AE60',
   purchase: '#F39C12',
   website: '#E74C3C',
+  unlock: '#16A085',
+  bedtime: '#6A1B9A',
 };
 
 function formatTime(iso: string): string {

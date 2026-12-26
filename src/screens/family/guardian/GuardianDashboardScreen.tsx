@@ -468,15 +468,14 @@ export function GuardianDashboardScreen({ navigation }: any) {
                         {isOffline && (
                           <View style={styles.offlineBar}>
                             <Ionicons name="cloud-offline-outline" size={13} color={colors.textMuted} />
-                            <Text style={styles.offlineBarText}>Device offline — commands unavailable</Text>
+                            <Text style={styles.offlineBarText}>{t('family.screens.guardianDashboard.offlineQueued')}</Text>
                           </View>
                         )}
 
                         {/* Lock / Unlock toggle */}
-                        {device.status === 'restricted' ? (
+                        {device.controlMode === 'locked' ? (
                           <Pressable accessibilityRole="button"
-                            style={[styles.deviceActionBtn, isOffline && styles.deviceActionBtnDisabled]}
-                            disabled={isOffline}
+                            style={styles.deviceActionBtn}
                             onPress={() => handleQuickCommand(device, 'unlock')}
                           >
                             <Ionicons name="lock-open" size={16} color={colors.success} />
@@ -484,20 +483,18 @@ export function GuardianDashboardScreen({ navigation }: any) {
                           </Pressable>
                         ) : (
                           <Pressable accessibilityRole="button"
-                            style={[styles.deviceActionBtn, isOffline && styles.deviceActionBtnDisabled]}
-                            disabled={isOffline}
+                            style={styles.deviceActionBtn}
                             onPress={() => handleQuickCommand(device, 'lock')}
                           >
-                            <Ionicons name="lock-closed" size={16} color={isOffline ? colors.textMuted : colors.danger} />
-                            <Text style={[styles.deviceActionText, { color: isOffline ? colors.textMuted : colors.danger }]}>Lock</Text>
+                            <Ionicons name="lock-closed" size={16} color={colors.danger} />
+                            <Text style={[styles.deviceActionText, { color: colors.danger }]}>Lock</Text>
                           </Pressable>
                         )}
 
                         {/* School mode toggle */}
-                        {device.status === 'school_mode' ? (
+                        {device.controlMode === 'school' ? (
                           <Pressable accessibilityRole="button"
-                            style={[styles.deviceActionBtn, isOffline && styles.deviceActionBtnDisabled]}
-                            disabled={isOffline}
+                            style={styles.deviceActionBtn}
                             onPress={() => handleQuickCommand(device, 'school_off')}
                           >
                             <Ionicons name="school" size={16} color={colors.textMuted} />
@@ -505,20 +502,18 @@ export function GuardianDashboardScreen({ navigation }: any) {
                           </Pressable>
                         ) : (
                           <Pressable accessibilityRole="button"
-                            style={[styles.deviceActionBtn, isOffline && styles.deviceActionBtnDisabled]}
-                            disabled={isOffline}
+                            style={styles.deviceActionBtn}
                             onPress={() => handleQuickCommand(device, 'school_on')}
                           >
-                            <Ionicons name="school" size={16} color={isOffline ? colors.textMuted : '#2980B9'} />
-                            <Text style={[styles.deviceActionText, { color: isOffline ? colors.textMuted : '#2980B9' }]}>School</Text>
+                            <Ionicons name="school" size={16} color="#2980B9" />
+                            <Text style={[styles.deviceActionText, { color: '#2980B9' }]}>School</Text>
                           </Pressable>
                         )}
 
                         {/* Bedtime toggle */}
-                        {device.status === 'bedtime' ? (
+                        {device.controlMode === 'bedtime' ? (
                           <Pressable accessibilityRole="button"
-                            style={[styles.deviceActionBtn, isOffline && styles.deviceActionBtnDisabled]}
-                            disabled={isOffline}
+                            style={styles.deviceActionBtn}
                             onPress={() => handleQuickCommand(device, 'bedtime_off')}
                           >
                             <Ionicons name="moon" size={16} color={colors.textMuted} />
@@ -526,12 +521,11 @@ export function GuardianDashboardScreen({ navigation }: any) {
                           </Pressable>
                         ) : (
                           <Pressable accessibilityRole="button"
-                            style={[styles.deviceActionBtn, isOffline && styles.deviceActionBtnDisabled]}
-                            disabled={isOffline}
+                            style={styles.deviceActionBtn}
                             onPress={() => handleQuickCommand(device, 'bedtime_on')}
                           >
-                            <Ionicons name="moon" size={16} color={isOffline ? colors.textMuted : '#6A1B9A'} />
-                            <Text style={[styles.deviceActionText, { color: isOffline ? colors.textMuted : '#6A1B9A' }]}>Bedtime</Text>
+                            <Ionicons name="moon" size={16} color="#6A1B9A" />
+                            <Text style={[styles.deviceActionText, { color: '#6A1B9A' }]}>Bedtime</Text>
                           </Pressable>
                         )}
                       </>
@@ -1015,10 +1009,6 @@ const styles = StyleSheet.create({
   deviceActionText: {
     fontSize: 11,
     fontWeight: '700',
-  },
-
-  deviceActionBtnDisabled: {
-    opacity: 0.35,
   },
 
   offlineBar: {

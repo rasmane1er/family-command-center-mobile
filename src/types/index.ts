@@ -1217,7 +1217,9 @@ export interface GuardianCommand {
   payload?: Record<string, unknown> | null;
   sentAt: string;
   executedAt?: string | null;
-  status: 'pending' | 'executed' | 'failed' | 'expired';
+  // 'unconfirmed' is local to the parent app: it stopped waiting for the
+  // child's answer, though the command is still queued server-side.
+  status: 'pending' | 'executed' | 'failed' | 'expired' | 'unconfirmed';
 }
 
 export interface FamilyHealthScore {
