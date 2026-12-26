@@ -66,6 +66,8 @@ function formatTime(iso: string): string {
 
 type FilterTab = 'pending' | 'approved' | 'denied';
 
+const EXTRA_MINUTE_CHOICES = [15, 30, 60];
+
 export function ApprovalRequestsScreen({ navigation }: any) {
   const { t } = useTranslation('family');
   const insets = useSafeAreaInsets();
@@ -75,6 +77,8 @@ export function ApprovalRequestsScreen({ navigation }: any) {
   const activeMemberId = useFamilyStore((s) => s.activeMemberId);
 
   const [filter, setFilter] = useState<FilterTab>('pending');
+  // Minutes to grant per "more time" request (30 unless changed).
+  const [extraMinutes, setExtraMinutes] = useState<Record<string, number>>({});
 
   const getMemberName = (memberId: string) =>
     members.find((m) => m.id === memberId)?.name ??
@@ -316,6 +320,25 @@ export function ApprovalRequestsScreen({ navigation }: any) {
                     {req.description}
                   </Text>
 
+                  {req.status === 'pending' && req.type === 'screen_time_extension' && (
+                    <View style={styles.minutesRow}>
+                      <Text style={styles.minutesLabel}>{t('family.screens.approvalRequests.extraTime')}</Text>
+                      {EXTRA_MINUTE_CHOICES.map((minutes) => {
+                        const selected = (extraMinutes[req.id] ?? 30) === minutes;
+                        return (
+                          <Pressable accessibilityRole="button"
+                            key={minutes}
+                            accessibilityState={{ selected }}
+                            style={[styles.minutesChip, selected && styles.minutesChipSelected]}
+                            onPress={() => setExtraMinutes((m) => ({ ...m, [req.id]: minutes }))}
+                          >
+                            <Text style={[styles.minutesChipText, selected && styles.minutesChipTextSelected]}>+{minutes} min</Text>
+                          </Pressable>
+                        );
+                      })}
+                    </View>
+                  )}
+
                   {req.status === 'pending' && (
                     <View style={styles.actionRow}>
                       <Pressable accessibilityRole="button"
@@ -342,7 +365,8 @@ export function ApprovalRequestsScreen({ navigation }: any) {
                           respondToApproval(
                             req.id,
                             'approved',
-                            activeMemberId ?? 'parent'
+                            activeMemberId ?? 'parent',
+                            req.type === 'screen_time_extension' ? extraMinutes[req.id] ?? 30 : undefined
                           )
                         }
                       >
@@ -611,6 +635,42 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: colors.textSecondary,
     marginBottom: 12,
+  },
+
+  minutesRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: 12,
+  },
+
+  minutesLabel: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: colors.textSecondary,
+  },
+
+  minutesChip: {
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 999,
+    borderWidth: 1.5,
+    borderColor: colors.success,
+  },
+
+  minutesChipSelected: {
+    backgroundColor: colors.success,
+  },
+
+  minutesChipText: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: colors.success,
+  },
+
+  minutesChipTextSelected: {
+    color: '#fff',
   },
 
   actionRow: {

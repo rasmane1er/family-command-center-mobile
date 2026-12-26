@@ -170,7 +170,7 @@ interface GuardianStore {
 
   // Approval requests
   addApprovalRequest: (request: ParentApprovalRequest) => void;
-  respondToApproval: (id: string, status: 'approved' | 'denied', respondedBy: string) => void;
+  respondToApproval: (id: string, status: 'approved' | 'denied', respondedBy: string, extraMinutes?: number) => void;
 
   // Commands
   sendCommand: (deviceId: string, type: GuardianCommand['type'], payload?: Record<string, unknown>) => void;
@@ -586,7 +586,7 @@ export const useGuardianStore = create<GuardianStore>()(
         approvalIds.track(request.id, createPromise);
       },
 
-      respondToApproval: (id, status, respondedBy) => {
+      respondToApproval: (id, status, respondedBy, extraMinutes) => {
         set((s) => ({
           approvalRequests: s.approvalRequests.map((r) =>
             r.id === id
@@ -597,7 +597,7 @@ export const useGuardianStore = create<GuardianStore>()(
         (async () => {
           try {
             const serverId = await approvalIds.resolve(id);
-            await guardianService.respondToApproval(serverId, status, respondedBy);
+            await guardianService.respondToApproval(serverId, status, respondedBy, extraMinutes);
           } catch {
             // best-effort
           }

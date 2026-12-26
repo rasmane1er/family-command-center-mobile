@@ -8,6 +8,7 @@ import { ErrorBoundary } from '../components/common/ErrorBoundary';
 
 import { AIAssistantScreen } from '../screens/ai/AIAssistantScreen';
 import { AIMemoryScreen } from '../screens/ai/AIMemoryScreen';
+import { AssistantMemoryScreen } from '../screens/ai/AssistantMemoryScreen';
 import { ParentingCoachScreen } from '../screens/ai/ParentingCoachScreen';
 import { NegotiatorScreen } from '../screens/ai/NegotiatorScreen';
 import { DigitalTwinScreen } from '../screens/ai/DigitalTwinScreen';
@@ -32,6 +33,22 @@ export function AINavigator() {
               message={t('gates.memoryRestrictedMsg')}
             >
               <AIMemoryScreen {...props} />
+            </RoleGuard>
+          </ErrorBoundary>
+        )}
+      </Stack.Screen>
+
+      {/* Not behind a paid tier: anyone the assistant remembers things for can delete them. */}
+      <Stack.Screen name="AssistantMemory">
+        {(props) => (
+          <ErrorBoundary>
+            <RoleGuard
+              allowParent
+              allowGrandparent
+              title={t('gates.memoryRestrictedTitle')}
+              message={t('gates.memoryRestrictedMsg')}
+            >
+              <AssistantMemoryScreen {...props} />
             </RoleGuard>
           </ErrorBoundary>
         )}

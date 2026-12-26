@@ -285,6 +285,14 @@ export function AIAssistantScreen({ navigation }: any) {
             <Ionicons name={voiceReplies ? 'volume-high' : 'volume-mute-outline'} size={18} color={voiceReplies ? '#fff' : 'rgba(255,255,255,0.75)'} />
           </Pressable>
         )}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('assistantMemory.open', { ns: 'ai' })}
+          onPress={() => navigation.navigate('AssistantMemory')}
+          style={({ pressed }) => [dynStyles.clearBtn, pressed && dynStyles.clearBtnPressed, { marginRight: 8 }]}
+        >
+          <Ionicons name="bookmark-outline" size={18} color="rgba(255,255,255,0.75)" />
+        </Pressable>
         <Pressable accessibilityRole="button" onPress={clearMessages} style={({ pressed }) => [dynStyles.clearBtn, pressed && dynStyles.clearBtnPressed]}>
           <Ionicons name="refresh-outline" size={18} color="rgba(255,255,255,0.75)" />
         </Pressable>

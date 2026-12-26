@@ -318,11 +318,12 @@ export function createApprovalRequest(input: {
 export function respondToApproval(
   id: string,
   status: 'approved' | 'denied',
-  respondedBy: string
+  respondedBy: string,
+  extraMinutes?: number
 ): Promise<{ approval: ParentApprovalRequest }> {
   return apiRequest(`/guardian/approvals/${id}/respond`, {
     method: 'PATCH',
-    body: JSON.stringify({ status, respondedBy }),
+    body: JSON.stringify({ status, respondedBy, extraMinutes }),
   });
 }
 

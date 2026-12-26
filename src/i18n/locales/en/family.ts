@@ -13,6 +13,7 @@ export default {
       approvalRequests: {
         headerEyebrow: 'Guardian', headerTitle: 'Approval Requests', headerSubtitle: 'Review pending requests from family members',
         emptyTitle: 'All clear!', emptyDescPending: 'No pending requests', emptyDescOther: 'Nothing here yet',
+        extraTime: 'Extra time',
         approve: 'Approve', deny: 'Deny', approvedAt: 'Approved', deniedAt: 'Denied', unknown: 'Unknown',
         typeAppInstall: 'App Install', typeScreenTimeExtension: 'Screen Time Extension',
         typeLocationOverride: 'Location Override', typePurchase: 'Purchase', typeWebsite: 'Website Access',

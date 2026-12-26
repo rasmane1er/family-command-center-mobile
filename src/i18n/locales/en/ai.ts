@@ -1,4 +1,20 @@
 export default {
+  assistantMemory: {
+    title: 'What the assistant remembers',
+    open: 'Assistant memory and daily summary',
+    subtitle: 'Facts you asked the AI assistant to keep for your family.',
+    empty: 'Nothing saved yet. Tell the assistant “remember that…” to add something.',
+    delete: 'Delete',
+    deleteTitle: 'Forget this?',
+    deleteError: 'Could not delete it. Please try again.',
+    loadError: 'Could not load. Check your connection and try again.',
+    retry: 'Try again',
+    digestTitle: 'Morning summary',
+    digestDesc: 'A daily notification with what is coming up. This setting is only for you.',
+    digestError: 'Could not change that setting. Please try again.',
+    back: 'Back',
+    cancel: 'Cancel',
+  },
   ai: {
     title: 'AI Assistant', memory: 'AI Memory', digitalTwin: 'Digital Twin',
     safety: 'Family Safety', negotiator: 'Negotiator', parentingCoach: 'Parenting Coach',
