@@ -2,6 +2,8 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { mmkvStorage } from '../storage/mmkvStorage';
 import * as LocalAuthentication from 'expo-local-authentication';
+import * as AppleAuthentication from 'expo-apple-authentication';
+import { Platform } from 'react-native';
 import { secureStorage } from '../storage/secureStorage';
 import { awsConfig } from '../config/aws';
 import { apiRequest } from '../api/client';
@@ -119,7 +121,7 @@ interface AuthState {
   // local auth state. Does NOT clear other stores/tokens itself — callers
   // (SettingsScreen) are responsible for resetAllStores()+signOut() after
   // this resolves, same as any other full-wipe flow in this app.
-  deleteAccount: () => Promise<{ success: boolean; error?: string }>;
+  deleteAccount: () => Promise<{ success: boolean; error?: string; cancelled?: boolean }>;
   // Requests a 6-digit reset code via POST /auth/forgot-password. Always
   // resolves success:true if the request reached the server — the backend
   // itself never reveals whether the email matches an account, so there's
@@ -616,8 +618,23 @@ export const useAuthStore = create<AuthState>()(
         if (!get().familyId) {
           return { success: false, error: 'This account is not backend-linked yet — nothing to delete server-side.' };
         }
+        // Apple requires the sign-in to be revoked on deletion. That needs a
+        // fresh code from Apple, which also confirms it is really them.
+        let appleAuthorizationCode: string | undefined;
+        if (Platform.OS === 'ios' && get().user?.provider === 'apple') {
+          try {
+            const credential = await AppleAuthentication.signInAsync();
+            appleAuthorizationCode = credential.authorizationCode ?? undefined;
+          } catch (e) {
+            if ((e as { code?: string }).code === 'ERR_REQUEST_CANCELED') return { success: false, cancelled: true };
+            // Apple being unreachable must not stop someone deleting their data.
+          }
+        }
         try {
-          await apiRequest('/auth/account', { method: 'DELETE' });
+          await apiRequest('/auth/account', {
+            method: 'DELETE',
+            ...(appleAuthorizationCode ? { body: JSON.stringify({ appleAuthorizationCode }) } : {}),
+          });
           return { success: true };
         } catch {
           return { success: false, error: 'Could not delete your account. Check your connection and try again.' };

@@ -152,7 +152,7 @@ export function SettingsScreen({ navigation }: any) {
           if (result.success) {
             resetAllStores();
             signOut();
-          } else {
+          } else if (!result.cancelled) {
             Alert.alert(t('common.error'), result.error ?? t('settings.deleteAccountFailedMsg'));
           }
         },
