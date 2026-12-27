@@ -171,45 +171,68 @@ export function MedicationManagerScreen({ navigation: navProp }: any) {
 
   const s = makeStyles(colors);
 
-  const screenHeader = (
-    <PremiumHeader
-      title={t('health.screens.medicationManager.headerTitle')}
-      onBack={() => navigation.goBack()}
-      colors={['#880E4F', '#AD1457']}
-      rightAction={
-        <Pressable accessibilityRole="button" onPress={() => setShowAddModal(true)} style={s.addBtn}>
-          <Ionicons name="add" size={26} color="#fff" />
+  // Part of the header: above it, the row sat behind the status bar.
+  const tabBar = (
+    <View style={s.tabs}>
+      {(['active', 'schedule', 'history'] as const).map((tab) => (
+        <Pressable accessibilityRole="button"
+          key={tab}
+          onPress={() => setActiveTab(tab)}
+          style={[s.tab, activeTab === tab && s.tabActive]}
+        >
+          <Text style={[s.tabText, activeTab === tab && s.tabTextActive]}>
+            {tab === 'active' ? t('health.screens.medicationManager.tabActive') : tab === 'schedule' ? t('health.screens.medicationManager.tabSchedule') : t('health.screens.medicationManager.tabHistory')}
+          </Text>
         </Pressable>
-      }
-    >
-      <View style={s.headerStats}>
-        <View style={s.headerStat}>
-          <Text style={s.headerStatNum}>{activeMeds.length}</Text>
-          <Text style={s.headerStatLabel}>{t('health.screens.medicationManager.statActive')}</Text>
+      ))}
+    </View>
+  );
+
+  const screenHeader = (
+    <View>
+      <PremiumHeader
+        title={t('health.screens.medicationManager.headerTitle')}
+        onBack={() => navigation.goBack()}
+        colors={['#880E4F', '#AD1457']}
+        rightAction={
+          <Pressable accessibilityRole="button" onPress={() => setShowAddModal(true)} style={s.addBtn}>
+            <Ionicons name="add" size={26} color="#fff" />
+          </Pressable>
+        }
+      >
+        <View style={s.headerStats}>
+          <View style={s.headerStat}>
+            <Text style={s.headerStatNum}>{activeMeds.length}</Text>
+            <Text style={s.headerStatLabel}>{t('health.screens.medicationManager.statActive')}</Text>
+          </View>
+          <View style={s.headerStatDivider} />
+          <View style={s.headerStat}>
+            <Text style={[s.headerStatNum, refillsDueThisWeek > 0 && s.alertNum]}>{refillsDueThisWeek}</Text>
+            <Text style={s.headerStatLabel}>{t('health.screens.medicationManager.statRefillsDue')}</Text>
+          </View>
+          <View style={s.headerStatDivider} />
+          <View style={s.headerStat}>
+            <Text style={s.headerStatNum}>{logs.filter((l) => new Date(l.takenAt).toDateString() === new Date().toDateString()).length}</Text>
+            <Text style={s.headerStatLabel}>{t('health.screens.medicationManager.statDosesToday')}</Text>
+          </View>
         </View>
-        <View style={s.headerStatDivider} />
-        <View style={s.headerStat}>
-          <Text style={[s.headerStatNum, refillsDueThisWeek > 0 && s.alertNum]}>{refillsDueThisWeek}</Text>
-          <Text style={s.headerStatLabel}>{t('health.screens.medicationManager.statRefillsDue')}</Text>
-        </View>
-        <View style={s.headerStatDivider} />
-        <View style={s.headerStat}>
-          <Text style={s.headerStatNum}>{logs.filter((l) => new Date(l.takenAt).toDateString() === new Date().toDateString()).length}</Text>
-          <Text style={s.headerStatLabel}>{t('health.screens.medicationManager.statDosesToday')}</Text>
-        </View>
-      </View>
-    </PremiumHeader>
+      </PremiumHeader>
+      {tabBar}
+    </View>
   );
 
   const screenCompact = (
-    <View style={{ backgroundColor: '#880E4F', paddingTop: insets.top, paddingBottom: 10, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-      <Pressable accessibilityRole="button" onPress={() => navigation.goBack()} style={s.addBtn}>
-        <Ionicons name="arrow-back" size={20} color="#fff" />
-      </Pressable>
-      <Text style={{ color: '#fff', fontSize: 16, fontWeight: '700', flex: 1, marginLeft: 8 }}>{t('health.screens.medicationManager.headerTitle')}</Text>
-      <Pressable accessibilityRole="button" onPress={() => setShowAddModal(true)} style={s.addBtn}>
-        <Ionicons name="add" size={22} color="#fff" />
-      </Pressable>
+    <View>
+      <View style={{ backgroundColor: '#880E4F', paddingTop: insets.top, paddingBottom: 10, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <Pressable accessibilityRole="button" onPress={() => navigation.goBack()} style={s.addBtn}>
+          <Ionicons name="arrow-back" size={20} color="#fff" />
+        </Pressable>
+        <Text style={{ color: '#fff', fontSize: 16, fontWeight: '700', flex: 1, marginLeft: 8 }}>{t('health.screens.medicationManager.headerTitle')}</Text>
+        <Pressable accessibilityRole="button" onPress={() => setShowAddModal(true)} style={s.addBtn}>
+          <Ionicons name="add" size={22} color="#fff" />
+        </Pressable>
+      </View>
+      {tabBar}
     </View>
   );
 
@@ -477,20 +500,6 @@ export function MedicationManagerScreen({ navigation: navProp }: any) {
 
   return (
     <View style={s.container}>
-
-      <View style={s.tabs}>
-        {(['active', 'schedule', 'history'] as const).map((tab) => (
-          <Pressable accessibilityRole="button"
-            key={tab}
-            onPress={() => setActiveTab(tab)}
-            style={[s.tab, activeTab === tab && s.tabActive]}
-          >
-            <Text style={[s.tabText, activeTab === tab && s.tabTextActive]}>
-              {tab === 'active' ? t('health.screens.medicationManager.tabActive') : tab === 'schedule' ? t('health.screens.medicationManager.tabSchedule') : t('health.screens.medicationManager.tabHistory')}
-            </Text>
-          </Pressable>
-        ))}
-      </View>
 
       <CollapsibleHeader fullHeader={screenHeader} compactHeader={screenCompact}>
         {({ onScroll, onScrollEndDrag, onMomentumScrollEnd, scrollEventThrottle, contentPaddingTop }) => (
