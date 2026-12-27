@@ -38,7 +38,7 @@
       "autoIncrement": true,
       "ios": {
         "credentialsSource": "remote",
-        "image": "latest"
+        "image": "macos-sequoia-15.6-xcode-26.2"
       },
       "env": {
         "EXPO_PUBLIC_API_URL": "https://api.myfamilycommandcenter.com",
