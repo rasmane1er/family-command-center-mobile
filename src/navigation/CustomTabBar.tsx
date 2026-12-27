@@ -18,7 +18,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
-import { StackActions } from '@react-navigation/native';
+import { getFocusedRouteNameFromRoute, StackActions } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '../theme/ThemeContext';
 const { width: _w } = Dimensions.get('window');
@@ -48,7 +48,7 @@ function TabItem({
   const meta  = TAB_META[route.name];
   const scale = useSharedValue(1);
   const BRAND    = colors.primary;
-  const INACTIVE = colors.textMuted;
+  const INACTIVE = colors.textSecondary;
 
   const animStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
 
@@ -93,26 +93,25 @@ function TabItem({
 
 const HIDDEN_SCREENS = new Set(['ReceiptScanner', 'EnterPairingCode', 'RegisterChildDevice', 'ScanItem', 'GuardianChat', 'BlockedSites', 'RecipeCookMode']);
 
-function getActiveNestedRoute(tabRoute: BottomTabBarProps['state']['routes'][number]): string | undefined {
-  const nested = tabRoute.state;
-  if (!nested || nested.index == null) return undefined;
-  const active = nested.routes[nested.index];
-  return active?.name;
-}
-
 export function CustomTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
   const { colors, isDark } = useTheme();
 
   // Hide tab bar for specific full-screen nested routes
-  const activeNestedRoute = getActiveNestedRoute(state.routes[state.index]);
+  // This also sees a screen opened straight from a notification on a tab that had not
+  // been visited yet, where the tab has no nested state of its own to read.
+  const activeNestedRoute = getFocusedRouteNameFromRoute(state.routes[state.index]);
   if (activeNestedRoute && HIDDEN_SCREENS.has(activeNestedRoute)) return null;
 
   return (
     <View style={[s.container, { bottom: (insets.bottom || 12) + 10 }]}>
       <View style={[s.surface, { borderColor: colors.border }]}>
         {Platform.OS === 'ios' ? (
-          <BlurView intensity={85} tint={isDark ? 'dark' : 'light'} style={StyleSheet.absoluteFill} />
+          <>
+            <BlurView intensity={85} tint={isDark ? 'dark' : 'light'} style={StyleSheet.absoluteFill} />
+            {/* The blur alone let dark cards show through and swallow the labels. */}
+            <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.card, opacity: 0.88 }]} />
+          </>
         ) : (
           <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.card }]} />
         )}
@@ -177,7 +176,7 @@ const s = StyleSheet.create({
   // Same pill every tab uses when selected (previously only the AI tab had
   // this — see the TabItem comment above).
   tabPill: { width: 52, height: 40, borderRadius: 16, alignItems: 'center', justifyContent: 'center', position: 'relative' },
-  label: { fontSize: 10, fontWeight: '500', marginTop: 4, letterSpacing: 0.1 },
+  label: { fontSize: 10.5, fontWeight: '600', marginTop: 4, letterSpacing: 0.1 },
   badge: { position: 'absolute', top: -3, right: -3, minWidth: 16, height: 16, borderRadius: 8, alignItems: 'center', justifyContent: 'center', borderWidth: 2, paddingHorizontal: 2 },
   badgeTxt: { fontSize: 8, fontWeight: '900', color: '#fff' },
 });

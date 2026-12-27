@@ -7,6 +7,7 @@ import { awsConfig } from '../config/aws';
 import { apiRequest } from '../api/client';
 import { resetAllStores } from '../storage/resetAllStores';
 import { registerAuthBridge } from './authBridge';
+import { useInviteStore } from './useInviteStore';
 import { validatePasswordStrength } from '../utils/passwordPolicy';
 // Only call after a backend session is confirmed (token in SecureStore).
 // Calling without a token causes a 401 which the fetchFromServer 401-handler
@@ -25,6 +26,30 @@ function fetchFamilyAfterSignIn() {
       useAppStore.getState().setOnboarded(true);
     }
   }).catch(() => {});
+}
+
+// A signed-out phone must stop receiving the family's messages. Uses plain
+// fetch with the old session: apiRequest would read the tokens just removed, and
+// its 401 handling signs out again. Best effort, so offline sign-out still works.
+async function clearServerPushToken(accessToken: string | null, refreshToken: string | null): Promise<void> {
+  const clear = (token: string) =>
+    fetch(`${awsConfig.apiBaseUrl}/auth/push-token`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ pushToken: null }),
+    });
+  try {
+    if (accessToken && (await clear(accessToken)).status !== 401) return;
+    if (!refreshToken) return;
+    const res = await fetch(`${awsConfig.apiBaseUrl}/auth/refresh`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refreshToken }),
+    });
+    if (res.ok) await clear((await res.json()).accessToken);
+  } catch {
+    // Offline. The server drops this token when another account registers it.
+  }
 }
 
 export interface AuthUser {
@@ -119,6 +144,7 @@ interface AuthState {
 }
 
 export interface SignUpData {
+  inviteCode?: string;
   displayName: string;
   firstName: string;
   lastName: string;
@@ -276,6 +302,7 @@ async function syncSocialWithBackend(params: {
   displayName: string;
   provider: 'google' | 'apple';
   familyName?: string;
+  referralCode?: string;
 }): Promise<{ familyId: string; backendUserId: string } | null> {
   try {
     const res = await fetch(`${awsConfig.apiBaseUrl}/auth/social`, {
@@ -380,7 +407,9 @@ export const useAuthStore = create<AuthState>()(
           state: data.state,
           zipCode: data.zipCode,
           turnstileToken: data.turnstileToken,
+          referralCode: data.inviteCode,
         });
+        if (result.ok || 'needsVerification' in result) useInviteStore.setState({ code: null });
 
         if (!result.ok) {
           if ('needsVerification' in result) {
@@ -539,7 +568,10 @@ export const useAuthStore = create<AuthState>()(
           displayName: user.displayName,
           provider: user.provider as 'google' | 'apple',
           familyName: user.familyName,
+          // Counted only if this sign-in creates the account.
+          referralCode: useInviteStore.getState().code ?? undefined,
         });
+        if (backend) useInviteStore.setState({ code: null });
         // Same reasoning as applySuccessfulAuth above — reset before this
         // account becomes the active one, so a different Google/Apple
         // account signing in on the same device can't inherit whatever the
@@ -557,10 +589,19 @@ export const useAuthStore = create<AuthState>()(
         set({ isAuthenticated: false, user: null, familyId: null, backendUserId: null });
         // Await both deletions so a rapid sign-in cannot race past them and
         // have the deletion wipe the freshly-written token.
-        Promise.all([
-          secureStorage.removeToken('access_token'),
-          secureStorage.removeToken('refresh_token'),
-        ]).catch(() => {});
+        // The tokens are read first so the server can still be told to stop
+        // notifying this phone.
+        void (async () => {
+          const [accessToken, refreshToken] = await Promise.all([
+            secureStorage.getToken('access_token').catch(() => null),
+            secureStorage.getToken('refresh_token').catch(() => null),
+          ]);
+          await Promise.all([
+            secureStorage.removeToken('access_token'),
+            secureStorage.removeToken('refresh_token'),
+          ]).catch(() => {});
+          await clearServerPushToken(accessToken, refreshToken);
+        })();
         // Every other store (family, tasks, finance, ...) is plain
         // MMKV-persisted and otherwise survives sign-out untouched. Without
         // this, signing out of one account and signing into a *different*

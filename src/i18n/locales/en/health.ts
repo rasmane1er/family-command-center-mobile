@@ -39,6 +39,7 @@ export default {
         instructionsPlaceholder: 'Take with food…',
         doctorLabel: 'Doctor', doctorPlaceholder: 'Dr. name',
         pharmacyLabel: 'Pharmacy', pharmacyPlaceholder: 'Pharmacy name',
+        reminderTimeLabel: 'Reminder time', reminderTimePlaceholder: 'HH:MM',
         refillDateLabel: 'Refill Date', refillDatePlaceholder: 'MM/DD/YYYY',
         pillsRemainingLabel: 'Pills Remaining', pillsRemainingPlaceholder: '30',
         colorLabel: 'Color', familyMemberLabel: 'Member', forMember: 'For {{name}}',

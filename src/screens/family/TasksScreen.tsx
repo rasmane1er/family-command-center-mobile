@@ -371,7 +371,12 @@ const filteredTasks = visibleTasks
       </CollapsibleHeader>
 
       <Modal visible={showAddModal} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setShowAddModal(false)}>
-        <View style={styles.modal}>
+        <ScrollView
+          style={styles.modal}
+          contentContainerStyle={styles.modalContent}
+          keyboardShouldPersistTaps="handled"
+          automaticallyAdjustKeyboardInsets
+        >
           <View style={styles.modalHandle} />
           <Text style={styles.modalTitle}>Add New Task</Text>
 
@@ -414,7 +419,7 @@ const filteredTasks = visibleTasks
 
           <Button title="Add Task" onPress={handleAddTask} fullWidth size="lg" disabled={!newTaskTitle.trim()} style={{ marginTop: 8 }} />
           <Button title="Cancel" onPress={() => setShowAddModal(false)} variant="ghost" fullWidth style={{ marginTop: 8 }} />
-        </View>
+        </ScrollView>
       </Modal>
 
       <Modal visible={!!previewPhotoUrl} transparent animationType="fade" onRequestClose={() => setPreviewPhotoUrl(null)}>
@@ -487,7 +492,8 @@ const styles = StyleSheet.create({
   emptyCtaText: { fontSize: 14.5, fontWeight: '800', color: '#fff' },
 
   /* ── Add-task sheet ── */
-  modal: { flex: 1, padding: 24, backgroundColor: colors.background },
+  modal: { flex: 1, backgroundColor: colors.background },
+  modalContent: { padding: 24, paddingBottom: 32 },
   modalHandle: { width: 40, height: 4, backgroundColor: colors.border, borderRadius: 2, alignSelf: 'center', marginBottom: 24 },
   modalTitle: { fontSize: 22, fontWeight: '900', color: colors.text, marginBottom: 20, letterSpacing: -0.4 },
   taskInput: { backgroundColor: colors.card, borderRadius: 16, padding: 16, fontSize: 16, color: colors.text, borderWidth: 1.5, borderColor: colors.border, marginBottom: 22, ...shadows.sm },

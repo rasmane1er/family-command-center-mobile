@@ -278,7 +278,7 @@ function scan() {
       isRead: false,
       title: '⏰ Task Overdue',
       body: task.title,
-      action: { label: 'View Tasks', route: 'Family' },
+      action: { label: 'View Tasks', route: 'Tasks' },
     });
   });
 

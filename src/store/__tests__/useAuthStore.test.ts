@@ -179,3 +179,26 @@ describe('useAuthStore.signUp', () => {
     expect(global.fetch).not.toHaveBeenCalled();
   });
 });
+
+describe('useAuthStore.signUp with an invite code', () => {
+  it('sends the code as referralCode', async () => {
+    mockFetchOnce(201, {
+      accessToken: 'access-token',
+      refreshToken: 'refresh-token',
+      user: { id: 'user-3', familyId: 'family-3' },
+      emailVerified: true,
+    });
+
+    await useAuthStore.getState().signUp({
+      displayName: 'Invited Parent',
+      firstName: 'Invited',
+      lastName: 'Parent',
+      email: 'invited@example.com',
+      password: 'newpassword123',
+      inviteCode: 'ABCD1234',
+    });
+
+    const [, options] = (global.fetch as jest.Mock).mock.calls[0];
+    expect(JSON.parse(options.body).referralCode).toBe('ABCD1234');
+  });
+});

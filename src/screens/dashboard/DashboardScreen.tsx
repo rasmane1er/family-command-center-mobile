@@ -544,6 +544,11 @@ export function DashboardScreen({ navigation }: any) {
   return (
     <View style={dynStyles.container}>
       <StatusBar style="light" />
+      {/* Keeps the white status bar text readable once the dark hero scrolls away. */}
+      <View
+        pointerEvents="none"
+        style={{ position: 'absolute', top: 0, left: 0, right: 0, height: insets.top, backgroundColor: '#081120', zIndex: 10 }}
+      />
 
       <ScrollView
         showsVerticalScrollIndicator={false}

@@ -1,0 +1,18 @@
+diff --git a/node_modules/@react-native-firebase/messaging/ios/RNFBMessaging/RNFBMessaging+UNUserNotificationCenter.m b/node_modules/@react-native-firebase/messaging/ios/RNFBMessaging/RNFBMessaging+UNUserNotificationCenter.m
+--- a/node_modules/@react-native-firebase/messaging/ios/RNFBMessaging/RNFBMessaging+UNUserNotificationCenter.m
++++ b/node_modules/@react-native-firebase/messaging/ios/RNFBMessaging/RNFBMessaging+UNUserNotificationCenter.m
+@@ -143,10 +143,12 @@
+     [_originalDelegate userNotificationCenter:center
+                       willPresentNotification:notification
+                         withCompletionHandler:completionHandler];
++    // The delegate (expo-notifications) answers once JS has decided. Answering
++    // here as well got in first with "show nothing", so no banner ever appeared
++    // while the app was open.
++    return;
+   }
+ 
+-  // Don't consume completionHandler before the _originalDelegate has been
+-  // processed
+   completionHandler(presentationOptions);
+ }
+ 

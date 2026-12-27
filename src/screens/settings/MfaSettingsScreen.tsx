@@ -16,6 +16,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '../../store/useAuthStore';
 import { useTheme } from '../../theme/ThemeContext';
+import { StatusBar } from 'expo-status-bar';
 
 type Step = 'status' | 'setup' | 'backupCodes' | 'disable';
 
@@ -86,6 +87,7 @@ export function MfaSettingsScreen({ navigation }: any) {
 
   return (
     <View style={[s.root, { paddingTop: insets.top }]}>
+      <StatusBar style="dark" />
       <View style={s.header}>
         <Pressable accessibilityRole="button" onPress={() => (step === 'status' ? navigation.goBack() : setStep('status'))} hitSlop={10}>
           <Ionicons name="arrow-back" size={24} color={colors.text} />

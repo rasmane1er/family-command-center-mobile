@@ -6,6 +6,7 @@ import {
   TextInput,
   Pressable,
   KeyboardAvoidingView,
+  ScrollView,
   Platform,
   Alert,
   ActivityIndicator,
@@ -624,7 +625,13 @@ export default function SignInScreen({ navigation }: Props) {
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         keyboardVerticalOffset={0}
       >
-        <View style={[styles.content, { paddingBottom: Math.max(insets.bottom, 12) }]}>
+        {/* Scrolls so "Create account" stays reachable on small phones. */}
+        <ScrollView
+          contentContainerStyle={[styles.content, { paddingBottom: Math.max(insets.bottom, 12) }]}
+          keyboardShouldPersistTaps="handled"
+          bounces={false}
+          showsVerticalScrollIndicator={false}
+        >
           {/* Hero — full-bleed photo background with the logo/title/tagline
               overlaid on top, matching the mockup's single merged hero. */}
           <ImageBackground
@@ -866,7 +873,7 @@ export default function SignInScreen({ navigation }: Props) {
               </Text>
             </Text>
           </View>
-        </View>
+        </ScrollView>
       </KeyboardAvoidingView>
     </View>
   );
@@ -876,7 +883,7 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: BG },
   flex: { flex: 1 },
   content: {
-    flex: 1,
+    flexGrow: 1,
     justifyContent: 'center',
   },
   bgBlob: {

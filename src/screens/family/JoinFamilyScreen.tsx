@@ -11,7 +11,6 @@ import {
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
-import { useNotificationsStore } from '../../store/useNotificationsStore';
 import { Button } from '../../components/common/Button';
 import { useJoinRequestsStore } from '../../store/useJoinRequestsStore';
 import { useAuthStore } from '../../store/useAuthStore';
@@ -43,8 +42,8 @@ export function JoinFamilyScreen({ navigation }: any) {
   const accountName = useAuthStore((s) => s.user?.displayName ?? '');
   const prefillName = accountName && !['Apple User', 'Google User'].includes(accountName) ? accountName : '';
 
-  const addRequest = useJoinRequestsStore((s) => s.addRequest);
-  const addNotification = useNotificationsStore((s) => s.addNotification);
+  const sendRequest = useJoinRequestsStore((s) => s.sendRequest);
+  const [sending, setSending] = useState(false);
 
   const handleBarcodeScanned = ({ data }: { data: string }) => {
     if (scanned) return;
@@ -76,7 +75,7 @@ export function JoinFamilyScreen({ navigation }: any) {
     }
   };
 
-  const submitJoinRequest = () => {
+  const submitJoinRequest = async () => {
     if (!inviteData?.familyId) return;
 
     if (!requesterName.trim()) {
@@ -87,26 +86,15 @@ export function JoinFamilyScreen({ navigation }: any) {
       return;
     }
 
-    addRequest({
-      familyId: inviteData.familyId,
-      familyName: inviteData.familyName ?? t('family.screens.joinFamily.defaultFamilyFallback'),
-      requesterName: requesterName.trim(),
-      requesterRole,
-    });
-
-    addNotification({
-  type: 'family',
-  title: t('family.screens.joinFamily.notificationTitle'),
-  body: t('family.screens.joinFamily.notificationBody', {
-    name: requesterName.trim(),
-    familyName: inviteData.familyName ?? t('family.screens.joinFamily.defaultFamilyYourFamily'),
-  }),
-  isRead: false,
-  action: {
-    label: t('family.screens.joinFamily.notificationActionLabel'),
-    route: 'JoinRequests',
-  },
-});
+    setSending(true);
+    try {
+      await sendRequest(inviteData.familyId, requesterName.trim(), requesterRole);
+    } catch {
+      Alert.alert(t('family.screens.joinFamily.sendFailedTitle'), t('family.screens.joinFamily.sendFailedMsg'));
+      return;
+    } finally {
+      setSending(false);
+    }
 
     setShowJoinModal(false);
 
@@ -224,7 +212,7 @@ export function JoinFamilyScreen({ navigation }: any) {
               title={t('family.screens.joinFamily.submitJoinRequest')}
               onPress={submitJoinRequest}
               fullWidth
-              disabled={!requesterName.trim()}
+              disabled={!requesterName.trim() || sending}
               style={{ marginTop: 10 }}
             />
 

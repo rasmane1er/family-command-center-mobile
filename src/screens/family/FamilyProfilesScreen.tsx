@@ -189,7 +189,7 @@ export function FamilyProfilesScreen({ navigation, route }: any) {
   const [newColor, setNewColor] = useState('#2980B9');
 
   const members = useFamilyStore((s) => s.members);
-  const guardianDevices = useGuardianStore((s) => s.devices.length);
+  const guardianDevices = useGuardianStore((s) => s.devices.filter((d) => d.isPaired).length);
   const guardianZones = useGuardianStore((s) => s.geofenceZones.length);
   const guardianOpenSos = useGuardianStore((s) => s.sosAlerts.filter((a) => !a.isResolved).length);
   const guardianPending = useGuardianStore((s) => s.approvalRequests.filter((r) => r.status === 'pending').length);

@@ -1,6 +1,8 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { mmkvStorage } from '../storage/mmkvStorage';
+import { apiRequest } from '../api/client';
+import { useFamilyStore } from './useFamilyStore';
 
 export interface JoinRequest {
   id: string;
@@ -14,58 +16,70 @@ export interface JoinRequest {
 
 interface JoinRequestsState {
   requests: JoinRequest[];
-  addRequest: (request: Omit<JoinRequest, 'id' | 'status' | 'createdAt'>) => void;
+  // Answered requests cleared from the history on this phone.
+  hidden: string[];
+  /** Asks the family whose invite code was scanned. Throws if it did not get there. */
+  sendRequest: (familyId: string, requesterName: string, requesterRole: JoinRequest['requesterRole']) => Promise<void>;
+  /** The requests sent to my family. */
+  fetchFromServer: () => Promise<void>;
   approveRequest: (id: string) => void;
   rejectRequest: (id: string) => void;
   clearRequests: () => void;
   clearHistory: () => void;
 }
 
-import { generateId } from '../utils/generateId';
-
 export const useJoinRequestsStore = create<JoinRequestsState>()(
   persist(
-    (set) => ({
-      requests: [],
+    (set, get) => {
+      const answer = (id: string, status: 'approved' | 'rejected') => {
+        const setStatus = (value: JoinRequest['status']) =>
+          set((state) => ({ requests: state.requests.map((r) => (r.id === id ? { ...r, status: value } : r)) }));
+        setStatus(status);
+        // Back to waiting if the server did not hear the answer.
+        apiRequest(`/join-requests/${id}`, { method: 'PATCH', body: JSON.stringify({ status }) })
+          .catch(() => setStatus('pending'));
+      };
 
-      addRequest: (request) =>
-        set((state) => ({
-          requests: [
-            {
-              ...request,
-              id: generateId(),
-              status: 'pending',
-              createdAt: new Date().toISOString(),
-            },
-            ...state.requests,
-          ],
-        })),
+      return {
+        requests: [],
+        hidden: [],
+
+        sendRequest: async (familyId, requesterName, requesterRole) => {
+          await apiRequest('/join-requests', {
+            method: 'POST',
+            body: JSON.stringify({ familyId, requesterName, requesterRole }),
+          });
+        },
+
+        fetchFromServer: async () => {
+          try {
+            const { requests } = await apiRequest<{ requests: Omit<JoinRequest, 'familyName'>[] }>('/join-requests');
+            const familyName = useFamilyStore.getState().family?.name ?? '';
+            const { hidden } = get();
+            set({ requests: requests.filter((r) => !hidden.includes(r.id)).map((r) => ({ ...r, familyName })) });
+          } catch {
+            // Offline: keep what is already here.
+          }
+        },
+
+        approveRequest: (id) => answer(id, 'approved'),
+        rejectRequest: (id) => answer(id, 'rejected'),
+
         clearHistory: () =>
-  set((state) => ({
-    requests: state.requests.filter((request) => request.status === 'pending'),
-  })),
+          set((state) => ({
+            hidden: [...state.hidden, ...state.requests.filter((r) => r.status !== 'pending').map((r) => r.id)].slice(-200),
+            requests: state.requests.filter((r) => r.status === 'pending'),
+          })),
 
-      approveRequest: (id) =>
-        set((state) => ({
-          requests: state.requests.map((r) =>
-            r.id === id ? { ...r, status: 'approved' } : r
-          ),
-        })),
-
-      rejectRequest: (id) =>
-        set((state) => ({
-          requests: state.requests.map((r) =>
-            r.id === id ? { ...r, status: 'rejected' } : r
-          ),
-        })),
-
-      clearRequests: () => set({ requests: [] }),
-    }),
+        clearRequests: () => set({ requests: [], hidden: [] }),
+      };
+    },
     {
       name: 'join-requests-store',
       storage: createJSONStorage(() => mmkvStorage),
       partialize: (state) => ({
         requests: state.requests,
+        hidden: state.hidden,
       }),
     }
   )

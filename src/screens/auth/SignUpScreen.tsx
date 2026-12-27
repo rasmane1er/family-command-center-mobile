@@ -22,6 +22,7 @@ import * as SecureStore from 'expo-secure-store';
 import { Formik, FormikProps } from 'formik';
 import * as Yup from 'yup';
 import { useAuthStore, SignUpData } from '../../store/useAuthStore';
+import { useInviteStore } from '../../store/useInviteStore';
 import { useTheme } from '../../theme/ThemeContext';
 import { populateFromSignUp } from '../../utils/populateFromSignUp';
 import { resetAllStores } from '../../storage/resetAllStores';
@@ -93,6 +94,9 @@ function makeStep3Schema(t: (key: string) => string) {
       .oneOf([Yup.ref('password')], t('auth.screens.signUp.yupPasswordsMustMatch'))
       .required(t('auth.screens.signUp.yupConfirmPasswordRequired')),
     agreed: Yup.boolean().oneOf([true], t('auth.screens.signUp.yupTermsRequired')),
+    inviteCode: Yup.string()
+      .trim()
+      .matches(/^[A-Za-z0-9]{8}$/, { message: t('auth.screens.signUp.yupInviteCode'), excludeEmptyString: true }),
   });
 }
 
@@ -105,6 +109,7 @@ interface FormValues {
   streetAddress: string; city: string; state: string; zipCode: string;
   ecName: string; ecPhone: string;
   password: string; confirmPw: string; agreed: boolean;
+  inviteCode: string;
 }
 
 const INITIAL: FormValues = {
@@ -113,6 +118,7 @@ const INITIAL: FormValues = {
   familyName: '', familyMotto: '', streetAddress: '', city: '',
   state: '', zipCode: '', ecName: '', ecPhone: '',
   password: '', confirmPw: '', agreed: false,
+  inviteCode: '',
 };
 
 // ─── helpers ──────────────────────────────────────────────────────────────────
@@ -370,6 +376,12 @@ export default function SignUpScreen({ navigation }: { navigation: any }) {
   const formikRef = useRef<FormikProps<FormValues>>(null);
   const step3Schema = React.useMemo(() => makeStep3Schema(t), [t]);
 
+  // An invite link can be opened while this form is already on screen.
+  const linkedCode = useInviteStore((st) => st.code);
+  React.useEffect(() => {
+    if (linkedCode) formikRef.current?.setFieldValue('inviteCode', linkedCode);
+  }, [linkedCode]);
+
   // ── photo picker ──────────────────────────────────────────────────────────
   // Split into two explicit, always-visible actions (rather than one tap
   // target that opens a native action-sheet Alert) so both paths — camera
@@ -445,6 +457,7 @@ export default function SignUpScreen({ navigation }: { navigation: any }) {
       emergencyContactName:  values.ecName || undefined,
       emergencyContactPhone: values.ecPhone || undefined,
       turnstileToken,
+      inviteCode: values.inviteCode.trim() || undefined,
     };
 
     const result = await signUp(data);
@@ -901,6 +914,14 @@ export default function SignUpScreen({ navigation }: { navigation: any }) {
           </View>
         )}
 
+        <FormField label={t('auth.screens.signUp.inviteCodeLabel')} icon="gift-outline"
+          placeholder={t('auth.screens.signUp.inviteCodePlaceholder')}
+          value={fk.values.inviteCode}
+          onChangeText={val => fk.setFieldValue('inviteCode', val.toUpperCase())}
+          onBlur={() => fk.setFieldTouched('inviteCode', true)}
+          error={fk.errors.inviteCode} touched={fk.touched.inviteCode}
+          autoCapitalize="characters" maxLength={8} optional colors={colors} s={s} />
+
         <Text style={[s.secTitle, { marginTop: 16 }]}>{t('auth.screens.signUp.sectionTerms')}</Text>
         <Pressable accessibilityRole="button" style={s.termsRow} onPress={() => fk.setFieldValue('agreed', !fk.values.agreed)}>
           <View style={[s.checkbox, fk.values.agreed && s.checkboxOn]}>
@@ -959,7 +980,7 @@ export default function SignUpScreen({ navigation }: { navigation: any }) {
 
           <Formik
             innerRef={formikRef}
-            initialValues={INITIAL}
+            initialValues={{ ...INITIAL, inviteCode: useInviteStore.getState().code ?? '' }}
             validationSchema={step === 1 ? step1Schema : step === 2 ? step2Schema : step3Schema}
             validateOnBlur
             validateOnChange={false}

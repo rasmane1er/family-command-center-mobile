@@ -102,11 +102,6 @@ export function SettingsScreen({ navigation }: any) {
   const [biometricLabel,    setBiometricLabel]     = useState('Biometric');
   const hideBalances = settings.hideBalances ?? false;
   const autoLock     = settings.autoLock ?? true;
-  const [notifState, setNotifState] = useState<Record<string, boolean>>({
-    billReminders: true, taskReminders: true, lowStockAlerts: true,
-    budgetAlerts: true, achievementAlerts: true, familyUpdates: true,
-    birthdayReminders: true, eventReminders: true,
-  });
 
   const currentLanguage = LANGUAGES.find((l) => l.code === (settings.language || 'en')) || LANGUAGES[0];
 
@@ -626,8 +621,8 @@ export function SettingsScreen({ navigation }: any) {
                 <Text style={s.toggleDesc}>{setting.desc}</Text>
               </View>
               <Switch
-                value={notifState[setting.key] ?? true}
-                onValueChange={(v) => setNotifState((prev) => ({ ...prev, [setting.key]: v }))}
+                value={settings.notificationPrefs?.[setting.key] ?? true}
+                onValueChange={(v) => updateSettings({ notificationPrefs: { ...settings.notificationPrefs, [setting.key]: v } })}
                 trackColor={{ false: colors.border, true: colors.primary + '60' }}
                 thumbColor={colors.primary}
               />

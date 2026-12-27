@@ -1070,6 +1070,8 @@ export interface ReputationScore {
 export interface AppSettings {
   theme: 'light' | 'dark' | 'system';
   notifications: boolean;
+  // The per-topic switches in Settings. Missing means on.
+  notificationPrefs?: Record<string, boolean>;
   biometricLock: boolean;
   hideBalances: boolean;
   autoLock: boolean;

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -6,9 +6,13 @@ import { useTranslation } from 'react-i18next';
 
 import { Button } from '../../components/common/Button';
 import { Card } from '../../components/common/Card';
+import { UpgradePrompt } from '../../components/common/UpgradePrompt';
 import { CollapsibleHeader } from '../../components/common/CollapsibleHeader';
+import { ApiRequestError } from '../../api/client';
+import { useSubscription } from '../../hooks/useSubscription';
 import { useFamilyStore } from '../../store/useFamilyStore';
 import { useJoinRequestsStore } from '../../store/useJoinRequestsStore';
+import { useNotificationsStore } from '../../store/useNotificationsStore';
 import { colors } from '../../theme/colors';
 import type { FamilyMember } from '../../types';
 import { defaultPermissionsForRole } from '../../types';
@@ -28,8 +32,21 @@ export function JoinRequestsScreen({ navigation, route }: any) {
   const approveRequest = useJoinRequestsStore((s) => s.approveRequest);
   const rejectRequest = useJoinRequestsStore((s) => s.rejectRequest);
   const clearHistory = useJoinRequestsStore((s) => s.clearHistory);
+  const fetchRequests = useJoinRequestsStore((s) => s.fetchFromServer);
+
+  // A request can arrive while this screen is already open.
+  const alertCount = useNotificationsStore((s) => s.notifications.length);
+  useEffect(() => { void fetchRequests(); }, [alertCount, fetchRequests]);
+
+  // On opening the screen, and again each time it comes back into view.
+  useEffect(() => {
+    return navigation.addListener('focus', () => { void fetchRequests(); });
+  }, [navigation, fetchRequests]);
 
   const addMember = useFamilyStore((s) => s.addMember);
+  const { features } = useSubscription();
+  const [showUpgrade, setShowUpgrade] = useState(false);
+  const [approving, setApproving] = useState(false);
   const activeMemberId = useFamilyStore((s) => s.activeMemberId);
   const members = useFamilyStore((s) => s.members);
 
@@ -50,9 +67,13 @@ export function JoinRequestsScreen({ navigation, route }: any) {
 
   const displayedRequests = requests.filter((request) => request.status === filter);
 
-  const handleApprove = (id: string) => {
+  const handleApprove = async (id: string) => {
     const request = requests.find((r) => r.id === id);
-    if (!request) return;
+    if (!request || approving) return;
+    if (members.length >= features.maxFamilyMembers) {
+      setShowUpgrade(true);
+      return;
+    }
 
     const member: FamilyMember = {
       id: generateId(),
@@ -72,7 +93,20 @@ export function JoinRequestsScreen({ navigation, route }: any) {
       createdAt: new Date().toISOString(),
     };
 
-    addMember(member);
+    // Only say "added" once the server has really saved the new member.
+    setApproving(true);
+    try {
+      const added = await addMember(member);
+      // addMember takes the member back out when the server did not save it.
+      if (!useFamilyStore.getState().members.some((m) => m.id === added.id)) throw new Error('not saved');
+    } catch (error) {
+      const body = error instanceof ApiRequestError ? (error.body as { error?: string } | undefined) : undefined;
+      if (body?.error === 'member_limit_exceeded') setShowUpgrade(true);
+      else Alert.alert(t('family.screens.joinRequests.title'), t('family.screens.joinFamily.sendFailedMsg'));
+      return;
+    } finally {
+      setApproving(false);
+    }
     approveRequest(id);
 
     Alert.alert(
@@ -127,146 +161,155 @@ export function JoinRequestsScreen({ navigation, route }: any) {
   );
 
   return (
-    <CollapsibleHeader fullHeader={screenHeader} compactHeader={screenCompact}>
-      {({ onScroll, onScrollEndDrag, onMomentumScrollEnd, scrollEventThrottle, contentPaddingTop }) => (
-      <ScrollView
-        style={styles.container}
-        contentContainerStyle={[styles.content, { paddingTop: contentPaddingTop }]}
-        onScroll={onScroll}
-        onScrollEndDrag={onScrollEndDrag}
-        onMomentumScrollEnd={onMomentumScrollEnd}
-        scrollEventThrottle={scrollEventThrottle}
-      >
-      <View style={styles.filterRow}>
-        {FILTERS.map((item) => {
-          const active = filter === item;
-          const filterLabel =
-            item === 'pending'
-              ? t('family.screens.joinRequests.filterPending', { count: counts[item] })
-              : item === 'approved'
-                ? t('family.screens.joinRequests.filterApproved', { count: counts[item] })
-                : t('family.screens.joinRequests.filterRejected', { count: counts[item] });
+    <>
+      <CollapsibleHeader fullHeader={screenHeader} compactHeader={screenCompact}>
+        {({ onScroll, onScrollEndDrag, onMomentumScrollEnd, scrollEventThrottle, contentPaddingTop }) => (
+        <ScrollView
+          style={styles.container}
+          contentContainerStyle={[styles.content, { paddingTop: contentPaddingTop }]}
+          onScroll={onScroll}
+          onScrollEndDrag={onScrollEndDrag}
+          onMomentumScrollEnd={onMomentumScrollEnd}
+          scrollEventThrottle={scrollEventThrottle}
+        >
+        <View style={styles.filterRow}>
+          {FILTERS.map((item) => {
+            const active = filter === item;
+            const filterLabel =
+              item === 'pending'
+                ? t('family.screens.joinRequests.filterPending', { count: counts[item] })
+                : item === 'approved'
+                  ? t('family.screens.joinRequests.filterApproved', { count: counts[item] })
+                  : t('family.screens.joinRequests.filterRejected', { count: counts[item] });
 
-          return (
-            <Pressable accessibilityRole="button"
-              key={item}
-              onPress={() => setFilter(item)}
-              style={[styles.filterChip, active && styles.filterChipActive]}
-            >
-              <Text style={[styles.filterText, active && styles.filterTextActive]}>
-                {filterLabel}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </View>
-
-      {filter !== 'pending' && displayedRequests.length > 0 && (
-        <Button
-          title={t('family.screens.joinRequests.clearHistory')}
-          variant="outline"
-          onPress={handleClearHistory}
-          fullWidth
-          style={{ marginBottom: 14 }}
-        />
-      )}
-
-      {displayedRequests.length === 0 ? (
-        <Card style={styles.emptyCard}>
-          <Ionicons
-            name={
-              filter === 'pending'
-                ? 'hourglass-outline'
-                : filter === 'approved'
-                  ? 'checkmark-circle-outline'
-                  : 'close-circle-outline'
-            }
-            size={42}
-            color={colors.textMuted}
-          />
-          <Text style={styles.emptyTitle}>
-            {filter === 'pending'
-              ? t('family.screens.joinRequests.emptyTitlePending')
-              : filter === 'approved'
-                ? t('family.screens.joinRequests.emptyTitleApproved')
-                : t('family.screens.joinRequests.emptyTitleRejected')}
-          </Text>
-          <Text style={styles.emptyText}>
-            {filter === 'pending'
-              ? t('family.screens.joinRequests.emptyTextPending')
-              : t('family.screens.joinRequests.emptyTextOther', { filter })}
-          </Text>
-        </Card>
-      ) : (
-        displayedRequests.map((request) => (
-          <Card key={request.id} style={styles.card} variant="elevated">
-            <View style={styles.requestHeader}>
-              <View style={styles.avatarCircle}>
-                <Text style={styles.avatarInitial}>
-                  {request.requesterName.charAt(0).toUpperCase()}
-                </Text>
-              </View>
-
-              <View style={{ flex: 1, marginLeft: 12 }}>
-                <Text style={styles.name}>{request.requesterName}</Text>
-                <Text style={styles.meta}>
-                  {request.requesterRole} • {request.familyName}
-                </Text>
-                <Text style={styles.date}>{new Date(request.createdAt).toLocaleDateString()}</Text>
-              </View>
-
-              <View
-                style={[
-                  styles.statusBadge,
-                  request.status === 'approved'
-                    ? styles.approvedBadge
-                    : request.status === 'rejected'
-                      ? styles.rejectedBadge
-                      : styles.pendingBadge,
-                ]}
+            return (
+              <Pressable accessibilityRole="button"
+                key={item}
+                onPress={() => setFilter(item)}
+                style={[styles.filterChip, active && styles.filterChipActive]}
               >
-                <Text
+                <Text style={[styles.filterText, active && styles.filterTextActive]}>
+                  {filterLabel}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+
+        {filter !== 'pending' && displayedRequests.length > 0 && (
+          <Button
+            title={t('family.screens.joinRequests.clearHistory')}
+            variant="outline"
+            onPress={handleClearHistory}
+            fullWidth
+            style={{ marginBottom: 14 }}
+          />
+        )}
+
+        {displayedRequests.length === 0 ? (
+          <Card style={styles.emptyCard}>
+            <Ionicons
+              name={
+                filter === 'pending'
+                  ? 'hourglass-outline'
+                  : filter === 'approved'
+                    ? 'checkmark-circle-outline'
+                    : 'close-circle-outline'
+              }
+              size={42}
+              color={colors.textMuted}
+            />
+            <Text style={styles.emptyTitle}>
+              {filter === 'pending'
+                ? t('family.screens.joinRequests.emptyTitlePending')
+                : filter === 'approved'
+                  ? t('family.screens.joinRequests.emptyTitleApproved')
+                  : t('family.screens.joinRequests.emptyTitleRejected')}
+            </Text>
+            <Text style={styles.emptyText}>
+              {filter === 'pending'
+                ? t('family.screens.joinRequests.emptyTextPending')
+                : t('family.screens.joinRequests.emptyTextOther', { filter })}
+            </Text>
+          </Card>
+        ) : (
+          displayedRequests.map((request) => (
+            <Card key={request.id} style={styles.card} variant="elevated">
+              <View style={styles.requestHeader}>
+                <View style={styles.avatarCircle}>
+                  <Text style={styles.avatarInitial}>
+                    {request.requesterName.charAt(0).toUpperCase()}
+                  </Text>
+                </View>
+
+                <View style={{ flex: 1, marginLeft: 12 }}>
+                  <Text style={styles.name}>{request.requesterName}</Text>
+                  <Text style={styles.meta}>
+                    {request.requesterRole} • {request.familyName}
+                  </Text>
+                  <Text style={styles.date}>{new Date(request.createdAt).toLocaleDateString()}</Text>
+                </View>
+
+                <View
                   style={[
-                    styles.statusText,
+                    styles.statusBadge,
                     request.status === 'approved'
-                      ? styles.approvedText
+                      ? styles.approvedBadge
                       : request.status === 'rejected'
-                        ? styles.rejectedText
-                        : styles.pendingText,
+                        ? styles.rejectedBadge
+                        : styles.pendingBadge,
                   ]}
                 >
-                  {request.status}
+                  <Text
+                    style={[
+                      styles.statusText,
+                      request.status === 'approved'
+                        ? styles.approvedText
+                        : request.status === 'rejected'
+                          ? styles.rejectedText
+                          : styles.pendingText,
+                    ]}
+                  >
+                    {request.status}
+                  </Text>
+                </View>
+              </View>
+
+              {request.status === 'pending' && canManageRequests && (
+                <View style={styles.actions}>
+                  <Button
+                    title="Approve"
+                    onPress={() => handleApprove(request.id)}
+                    style={styles.actionBtn}
+                  />
+                  <Button
+                    title="Reject"
+                    onPress={() => handleReject(request.id)}
+                    variant="outline"
+                    style={styles.actionBtn}
+                  />
+                </View>
+              )}
+
+              {request.status === 'pending' && !canManageRequests && (
+                <Text style={styles.permissionHint}>
+                  Only parents, guardians, or admins can approve this request.
                 </Text>
-              </View>
-            </View>
-
-            {request.status === 'pending' && canManageRequests && (
-              <View style={styles.actions}>
-                <Button
-                  title="Approve"
-                  onPress={() => handleApprove(request.id)}
-                  style={styles.actionBtn}
-                />
-                <Button
-                  title="Reject"
-                  onPress={() => handleReject(request.id)}
-                  variant="outline"
-                  style={styles.actionBtn}
-                />
-              </View>
-            )}
-
-            {request.status === 'pending' && !canManageRequests && (
-              <Text style={styles.permissionHint}>
-                Only parents, guardians, or admins can approve this request.
-              </Text>
-            )}
-          </Card>
-        ))
-      )}
-      </ScrollView>
-      )}
-    </CollapsibleHeader>
+              )}
+            </Card>
+          ))
+        )}
+        </ScrollView>
+        )}
+      </CollapsibleHeader>
+      <UpgradePrompt
+        visible={showUpgrade}
+        onClose={() => setShowUpgrade(false)}
+        featureName="Additional family members"
+        requiredTier="premium"
+        description={`The Free plan supports up to ${features.maxFamilyMembers} family members. Upgrade to Premium for unlimited members.`}
+      />
+    </>
   );
 }
 

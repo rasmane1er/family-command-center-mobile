@@ -2,6 +2,9 @@ import React, { useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { StatusBar } from 'expo-status-bar';
 import { useTranslation } from 'react-i18next';
 
 import { colors } from '../../theme/colors';
@@ -24,6 +27,8 @@ export function SubscriptionGate({ children, requiredTier, featureName, descript
   const { t } = useTranslation();
   const { isAtLeast, isChecked } = useSubscription();
   const [showUpgrade, setShowUpgrade] = useState(false);
+  const navigation = useNavigation();
+  const insets = useSafeAreaInsets();
 
   if (isAtLeast(requiredTier)) {
     return <>{children}</>;
@@ -43,7 +48,18 @@ export function SubscriptionGate({ children, requiredTier, featureName, descript
   }
 
   return (
-    <View style={styles.container}>
+    <View style={styles.screen}>
+      {/* The locked screen replaces the real one, header included, so it needs
+          its own way back and a dark strip behind the white status bar text. */}
+      <StatusBar style="light" />
+      <LinearGradient colors={['#0F2952', '#1E4A8A']} style={[styles.topBar, { paddingTop: insets.top + 8 }]}>
+        {navigation.canGoBack() && (
+          <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={() => navigation.goBack()} style={styles.backBtn} hitSlop={8}>
+            <Ionicons name="arrow-back" size={22} color="#fff" />
+          </Pressable>
+        )}
+      </LinearGradient>
+      <View style={styles.container}>
       <LinearGradient colors={['#0F2952', '#1E4A8A']} style={styles.iconCircle}>
         <Ionicons name="lock-closed" size={28} color="#fff" />
       </LinearGradient>
@@ -66,11 +82,22 @@ export function SubscriptionGate({ children, requiredTier, featureName, descript
         requiredTier={requiredTier as SubscriptionTier}
         description={description}
       />
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: colors.background },
+  topBar: { paddingHorizontal: 16, paddingBottom: 10, minHeight: 56 },
+  backBtn: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    backgroundColor: 'rgba(255,255,255,0.15)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   container: {
     flex: 1,
     backgroundColor: colors.background,

@@ -23,6 +23,7 @@ import { shadows } from '../../../theme/spacing';
 import { CollapsibleHeader } from '../../../components/common/CollapsibleHeader';
 import type { ChildDevice, ChildDeviceStatus } from '../../../types';
 import { SubscriptionGate } from '../../../components/common/SubscriptionGate';
+import { notificationData } from '../../../utils/notificationData';
 
 const BOTTOM_MENU_HEIGHT = 72;
 const FAB_BOTTOM_OFFSET = BOTTOM_MENU_HEIGHT + 22;
@@ -133,7 +134,7 @@ export function GuardianDashboardScreen({ navigation }: any) {
   // notification — this makes guardian status updates near real-time.
   useEffect(() => {
     const sub = Notifications.addNotificationReceivedListener((notification) => {
-      const data = notification.request.content.data as Record<string, unknown> | undefined;
+      const data = notificationData(notification);
       if (data?.type === 'device_status_changed' || data?.type === 'sos') {
         hydrate();
       }
@@ -417,8 +418,12 @@ export function GuardianDashboardScreen({ navigation }: any) {
                 <Text style={styles.emptyTitle}>No paired devices yet</Text>
                 <Text style={styles.emptyDesc}>
                   Guardian needs a free companion app, Family Guardian, installed on your
-                  child's device. Tap + to get a pairing code and instructions.
+                  child's device. Tap Add device to get a pairing code and instructions.
                 </Text>
+                <Pressable accessibilityRole="button" style={styles.emptyButton} onPress={() => navigation.navigate('PairChildDevice')}>
+                  <Ionicons name="add" size={20} color="#fff" />
+                  <Text style={styles.emptyButtonText}>Add device</Text>
+                </Pressable>
               </View>
             )}
 
@@ -546,8 +551,9 @@ export function GuardianDashboardScreen({ navigation }: any) {
         )}
       </CollapsibleHeader>
 
-      {/* FAB */}
-      <Pressable accessibilityRole="button"
+      {/* FAB: with no device yet, the empty state has its own button */}
+      {pairedDevices.length > 0 && (
+      <Pressable accessibilityRole="button" accessibilityLabel="Add device"
         style={[
           styles.fab,
           {
@@ -558,6 +564,7 @@ export function GuardianDashboardScreen({ navigation }: any) {
       >
         <Ionicons name="add" size={28} color="#fff" />
       </Pressable>
+      )}
     </View>
     </SubscriptionGate>
   );
@@ -1026,6 +1033,18 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
     fontStyle: 'italic',
   },
+
+  emptyButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginTop: 16,
+    paddingVertical: 12,
+    paddingHorizontal: 22,
+    borderRadius: 14,
+    backgroundColor: colors.primary,
+  },
+  emptyButtonText: { color: '#fff', fontSize: 15, fontWeight: '800' },
 
   fab: {
     position: 'absolute',

@@ -23,6 +23,8 @@ export interface Medication {
   prescribedBy?: string;
   pharmacy?: string;
   refillDate?: string;
+  // "HH:MM"; no reminder without it.
+  reminderTime?: string;
   startDate: string;
   endDate?: string;
   isActive: boolean;

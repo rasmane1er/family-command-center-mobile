@@ -25,6 +25,9 @@ import { useFamilyStore } from '../../../store/useFamilyStore';
 import { colors } from '../../../theme/colors';
 import { captureError } from '../../../config/sentry';
 import * as Notifications from 'expo-notifications';
+import { getMessaging, onMessage } from '@react-native-firebase/messaging';
+import { notificationData } from '../../../utils/notificationData';
+import { StatusBar } from 'expo-status-bar';
 
 const POLL_INTERVAL = 10_000;
 
@@ -70,13 +73,23 @@ export function GuardianChatScreen({ navigation, route }: any) {
     // Re-fetch immediately when child sends a message push so the guardian
     // doesn't wait up to 10s for the next poll.
     const pushSub = Notifications.addNotificationReceivedListener((notification) => {
-      const data = notification.request.content.data as Record<string, unknown> | undefined;
+      const data = notificationData(notification);
       if (data?.type === 'message') poll();
     });
+    // On Android, Firebase receives the push before expo-notifications does.
+    let unsubscribeFirebase: (() => void) | undefined;
+    try {
+      unsubscribeFirebase = onMessage(getMessaging(), (message) => {
+        if (message.data?.type === 'message') poll();
+      });
+    } catch {
+      // messaging not available (simulator etc.)
+    }
 
     return () => {
       if (pollRef.current) clearInterval(pollRef.current);
       pushSub.remove();
+      unsubscribeFirebase?.();
     };
   }, [poll]);
 
@@ -192,9 +205,10 @@ export function GuardianChatScreen({ navigation, route }: any) {
   }
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top }]}>
+    <View style={styles.container}>
+      <StatusBar style="light" />
       {/* Header */}
-      <LinearGradient colors={['#081B33', '#0F2952', '#1E4A8A']} style={styles.header}>
+      <LinearGradient colors={['#081B33', '#0F2952', '#1E4A8A']} style={[styles.header, { paddingTop: insets.top + 10 }]}>
         <Pressable accessibilityRole="button"
           onPress={() => navigation.canGoBack() ? navigation.goBack() : navigation.getParent()?.navigate('Home')}
           style={styles.backBtn}

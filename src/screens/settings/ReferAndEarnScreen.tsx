@@ -7,6 +7,7 @@ import {
   Share,
   StyleSheet,
   Text,
+  TextInput,
   View,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -14,9 +15,12 @@ import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { useTheme } from '../../theme/ThemeContext';
-import { getReferralInfo, reportReferralShare, ReferralStats } from '../../api/referrals';
+import { getReferralInfo, redeemInviteCode, reportReferralShare, ReferralStats } from '../../api/referrals';
+import { ApiRequestError } from '../../api/client';
+import { useInviteStore } from '../../store/useInviteStore';
 
-const APP_STORE_LINK = 'https://myfamilycommandcenter.com';
+// The website sends ?ref= links to its invite page.
+const INVITE_SITE = 'https://myfamilycommandcenter.com';
 
 export function ReferAndEarnScreen() {
   const { colors } = useTheme();
@@ -41,10 +45,36 @@ export function ReferAndEarnScreen() {
     load();
   }, [load]);
 
+  const linkedCode = useInviteStore((st) => st.code);
+  const [invitedBy, setInvitedBy] = useState(linkedCode ?? '');
+  const [applying, setApplying] = useState(false);
+
+  useEffect(() => {
+    if (linkedCode) setInvitedBy(linkedCode);
+  }, [linkedCode]);
+
+  const handleRedeem = useCallback(async () => {
+    setApplying(true);
+    try {
+      await redeemInviteCode(invitedBy.trim());
+      useInviteStore.setState({ code: null });
+      setData((prev) => (prev ? { ...prev, canRedeem: false } : prev));
+      Alert.alert('Invite code added', 'Thanks! The family who invited you gets the credit if you subscribe.');
+    } catch (err) {
+      const message = err instanceof ApiRequestError ? (err.body as { error?: unknown })?.error : undefined;
+      Alert.alert(
+        'Could not add that code',
+        typeof message === 'string' ? message : 'Check your connection and try again.',
+      );
+    } finally {
+      setApplying(false);
+    }
+  }, [invitedBy]);
+
   const handleShare = useCallback(async () => {
     if (!data?.referralCode) return;
     const code = data.referralCode;
-    const link = `${APP_STORE_LINK}?ref=${code}`;
+    const link = `${INVITE_SITE}?ref=${code}`;
     try {
       const result = await Share.share({
         message: `Join me on Family Command Center — the all-in-one family management app!\n\nUse my invite code ${code} when signing up to get started:\n${link}`,
@@ -74,14 +104,20 @@ export function ReferAndEarnScreen() {
   const progressPct = Math.min(((5 - toNext) / 5) * 100, 100);
 
   return (
-    <ScrollView style={s.container} contentContainerStyle={s.content} showsVerticalScrollIndicator={false}>
+    <ScrollView
+      style={s.container}
+      contentContainerStyle={s.content}
+      showsVerticalScrollIndicator={false}
+      keyboardShouldPersistTaps="handled"
+      automaticallyAdjustKeyboardInsets
+    >
       {/* Hero banner */}
       <LinearGradient colors={['#0A1628', '#0D2D52', '#0B4F82']} style={[s.hero, { paddingTop: insets.top + 12 }]}>
         <View style={s.heroOrb} />
         {/* Back button */}
         <Pressable accessibilityRole="button"
           onPress={() => navigation.goBack()}
-          style={s.backBtn}
+          style={[s.backBtn, { top: insets.top + 8 }]}
           hitSlop={12}
         >
           <Ionicons name="arrow-back" size={22} color="#fff" />
@@ -148,6 +184,31 @@ export function ReferAndEarnScreen() {
           <Text style={s.shareBtnText}>Share Invite Link</Text>
         </Pressable>
       </View>
+
+      {data?.canRedeem && (
+        <View style={s.card}>
+          <Text style={s.cardTitle}>Were you invited?</Text>
+          <TextInput
+            accessibilityLabel="Invite code you received"
+            style={s.redeemInput}
+            placeholder="Enter their invite code"
+            placeholderTextColor={colors.textMuted}
+            value={invitedBy}
+            onChangeText={(value) => setInvitedBy(value.toUpperCase())}
+            autoCapitalize="characters"
+            autoCorrect={false}
+            maxLength={8}
+          />
+          <Pressable
+            accessibilityRole="button"
+            style={[s.shareBtn, { backgroundColor: colors.primary, opacity: applying || invitedBy.length !== 8 ? 0.5 : 1 }]}
+            onPress={handleRedeem}
+            disabled={applying || invitedBy.length !== 8}
+          >
+            <Text style={s.shareBtnText}>{applying ? 'Adding…' : 'Add code'}</Text>
+          </Pressable>
+        </View>
+      )}
 
       {/* How it works */}
       <View style={s.card}>
@@ -220,7 +281,6 @@ function makeStyles(colors: any) {
     backBtn: {
       position: 'absolute',
       left: 16,
-      top: 14,
       width: 36,
       height: 36,
       borderRadius: 18,
@@ -278,6 +338,16 @@ function makeStyles(colors: any) {
     },
     creditText: { fontSize: 13, fontWeight: '600' },
 
+    redeemInput: {
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: 12,
+      paddingHorizontal: 14,
+      paddingVertical: 12,
+      marginBottom: 12,
+      fontSize: 16,
+      color: colors.text,
+    },
     codeRow: { alignItems: 'center', marginBottom: 16 },
     code: { fontSize: 32, fontWeight: '800', letterSpacing: 6 },
 

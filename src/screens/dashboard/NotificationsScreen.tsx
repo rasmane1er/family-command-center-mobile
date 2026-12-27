@@ -11,6 +11,7 @@ import { colors } from '../../theme/colors';
 import { Card } from '../../components/common/Card';
 import { useNotificationsStore, NotificationType } from '../../store/useNotificationsStore';
 import { getAllowedNotificationTypes } from '../../utils/roleFilters';
+import { navigateArgs, targetForRoute } from '../../utils/notificationRoutes';
 import { CollapsibleHeader } from '../../components/common/CollapsibleHeader';
 import { useTranslation } from 'react-i18next';
 
@@ -51,33 +52,13 @@ export function NotificationsScreen({ navigation }: any) {
       ? roleNotifications.filter((n) => !n.isRead)
       : roleNotifications;
 
-  // Routes nested inside a tab's own stack (not bare tab names) need the
-  // `{screen: X}` form to resolve from here — NotificationsScreen sits as a
-  // sibling of the Tabs screen in MainNavigator, not inside the tab
-  // navigator itself. Bare tab names (e.g. 'Finance', 'Family') resolve
-  // fine on their own via React Navigation's action bubbling.
-  const NESTED_FAMILY_ROUTES = [
-    'JoinRequests', 'SOSAlerts', 'ApprovalRequests', 'GiftPlanner', 'BirthdayTracker',
-    'FamilyConnect', 'FamilyBoard', 'Allowance', 'SchoolCenter', 'GuardianChat',
-  ];
-  const NESTED_OPERATIONS_ROUTES = ['ChildcareManager'];
-
   const handlePress = (id: string, route?: string, params?: Record<string, string>) => {
     markRead(id);
 
-    if (!route) return;
-
-    if (NESTED_FAMILY_ROUTES.includes(route)) {
-      navigation.navigate('Family', { screen: route, params, initial: false } as never);
-      return;
-    }
-
-    if (NESTED_OPERATIONS_ROUTES.includes(route)) {
-      navigation.navigate('Operations', { screen: route, params, initial: false } as never);
-      return;
-    }
-
-    navigation.navigate(route as never);
+    const target = route ? targetForRoute(route, params) : null;
+    if (!target) return;
+    const [name, args] = navigateArgs(target);
+    navigation.navigate(name, args);
   };
 
   const handleDelete = (id: string) => {

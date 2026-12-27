@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { colors } from '../../theme/colors';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { StatusBar } from 'expo-status-bar';
 
 // Generic enough to accept a saved Recipe, an AI suggestion, or a
 // web-sourced recipe from webRecipeService — all three shapes already carry
@@ -54,6 +55,7 @@ export function RecipeCookModeScreen({ route, navigation }: any) {
 
   return (
     <View style={[styles.container, { paddingTop: insets.top }]}>
+      <StatusBar style="dark" />
       <View style={styles.header}>
         <Pressable accessibilityRole="button" onPress={() => navigation.goBack()} style={styles.headerBtn}>
           <Ionicons name="close" size={24} color={colors.text} />

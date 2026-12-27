@@ -8,6 +8,7 @@ import * as guardianService from '../services/guardianService';
 import { GuardianNative } from '../native/GuardianNative';
 import type { GuardianCommand } from '../types';
 import { useAppStateInterval } from './useAppStateInterval';
+import { notificationData } from '../utils/notificationData';
 
 const POLL_INTERVAL_MS = 25000;
 
@@ -124,7 +125,7 @@ export function useGuardianCommandPolling() {
 
     // Expo listener fires on iOS foreground + catches backgrounded taps
     const subscription = Notifications.addNotificationReceivedListener((event) => {
-      const data = event.request.content.data as Record<string, unknown> | undefined;
+      const data = notificationData(event);
       if (data?.commandId || data?.type === 'command') poll();
     });
 

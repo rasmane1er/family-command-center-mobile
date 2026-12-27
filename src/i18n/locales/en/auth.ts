@@ -110,6 +110,8 @@ export default {
         yupPasswordRequired: 'Password is required', yupPasswordStrength: 'Password is too weak',
         yupPasswordsMustMatch: 'Passwords must match', yupConfirmPasswordRequired: 'Please confirm your password',
         yupTermsRequired: 'You must accept the terms',
+        inviteCodeLabel: 'Invite code', inviteCodePlaceholder: '8 letters and numbers',
+        yupInviteCode: 'An invite code has 8 letters and numbers',
         addedMembersLabel: 'Members added',
       },
     },

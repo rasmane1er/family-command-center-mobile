@@ -1,16 +1,20 @@
 import { useEffect } from 'react';
 import * as Notifications from 'expo-notifications';
 import { getMessaging, getToken, onTokenRefresh } from '@react-native-firebase/messaging';
-import { Platform } from 'react-native';
+import { AppState, Platform } from 'react-native';
 import { apiRequest } from '../api/client';
 
-async function registerPushToken(): Promise<void> {
+// Set once the server has this phone's token, so returning to the app only
+// retries when an earlier attempt did not get that far.
+let tokenSaved = false;
+
+async function registerPushToken(askPermission: boolean): Promise<void> {
   if (__DEV__ && Platform.OS !== 'android' && Platform.OS !== 'ios') return;
 
   const { status: existingStatus } = await Notifications.getPermissionsAsync();
   let finalStatus = existingStatus;
 
-  if (existingStatus !== 'granted') {
+  if (existingStatus !== 'granted' && askPermission) {
     const { status } = await Notifications.requestPermissionsAsync();
     finalStatus = status;
   }
@@ -77,6 +81,7 @@ async function saveTokenToServer(token: string): Promise<void> {
       method: 'PUT',
       body: JSON.stringify({ pushToken: token }),
     });
+    tokenSaved = true;
     console.log('[PushReg] Push token saved to server successfully.');
   } catch (err) {
     console.warn('[PushReg] Failed to save push token to server:', err);
@@ -86,7 +91,13 @@ async function saveTokenToServer(token: string): Promise<void> {
 export function usePushRegistration(isAuthenticated: boolean) {
   useEffect(() => {
     if (!isAuthenticated) return;
-    registerPushToken();
+    registerPushToken(true);
+
+    // Covers notifications being allowed later in Settings, and a first
+    // attempt that failed while offline.
+    const appState = AppState.addEventListener('change', (state) => {
+      if (state === 'active' && !tokenSaved) registerPushToken(false);
+    });
 
     // FCM tokens rotate periodically — persist the new token immediately so
     // pushes are never dropped between rotation and next app launch.
@@ -103,6 +114,8 @@ export function usePushRegistration(isAuthenticated: boolean) {
 
     return () => {
       unsubscribe?.();
+      appState.remove();
+      tokenSaved = false;
     };
   }, [isAuthenticated]);
 }

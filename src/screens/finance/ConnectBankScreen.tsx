@@ -19,6 +19,7 @@ import { colors } from '../../theme/colors';
 import { CollapsibleHeader } from '../../components/common/CollapsibleHeader';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useTranslation } from 'react-i18next';
+import { StatusBar } from 'expo-status-bar';
 
 interface ConnectedItem {
   id: string;
@@ -119,6 +120,7 @@ export function ConnectBankScreen({ navigation }: any) {
 
   return (
     <View style={[styles.container, { paddingTop: insets.top }]}>
+      <StatusBar style="dark" />
 
 
       <CollapsibleHeader fullHeader={screenHeader} compactHeader={screenCompact}>

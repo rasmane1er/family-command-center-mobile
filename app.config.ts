@@ -52,9 +52,12 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     },
   },
   android: {
+    // Android shows only the middle two thirds of this layer, so it is the
+    // iPhone icon with that much margin around it. Using icon.png here cut the
+    // letters off.
     adaptiveIcon: {
-      foregroundImage: './src/assets/icon.png',
-      backgroundColor: '#ffffff',
+      foregroundImage: './src/assets/adaptive-icon.png',
+      backgroundColor: '#fefefe',
     },
     package: 'com.familycommandcenter.app',
     googleServicesFile: './google-services.json',
@@ -78,7 +81,16 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   },
   plugins: [
     'expo-font',
-    'expo-notifications',
+    [
+      'expo-notifications',
+      {
+        // Android's status bar draws only the shape of this image, in white.
+        // Without it the full-colour app icon is used and shows as a blob.
+        icon: './src/assets/notification-icon.png',
+        color: '#0B5FE8',
+      },
+    ],
+    './plugins/withAndroidNotificationColorFix.js',
     [
       'expo-image-picker',
       {

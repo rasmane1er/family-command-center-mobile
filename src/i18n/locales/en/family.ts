@@ -294,6 +294,7 @@ export default {
         nameRequiredTitle: 'Name Required', nameRequiredMsg: 'Please enter your name',
         notificationTitle: 'New Join Request', notificationBody: '{{name}} wants to join your family',
         notificationActionLabel: 'Review',
+        sendFailedTitle: 'Request not sent', sendFailedMsg: 'Check your connection and try again.',
         defaultFamilyName: 'Family', defaultFamilyFallback: 'this family', defaultFamilyYourFamily: 'your family',
       },
       joinRequests: {

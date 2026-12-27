@@ -19,6 +19,7 @@ import { configurePurchases } from './src/services/purchaseService';
 import { useGuardianCommandPolling } from './src/hooks/useGuardianCommandPolling';
 import { useNotificationTriggers } from './src/hooks/useNotificationTriggers';
 import { usePushRegistration } from './src/hooks/usePushRegistration';
+import { notificationData } from './src/utils/notificationData';
 import { useAutomationEngine } from './src/hooks/useAutomationEngine';
 import { useAppStateInterval } from './src/hooks/useAppStateInterval';
 import { useBiometricLock } from './src/hooks/useBiometricLock';
@@ -32,8 +33,11 @@ import { SOSAlarmOverlay } from './src/components/guardian/SOSAlarmOverlay';
 import { MessageBanner, type MessageBannerData } from './src/components/guardian/MessageBanner';
 import { useGuardianStore } from './src/store/useGuardianStore';
 import { useFamilyStore } from './src/store/useFamilyStore';
-import { Alert, Platform } from 'react-native';
-import { useNotificationsStore } from './src/store/useNotificationsStore';
+import { Alert, AppState, Linking, Platform } from 'react-native';
+import { inviteCodeFromUrl, useInviteStore } from './src/store/useInviteStore';
+import { useNotificationsStore, type NotificationType } from './src/store/useNotificationsStore';
+import { navigateArgs, targetForData, type NotificationTarget } from './src/utils/notificationRoutes';
+import { useScheduledReminders } from './src/hooks/useScheduledReminders';
 import { NavigationContainerRef } from '@react-navigation/native';
 import { getMessaging, onMessage } from '@react-native-firebase/messaging';
 
@@ -67,18 +71,32 @@ if (Platform.OS === 'android') {
 // SOS notifications need to be heard even when the guardian is actively using the app.
 Notifications.setNotificationHandler({
   handleNotification: async (notification) => {
-    const data = notification.request.content.data as Record<string, unknown> | undefined;
+    const data = notificationData(notification);
     const isSOS = data?.type === 'sos';
     const isMessage = data?.type === 'message';
     console.log('[Push] received foreground notification type:', data?.type, 'title:', notification.request.content.title);
     return {
-      shouldShowBanner: true,   // show ALL notifications while foregrounded
+      // A message already has the in-app banner; the system one on top of it
+      // showed every message twice. Everything else shows the system banner.
+      shouldShowBanner: !isMessage,
       shouldShowList: true,
       shouldPlaySound: true,
-      shouldSetBadge: isMessage,
+      shouldSetBadge: false,
     };
   },
 });
+
+// Which pushes are kept in the in-app notification list, and under what heading.
+const LIST_TYPES: Record<string, NotificationType> = {
+  sos: 'emergency', family_sos: 'emergency', tamper_alert: 'emergency', low_battery: 'emergency',
+  approval_request: 'family', geofence: 'family', device_status_changed: 'family', child_notification: 'family',
+  chore_completed: 'task', task_assigned: 'task', task_submitted: 'task',
+  assignment_completed: 'school', homework_assigned: 'school', chore_assigned: 'task',
+  reward_redeemed: 'achievement',
+  join_request: 'family',
+  event_added: 'family', board_post: 'family',
+  connect_request: 'family', connect_accepted: 'family', chat_reply: 'family',
+};
 
 interface SubscriptionMeResponse {
   subscriptionTier: 'free' | 'premium' | 'family_pro';
@@ -102,26 +120,96 @@ function AppInner() {
   const familyMembers = useFamilyStore((s) => s.members);
   const guardianDevices = useGuardianStore((s) => s.devices);
 
+  // An invite link fills in the code at sign-up.
+  useEffect(() => {
+    const take = (url: string | null) => {
+      const code = inviteCodeFromUrl(url);
+      if (code) useInviteStore.setState({ code });
+    };
+    Linking.getInitialURL().then(take).catch(() => {});
+    const sub = Linking.addEventListener('url', ({ url }) => take(url));
+    return () => sub.remove();
+  }, []);
+
   useEffect(() => {
     if (language && i18n.language !== language) {
       i18n.changeLanguage(language);
     }
   }, [language]);
 
-  function navigateToChat(deviceId: string) {
-    // Delay slightly so NavigationContainer is mounted on cold start
-    setTimeout(() => {
-      try {
-        // @ts-ignore
-        navigationRef.current?.navigate('Main', {
-          screen: 'Tabs',
-          params: {
-            screen: 'Family',
-            params: { screen: 'GuardianChat', params: { deviceId } },
-          },
-        });
-      } catch {}
-    }, 300);
+  // Waits for the signed-in screens: a tap that started the app arrives first.
+  function openTarget(target: NotificationTarget) {
+    let attempts = 0;
+    const tryNavigate = () => {
+      const nav = navigationRef.current;
+      if (nav?.isReady() && nav.getRootState()?.routeNames.includes('Main')) {
+        const [screen, params] = navigateArgs(target);
+        nav.navigate('Main', { screen, params });
+      } else if (++attempts < 50) {
+        setTimeout(tryNavigate, 300);
+      }
+    };
+    setTimeout(tryNavigate, 300);
+  }
+
+  function showSosAlarm(data: Record<string, unknown>) {
+    setSosAlarm({
+      childName: (data.childName as string) || (data.senderName as string) || 'Your child',
+      message: (data.message as string) || undefined,
+      address: (data.address as string) || undefined,
+    });
+  }
+
+  function handleTap(response: Notifications.NotificationResponse) {
+    const data = notificationData(response.notification);
+    const title = response.notification.request.content.title ?? '';
+    const body = response.notification.request.content.body ?? '';
+    console.log('[Push] tapped type=', data?.type);
+    addPushNotification(data, title, body, response.notification.request.identifier);
+    if (data?.type === 'sos' || data?.type === 'family_sos') showSosAlarm(data);
+    const target = targetForData(data);
+    if (target) openTarget(target);
+
+    // If this is a child device, forward the tapped notification to the API
+    // as a backup in case the background handler couldn't reach the server.
+    const thisDeviceId = useGuardianStore.getState().thisDeviceId;
+    if (thisDeviceId && (title || body)) {
+      import('./src/services/guardianService').then(({ postChildNotification }) => {
+        postChildNotification(thisDeviceId, {
+          packageName: 'com.familycommandcenter.app',
+          title,
+          text: body,
+          receivedAt: Date.now(),
+        }).catch(() => {});
+      });
+    }
+  }
+
+  // A push that arrived while the app is open.
+  function handleArrival(data: Record<string, unknown> | undefined, title: string, body: string, id: string) {
+    addPushNotification(data, title, body, id);
+    if (data?.type === 'sos' || data?.type === 'family_sos') showSosAlarm(data);
+    if (data?.type === 'message') showMessageBanner(data);
+    if (data?.type === 'tamper_alert') {
+      const device = useGuardianStore.getState().devices.find((d) => d.id === data.deviceId);
+      Alert.alert('⚠️ Parental Controls Disabled', `${device?.deviceName ?? "Child's device"} turned off monitoring. Open the Family Guardian app to re-enable it.`, [{ text: 'OK' }]);
+      useGuardianStore.getState().hydrate();
+    }
+  }
+
+  // In-app banner for a message that arrives while the app is open. Not shown
+  // when that child's chat is already on screen.
+  function showMessageBanner(data: Record<string, unknown>) {
+    const deviceId = (data.deviceId as string | undefined) ?? '';
+    const route = navigationRef.current?.isReady() ? navigationRef.current.getCurrentRoute() : undefined;
+    const openDeviceId = (route?.params as { deviceId?: string } | undefined)?.deviceId;
+    if (route?.name === 'GuardianChat' && openDeviceId === deviceId) return;
+    const device = useGuardianStore.getState().devices.find((d) => d.id === deviceId);
+    setMessageBanner({
+      deviceId,
+      deviceName: device?.deviceName ?? 'Child',
+      content: (data.content as string | undefined) ?? 'New message',
+    });
   }
 
   // Add a push notification to the in-app badge store (silent — FCM already showed the banner)
@@ -133,8 +221,11 @@ function AppInner() {
   ) => {
     console.log('[Badge] addPushNotification called type=', data?.type, 'id=', notifId);
     if (!data) { console.log('[Badge] skipped: no data'); return; }
-    if (processedNotifIds.current.has(notifId)) { console.log('[Badge] skipped: duplicate id'); return; }
-    processedNotifIds.current.add(notifId);
+    // On iPhone one message can reach both listeners under two different
+    // notification ids, so messages are matched on the server's message id.
+    const key = data.messageId ? `message-${data.messageId}` : notifId;
+    if (processedNotifIds.current.has(key)) { console.log('[Badge] skipped: duplicate id'); return; }
+    processedNotifIds.current.add(key);
 
     if (data.type === 'message') {
       const deviceId = data.deviceId as string | undefined;
@@ -156,31 +247,29 @@ function AppInner() {
         console.log('[Badge] notification added, store count=', useNotificationsStore.getState().notifications.length);
       });
     }
-    if (data.type === 'sos') {
-      const childName = (data.childName as string) || 'Your child';
-      useNotificationsStore.getState().addNotification({
-        type: 'emergency',
-        title: title || `🚨 SOS — ${childName}`,
-        body: body || `${childName} needs help immediately!`,
-        isRead: false,
-      }, true);
+    const listType = LIST_TYPES[data.type as string];
+    if (!listType) return;
+    // The periodic scanner lists these too; only one of the two should.
+    const scanKey = data.type === 'sos' && data.alertId ? `sos-${data.alertId}`
+      : data.type === 'approval_request' && data.approvalId ? `approval-${data.approvalId}`
+      : data.type === 'board_post' && data.postId ? `board-post-${data.postId}`
+      : data.type === 'connect_request' && data.requestId ? `connect-request-${data.requestId}`
+      : null;
+    const store = useNotificationsStore.getState();
+    if (scanKey) {
+      if (store.hasBeenNotified(scanKey)) return;
+      store.markNotified(scanKey);
     }
-    if (data.type === 'tamper_alert') {
-      useNotificationsStore.getState().addNotification({
-        type: 'emergency',
-        title: title || '⚠️ Parental Controls Disabled',
-        body: body || 'A child device turned off monitoring.',
-        isRead: false,
-      }, true);
-    }
-    if (data.type === 'child_notification') {
-      useNotificationsStore.getState().addNotification({
-        type: 'family',
-        title: title || '🔔 Child notification',
-        body: body || 'Your child received a notification.',
-        isRead: false,
-      }, true);
-    }
+    const target = targetForData(data);
+    store.addNotification({
+      type: listType,
+      title: title || 'Family Command Center',
+      body,
+      isRead: false,
+      ...(target && 'tab' in target
+        ? { action: { label: 'View', route: target.screen ?? target.tab, params: target.params } }
+        : target ? { action: { label: 'View', route: target.stack } } : {}),
+    }, true);
   }).current;
 
   // FOREGROUND: on Android, @react-native-firebase/messaging intercepts FCM before
@@ -196,21 +285,14 @@ function AppInner() {
         const body = remoteMessage.notification?.body ?? '';
         const notifId = remoteMessage.messageId ?? `fb-${Date.now()}`;
         console.log('[Push] Firebase onMessage fired type=', data?.type);
-        addPushNotification(data, title, body, notifId);
-        if (data?.type === 'sos') {
-          const childName = (data.childName as string) || 'Your child';
-          setSosAlarm({ childName, message: (data.message as string) || undefined, address: (data.address as string) || undefined });
-        }
-        if (data?.type === 'message') {
-          const deviceId = data.deviceId as string | undefined;
-          const content = data.content as string | undefined;
-          const device = guardianDevices.find((d) => d.id === deviceId);
-          setMessageBanner({ deviceId: deviceId ?? '', deviceName: device?.deviceName ?? 'Child', content: content ?? 'New message' });
-        }
-        if (data?.type === 'tamper_alert') {
-          const device = guardianDevices.find((d) => d.id === data.deviceId);
-          Alert.alert('⚠️ Parental Controls Disabled', `${device?.deviceName ?? "Child's device"} turned off monitoring. Open the Family Guardian app to re-enable it.`, [{ text: 'OK' }]);
-          useGuardianStore.getState().hydrate();
+        handleArrival(data, title, body, notifId);
+        // Android shows nothing on its own while the app is open, so put up the
+        // banner here. Messages and SOS have their own on-screen alert.
+        if (Platform.OS === 'android' && title && data?.type !== 'message' && data?.type !== 'sos') {
+          Notifications.scheduleNotificationAsync({
+            content: { title, body, data: { ...data, localCopy: '1' } },
+            trigger: { channelId: data?.type === 'family_sos' ? 'sos_alarm' : 'default' },
+          }).catch(() => {});
         }
       });
     } catch (e) {
@@ -219,80 +301,42 @@ function AppInner() {
 
     // Also keep expo listener as fallback (fires on iOS foregrounded pushes)
     const expoSub = Notifications.addNotificationReceivedListener((notification) => {
-      const data = notification.request.content.data as Record<string, unknown> | undefined;
-      const title = notification.request.content.title ?? '';
-      const body = notification.request.content.body ?? '';
+      const data = notificationData(notification);
+      // Raised by this app, so there is nothing new to record.
+      if (data?.localCopy || data?.type === 'local' || String(data?.type).endsWith('_reminder')) return;
       console.log('[Push] expo addNotificationReceivedListener fired type=', data?.type);
-      addPushNotification(data, title, body, notification.request.identifier);
-      if (data?.type === 'sos') {
-        const childName = (data.childName as string) || 'Your child';
-        setSosAlarm({ childName, message: (data.message as string) || undefined, address: (data.address as string) || undefined });
-      }
-      if (data?.type === 'message') {
-        const deviceId = data.deviceId as string | undefined;
-        const content = data.content as string | undefined;
-        const device = guardianDevices.find((d) => d.id === deviceId);
-        setMessageBanner({ deviceId: deviceId ?? '', deviceName: device?.deviceName ?? 'Child', content: content ?? 'New message' });
-      }
-      if (data?.type === 'tamper_alert') {
-        const device = guardianDevices.find((d) => d.id === data.deviceId);
-        Alert.alert('⚠️ Parental Controls Disabled', `${device?.deviceName ?? "Child's device"} turned off monitoring. Open the Family Guardian app to re-enable it.`, [{ text: 'OK' }]);
-        useGuardianStore.getState().hydrate();
-      }
+      handleArrival(
+        data,
+        notification.request.content.title ?? '',
+        notification.request.content.body ?? '',
+        notification.request.identifier,
+      );
     });
     return () => {
       unsubFirebase?.();
       expoSub.remove();
     };
-  }, [guardianDevices]);
+  }, []);
+
+  // Every message push sets the app icon badge; opening the app clears it.
+  useEffect(() => {
+    const clearBadge = () => { Notifications.setBadgeCountAsync(0).catch(() => {}); };
+    clearBadge();
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') clearBadge();
+    });
+    return () => sub.remove();
+  }, []);
 
   // BACKGROUND TAP + COLD START: user taps notification
   useEffect(() => {
     // Handle cold-start tap (app was killed when notification arrived)
     Notifications.getLastNotificationResponseAsync().then((response) => {
-      if (!response) { console.log('[Push] getLastNotificationResponseAsync: no pending response'); return; }
-      console.log('[Push] getLastNotificationResponseAsync: found response type=', (response.notification.request.content.data as any)?.type);
-      const data = response.notification.request.content.data as Record<string, unknown> | undefined;
-      const title = response.notification.request.content.title ?? '';
-      const body = response.notification.request.content.body ?? '';
-      addPushNotification(data, title, body, response.notification.request.identifier);
-      if (data?.type === 'message') {
-        const deviceId = data.deviceId as string | undefined;
-        if (deviceId) navigateToChat(deviceId);
-      }
-      if (data?.type === 'sos') {
-        setSosAlarm({ childName: (data.childName as string) || 'Your child', message: (data.message as string) || undefined, address: (data.address as string) || undefined });
-      }
+      if (response) handleTap(response);
     }).catch(() => {});
 
     // Handle background tap (app was suspended)
-    const sub = Notifications.addNotificationResponseReceivedListener((response) => {
-      console.log('[Push] addNotificationResponseReceivedListener fired type=', (response.notification.request.content.data as any)?.type);
-      const data = response.notification.request.content.data as Record<string, unknown> | undefined;
-      const title = response.notification.request.content.title ?? '';
-      const body = response.notification.request.content.body ?? '';
-      addPushNotification(data, title, body, response.notification.request.identifier);
-      if (data?.type === 'message') {
-        const deviceId = data.deviceId as string | undefined;
-        if (deviceId) navigateToChat(deviceId);
-      }
-      if (data?.type === 'sos') {
-        setSosAlarm({ childName: (data.childName as string) || 'Your child', message: (data.message as string) || undefined, address: (data.address as string) || undefined });
-      }
-      // If this is a child device, forward the tapped notification to the API
-      // as a backup in case the background handler couldn't reach the server.
-      const thisDeviceId = useGuardianStore.getState().thisDeviceId;
-      if (thisDeviceId && (title || body)) {
-        import('./src/services/guardianService').then(({ postChildNotification }) => {
-          postChildNotification(thisDeviceId, {
-            packageName: 'com.familycommandcenter.app',
-            title,
-            text: body,
-            receivedAt: Date.now(),
-          }).catch(() => {});
-        });
-      }
-    });
+    const sub = Notifications.addNotificationResponseReceivedListener(handleTap);
     return () => sub.remove();
   }, []);
 
@@ -323,6 +367,7 @@ function AppInner() {
 
   useGuardianCommandPolling();
   useNotificationTriggers();
+  useScheduledReminders();
   useAutomationEngine();
   usePushRegistration(!!familyId);
 
@@ -431,7 +476,7 @@ function AppInner() {
         onDismiss={() => setMessageBanner(null)}
         onPress={(deviceId) => {
           setMessageBanner(null);
-          navigateToChat(deviceId);
+          openTarget({ tab: 'Family', screen: 'GuardianChat', params: { deviceId } });
         }}
       />
       <SOSAlarmOverlay

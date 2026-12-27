@@ -21,6 +21,7 @@ import { ProgressBar } from '../../components/common/ProgressBar';
 import { PremiumHeader } from '../../components/common/PremiumHeader';
 import { CollapsibleHeader } from '../../components/common/CollapsibleHeader';
 import { useMedicationStore, MedFrequency, Medication } from '../../store/useMedicationStore';
+import { parseTime } from '../../utils/reminders';
 import { useAuthStore } from '../../store/useAuthStore';
 import { useFamilyStore } from '../../store/useFamilyStore';
 import { useNavigation } from '@react-navigation/native';
@@ -75,7 +76,7 @@ export function MedicationManagerScreen({ navigation: navProp }: any) {
   const navigation = navProp ?? navHook;
   const { t } = useTranslation('health');
   const insets = useSafeAreaInsets();
-  const { medications, logs, addMedication, deleteMedication, logDose } = useMedicationStore();
+  const { medications, logs, addMedication, updateMedication, deleteMedication, logDose } = useMedicationStore();
   const members = useFamilyStore((s) => s.members);
   const family = useFamilyStore((s) => s.family);
 
@@ -91,6 +92,8 @@ export function MedicationManagerScreen({ navigation: navProp }: any) {
   const [formDoctor, setFormDoctor] = useState('');
   const [formPharmacy, setFormPharmacy] = useState('');
   const [formRefillDate, setFormRefillDate] = useState('');
+  const [formReminderTime, setFormReminderTime] = useState('09:00');
+  const [rejectedTimes, setRejectedTimes] = useState(0);
   const [formColor, setFormColor] = useState(COLOR_PRESETS[0]);
   const [formPills, setFormPills] = useState('');
 
@@ -103,11 +106,17 @@ export function MedicationManagerScreen({ navigation: navProp }: any) {
   const resetForm = () => {
     setFormMemberId(''); setFormName(''); setFormDosage(''); setFormFrequency('daily');
     setFormInstructions(''); setFormDoctor(''); setFormPharmacy(''); setFormRefillDate('');
+    setFormReminderTime('09:00');
     setFormColor(COLOR_PRESETS[0]); setFormPills('');
   };
 
   const handleAdd = () => {
     if (!formName.trim() || !formDosage.trim() || !formMemberId) return;
+    // Better to stop here than to save a medication that will never remind.
+    if (formFrequency !== 'as_needed' && formReminderTime.trim() && !parseTime(formReminderTime)) {
+      Alert.alert(t('health.screens.medicationManager.reminderTimeLabel'), t('health.screens.medicationManager.reminderTimePlaceholder'));
+      return;
+    }
     addMedication({
       familyId: useAuthStore.getState().familyId ?? family?.id ?? '',
       memberId: formMemberId,
@@ -118,6 +127,7 @@ export function MedicationManagerScreen({ navigation: navProp }: any) {
       prescribedBy: formDoctor.trim() || undefined,
       pharmacy: formPharmacy.trim() || undefined,
       refillDate: formRefillDate.trim() || undefined,
+      reminderTime: parseTime(formReminderTime) ? formReminderTime.trim() : undefined,
       startDate: new Date().toISOString(),
       isActive: true,
       color: formColor,
@@ -269,6 +279,29 @@ export function MedicationManagerScreen({ navigation: navProp }: any) {
         )}
 
         <View style={s.medMeta}>
+          {med.frequency !== 'as_needed' && (
+            <View style={s.metaRow}>
+              <Ionicons name="alarm-outline" size={13} color={colors.textMuted} />
+              <Text style={s.metaText}>{t('health.screens.medicationManager.reminderTimeLabel')}</Text>
+              <TextInput
+                accessibilityLabel={`${t('health.screens.medicationManager.reminderTimeLabel')} ${med.name}`}
+                style={[s.metaText, { minWidth: 110, paddingVertical: 4 }]}
+                key={`${med.reminderTime ?? ''}:${rejectedTimes}`}
+                defaultValue={med.reminderTime ?? ''}
+                placeholder={t('health.screens.medicationManager.reminderTimePlaceholder')}
+                placeholderTextColor={colors.textMuted}
+                returnKeyType="done"
+                onEndEditing={(e) => {
+                  const value = e.nativeEvent.text.trim();
+                  // Empty switches the reminder off. Anything else that is not a
+                  // time is thrown away, so the field shows what is really set.
+                  if (!value) updateMedication(med.id, { reminderTime: undefined });
+                  else if (parseTime(value)) updateMedication(med.id, { reminderTime: value });
+                  else setRejectedTimes((count) => count + 1);
+                }}
+              />
+            </View>
+          )}
           {refillDays !== null && (
             <View style={s.metaRow}>
               <Ionicons name="reload-outline" size={13} color={refillSoon ? colors.danger : colors.textMuted} />
@@ -523,6 +556,13 @@ export function MedicationManagerScreen({ navigation: navProp }: any) {
 
           <Text style={s.modalLabel}>{t('health.screens.medicationManager.pharmacyLabel')}</Text>
           <TextInput accessibilityLabel={t('health.screens.medicationManager.pharmacyPlaceholder')} style={s.modalInput} placeholder={t('health.screens.medicationManager.pharmacyPlaceholder')} value={formPharmacy} onChangeText={setFormPharmacy} placeholderTextColor={colors.textMuted} />
+
+          {formFrequency !== 'as_needed' && (
+            <>
+              <Text style={s.modalLabel}>{t('health.screens.medicationManager.reminderTimeLabel')}</Text>
+              <TextInput accessibilityLabel={t('health.screens.medicationManager.reminderTimeLabel')} style={s.modalInput} placeholder={t('health.screens.medicationManager.reminderTimePlaceholder')} value={formReminderTime} onChangeText={setFormReminderTime} placeholderTextColor={colors.textMuted} />
+            </>
+          )}
 
           <Text style={s.modalLabel}>{t('health.screens.medicationManager.refillDateLabel')}</Text>
           <TextInput accessibilityLabel={t('health.screens.medicationManager.refillDatePlaceholder')} style={s.modalInput} placeholder={t('health.screens.medicationManager.refillDatePlaceholder')} value={formRefillDate} onChangeText={setFormRefillDate} placeholderTextColor={colors.textMuted} />

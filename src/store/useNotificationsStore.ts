@@ -10,7 +10,7 @@ let hasRequestedNotificationPermission = false;
 // Guardian's push-token flow which is blocked on infra that doesn't exist
 // yet. Best-effort: silently no-ops if permission is denied or this is
 // running somewhere notifications aren't supported (e.g. web).
-async function fireLocalNotification(title: string, body: string) {
+async function fireLocalNotification(title: string, body: string, action?: AppNotification['action']) {
   try {
     if (!hasRequestedNotificationPermission) {
       hasRequestedNotificationPermission = true;
@@ -20,7 +20,8 @@ async function fireLocalNotification(title: string, body: string) {
     const { status } = await Notifications.getPermissionsAsync();
     if (status !== 'granted') return;
     await Notifications.scheduleNotificationAsync({
-      content: { title, body },
+      // Says where a tap should go.
+      content: { title, body, data: { type: 'local', route: action?.route, params: action?.params } },
       trigger: null,
     });
   } catch {
@@ -86,7 +87,7 @@ export const useNotificationsStore = create<NotificationsState>()(
     notifications: [notification, ...s.notifications].slice(0, MAX_NOTIFICATIONS),
   }));
 
-  if (!silent) fireLocalNotification(notification.title, notification.body);
+  if (!silent) fireLocalNotification(notification.title, notification.body, notification.action);
 
   enqueueSync({
     entity: 'notifications',

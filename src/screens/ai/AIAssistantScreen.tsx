@@ -264,10 +264,13 @@ export function AIAssistantScreen({ navigation }: any) {
         </View>
         <View style={{ flex: 1 }}>
           <Text style={dynStyles.headerGreeting}>{aiGreeting}</Text>
-          <Text style={dynStyles.headerTitle}>{t('ai.title')}</Text>
+          <Text style={dynStyles.headerTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>{t('ai.title')}</Text>
           <View style={dynStyles.statusRow}>
-            <View style={dynStyles.statusDot} />
-            <Text style={dynStyles.statusText}>Online · Powered by Gemini</Text>
+            {/* Kept together so the dot never wraps onto a line of its own */}
+            <View style={dynStyles.statusLabel}>
+              <View style={dynStyles.statusDot} />
+              <Text style={dynStyles.statusText}>Online · Powered by Gemini</Text>
+            </View>
             <View style={dynStyles.datePill}>
               <Ionicons name="calendar-outline" size={9} color="rgba(255,255,255,0.55)" />
               <Text style={dynStyles.datePillText}>{aiToday}</Text>
@@ -377,6 +380,11 @@ export function AIAssistantScreen({ navigation }: any) {
   return (
     <View style={[dynStyles.container, { paddingBottom: tabBarDockOffset }]}>
       <StatusBar style="light" />
+      {/* The header slides up as the chat scrolls; this keeps it from running under the clock. */}
+      <View
+        pointerEvents="none"
+        style={{ position: 'absolute', top: 0, left: 0, right: 0, height: insets.top, backgroundColor: '#06091A', zIndex: 100 }}
+      />
 
       <KeyboardAvoidingView
         style={{ flex: 1 }}
@@ -393,7 +401,7 @@ export function AIAssistantScreen({ navigation }: any) {
           onMomentumScrollEnd={onMomentumScrollEnd}
           scrollEventThrottle={scrollEventThrottle}
           contentContainerStyle={[dynStyles.messages, { paddingBottom: 16, paddingTop: contentPaddingTop }]}
-          onContentSizeChange={() => scrollRef.current?.scrollToEnd({ animated: false })}
+          onContentSizeChange={() => { if (messages.length > 0) scrollRef.current?.scrollToEnd({ animated: false }); }}
           showsVerticalScrollIndicator={false}
         >
           {messages.length === 0 && (
@@ -568,8 +576,9 @@ function makeStyles(colors: import('../../theme/ThemeContext').ThemeColors) {
     headerGreeting: { fontSize: 13, fontWeight: '600', color: 'rgba(255,255,255,0.72)', letterSpacing: 0.3, marginBottom: 2 },
     headerTitle: { fontSize: 28, fontWeight: '900', color: '#fff', letterSpacing: -0.8, lineHeight: 34 },
     statusRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 5, flexWrap: 'wrap' },
+    statusLabel: { flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 1 },
     statusDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#2ECC71' },
-    statusText: { fontSize: 12, color: 'rgba(255,255,255,0.7)', fontWeight: '600' },
+    statusText: { fontSize: 12, color: 'rgba(255,255,255,0.7)', fontWeight: '600', flexShrink: 1 },
     datePill: { flexDirection: 'row', alignItems: 'center', gap: 3, backgroundColor: 'rgba(255,255,255,0.10)', borderRadius: 20, borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)', paddingHorizontal: 7, paddingVertical: 2 },
     datePillText: { fontSize: 9, color: 'rgba(255,255,255,0.6)', fontWeight: '600', letterSpacing: 0.2 },
     headerDivider: { height: 1, backgroundColor: 'rgba(255,255,255,0.08)', marginBottom: 12 },
