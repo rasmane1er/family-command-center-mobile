@@ -103,6 +103,21 @@ interface FamilyState {
 
 import { generateId } from '../utils/generateId';
 
+// The server does not hold a profile's PIN or permission list. Without this,
+// every refresh removed both, and a PIN-protected profile opened without one.
+function keepDeviceFields(fromServer: FamilyMember[], onDevice: FamilyMember[]): FamilyMember[] {
+  return fromServer.map((m) => {
+    const mine = onDevice.find((x) => x.id === m.id);
+    return {
+      ...m,
+      isLocalProfile: mine?.isLocalProfile ?? !m.linkedUserId,
+      isPinProtected: mine?.isPinProtected ?? false,
+      pin: mine?.pin,
+      permissions: defaultPermissionsForRole(m.role),
+    };
+  });
+}
+
 export const useFamilyStore = create<FamilyState>()(
   persist(
     (set, get) => ({
@@ -403,7 +418,7 @@ export const useFamilyStore = create<FamilyState>()(
       const data = await apiRequest('/sync/family') as {
         family: Family; members: FamilyMember[];
       };
-      set({ family: data.family, members: data.members });
+      set((s) => ({ family: data.family, members: keepDeviceFields(data.members, s.members) }));
       fetchSucceeded = true;
 
       // Self-heal: a real backend family can exist with no member matching

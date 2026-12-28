@@ -137,9 +137,15 @@ export const useFinanceStore = create<FinanceState>()(
       const accounts = s.accounts.map((a) => (a.id === id ? { ...a, ...updates } : a));
       return { accounts, ...calcDerived(accounts, s.transactions) };
     });
-    financeAccountService.updateAccountRemote(id, updates).catch(() => {
-      set((s) => ({ accounts: prev, ...calcDerived(prev, s.transactions) }));
-    });
+    // The server works balances out from the transactions and ignores one sent
+    // with an edit, so a corrected balance is confirmed separately.
+    const { balance } = updates;
+    const correction = balance !== undefined && balance !== prev.find((a) => a.id === id)?.balance;
+    financeAccountService.updateAccountRemote(id, updates)
+      .then(() => (correction ? financeAccountService.confirmAccountBalance(id, balance) : undefined))
+      .catch(() => {
+        set((s) => ({ accounts: prev, ...calcDerived(prev, s.transactions) }));
+      });
   },
   deleteAccount: (id) => {
     const prev = get().accounts;
