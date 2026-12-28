@@ -202,3 +202,50 @@ describe('useAuthStore.signUp with an invite code', () => {
     expect(JSON.parse(options.body).referralCode).toBe('ABCD1234');
   });
 });
+
+describe('signing in to an account with MFA turned on', () => {
+  const session = {
+    accessToken: 'access-token',
+    refreshToken: 'refresh-token',
+    user: { id: 'user-1', familyId: 'family-1' },
+  };
+
+  beforeEach(() => {
+    useAuthStore.setState({ mfaChallenge: null, mfaEnabled: false });
+  });
+
+  it('stays signed out after Google or Apple until the code is entered', async () => {
+    mockFetchOnce(200, { mfaRequired: true, mfaToken: 'challenge-token' });
+
+    await useAuthStore.getState().signInWithSocial(
+      { id: 'apple-1', email: 'a@example.com', displayName: 'Ada', avatarColor: '#000000', provider: 'apple' },
+      'firebase-id-token',
+    );
+
+    expect(useAuthStore.getState().isAuthenticated).toBe(false);
+    expect(useAuthStore.getState().user).toBeNull();
+    expect(useAuthStore.getState().mfaChallenge?.mfaToken).toBe('challenge-token');
+
+    mockFetchOnce(200, session);
+    const result = await useAuthStore.getState().completeMfaChallenge('123456');
+
+    expect(result.success).toBe(true);
+    const [url, options] = (global.fetch as jest.Mock).mock.calls[1];
+    expect(url).toMatch(/\/auth\/mfa\/challenge$/);
+    expect(JSON.parse(options.body)).toEqual({ mfaToken: 'challenge-token', code: '123456' });
+    expect(useAuthStore.getState().isAuthenticated).toBe(true);
+    expect(useAuthStore.getState().user).toMatchObject({ email: 'a@example.com', displayName: 'Ada', provider: 'apple' });
+    expect(useAuthStore.getState().mfaEnabled).toBe(true);
+    expect(useAuthStore.getState().mfaChallenge).toBeNull();
+  });
+
+  it('keeps the email and name after the code on a password sign-in', async () => {
+    mockFetchOnce(200, { mfaRequired: true, mfaToken: 'challenge-token' });
+    await useAuthStore.getState().signIn('Ada@Example.com', 'correct-password');
+
+    mockFetchOnce(200, session);
+    await useAuthStore.getState().completeMfaChallenge('123456');
+
+    expect(useAuthStore.getState().user).toMatchObject({ email: 'ada@example.com', displayName: 'ada' });
+  });
+});

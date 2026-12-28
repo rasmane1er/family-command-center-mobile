@@ -101,7 +101,9 @@ interface AuthState {
   // Set by signIn() when the backend responds mfaRequired instead of real
   // tokens — AuthNavigator renders MfaChallengeScreen while this is non-null,
   // same pattern as pendingVerificationEmail below.
-  mfaChallenge: { mfaToken: string } | null;
+  // email (and socialUser, for Google/Apple) is held here because nothing is
+  // signed in yet while the code screen is up.
+  mfaChallenge: { mfaToken: string; email: string; socialUser?: Omit<AuthUser, 'createdAt'> } | null;
 
   signIn: (email: string, password: string) => Promise<{ success: boolean; error?: string }>;
   // Redeems the mfaChallenge token + a TOTP/backup code for a real session,
@@ -308,7 +310,7 @@ async function syncSocialWithBackend(params: {
   provider: 'google' | 'apple';
   familyName?: string;
   referralCode?: string;
-}): Promise<{ familyId: string; backendUserId: string } | null> {
+}): Promise<{ familyId: string; backendUserId: string } | { mfaToken: string } | null> {
   try {
     const res = await fetch(`${awsConfig.apiBaseUrl}/auth/social`, {
       method: 'POST',
@@ -319,7 +321,9 @@ async function syncSocialWithBackend(params: {
       console.warn('[auth] syncSocialWithBackend: failed', res.status, await res.text().catch(() => ''));
       return null;
     }
-    return persistBackendSession(await res.json());
+    const body = await res.json();
+    if (body?.mfaRequired && typeof body?.mfaToken === 'string') return { mfaToken: body.mfaToken };
+    return persistBackendSession(body);
   } catch (err) {
     console.warn('[auth] syncSocialWithBackend: network error, could not reach backend at', awsConfig.apiBaseUrl, err);
     return null;
@@ -487,7 +491,7 @@ export const useAuthStore = create<AuthState>()(
             return { success: false, error: 'email_not_verified' };
           }
           if ('mfaRequired' in result) {
-            set({ mfaChallenge: { mfaToken: result.mfaToken } });
+            set({ mfaChallenge: { mfaToken: result.mfaToken, email: normalizedEmail } });
             return { success: false, error: 'mfa_required' };
           }
           return { success: false, error: result.error };
@@ -506,8 +510,27 @@ export const useAuthStore = create<AuthState>()(
           return { success: false, error: 'error' in result ? result.error : 'Invalid code. Please try again.' };
         }
 
-        const email = get().user?.email ?? '';
-        applySuccessfulAuth(get, set, email, result.backendUserId, result.familyId, true);
+        const { email, socialUser } = challenge;
+        if (socialUser) {
+          // Keeps the Google/Apple name, picture and provider (deleting an
+          // Apple account depends on the provider).
+          resetAllStores();
+          set({
+            isAuthenticated: true,
+            pendingVerificationEmail: null,
+            user: { ...socialUser, createdAt: new Date().toISOString() },
+            familyId: result.familyId,
+            backendUserId: result.backendUserId,
+            mfaEnabled: true,
+          });
+          useInviteStore.setState({ code: null });
+          // eslint-disable-next-line @typescript-eslint/no-var-requires
+          const { useAppStore } = require('./useAppStore') as typeof import('./useAppStore');
+          useAppStore.getState().updateSettings({ displayName: socialUser.displayName });
+          fetchFamilyAfterSignIn();
+        } else {
+          applySuccessfulAuth(get, set, email, result.backendUserId, result.familyId, true);
+        }
         set({ mfaChallenge: null });
         return { success: true };
       },
@@ -576,6 +599,12 @@ export const useAuthStore = create<AuthState>()(
           // Counted only if this sign-in creates the account.
           referralCode: useInviteStore.getState().code ?? undefined,
         });
+        if (backend && 'mfaToken' in backend) {
+          // Not signed in until the code is entered. AuthNavigator switches to
+          // MfaChallengeScreen.
+          set({ user: null, mfaChallenge: { mfaToken: backend.mfaToken, email: userData.email, socialUser: userData } });
+          return;
+        }
         if (backend) useInviteStore.setState({ code: null });
         // Same reasoning as applySuccessfulAuth above — reset before this
         // account becomes the active one, so a different Google/Apple
