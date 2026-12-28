@@ -83,6 +83,7 @@ interface FamilyState {
   awardPoints: (memberId: string, points: number) => void;
 
   addRewardCatalogItem: (item: RewardCatalogItem) => void;
+  updateRewardCatalogItem: (id: string, updates: Pick<RewardCatalogItem, 'name' | 'description' | 'cost'>) => void;
   deleteRewardCatalogItem: (id: string) => void;
   fetchRewardCatalog: () => Promise<void>;
   // One-time starter catalog so the Store tab isn't empty on a brand-new
@@ -90,7 +91,7 @@ interface FamilyState {
   // hardcoded array rendered outside the store. Safe to call on every
   // fetchFromServer(); the hasSeededRewardCatalog guard makes it a no-op
   // after the first run.
-  seedRewardCatalogDefaults: () => void;
+  seedRewardCatalogDefaults: (translate: (key: string) => string) => void;
 
   isLoaded: boolean;
   fetchFromServer: () => Promise<void>;
@@ -370,6 +371,11 @@ export const useFamilyStore = create<FamilyState>()(
       set((s) => ({ rewardCatalog: s.rewardCatalog.filter((r) => r.id !== item.id) }));
     });
   },
+  updateRewardCatalogItem: (id, updates) => {
+    const prev = get().rewardCatalog;
+    set((s) => ({ rewardCatalog: s.rewardCatalog.map((i) => (i.id === id ? { ...i, ...updates } : i)) }));
+    rewardService.updateRewardCatalogItemRemote(id, updates).catch(() => { set({ rewardCatalog: prev }); });
+  },
   deleteRewardCatalogItem: (id) => {
     const prev = get().rewardCatalog;
     set((s) => ({ rewardCatalog: s.rewardCatalog.filter((r) => r.id !== id) }));
@@ -383,7 +389,7 @@ export const useFamilyStore = create<FamilyState>()(
       // offline or backend unreachable — keep whatever is already local.
     }
   },
-  seedRewardCatalogDefaults: () => {
+  seedRewardCatalogDefaults: (translate) => {
     // Guarded on the real, just-fetched catalog being empty (not only the
     // local hasSeededRewardCatalog flag) — that flag lives in local MMKV, so
     // a reinstall would otherwise reset it and re-seed duplicate defaults on
@@ -391,15 +397,16 @@ export const useFamilyStore = create<FamilyState>()(
     // after fetchRewardCatalog() has resolved.
     if (get().hasSeededRewardCatalog || get().rewardCatalog.length > 0) return;
     const familyId = get().family?.id ?? '';
+    // Saved in the language of whoever opens the screen first.
     const defaults: Omit<RewardCatalogItem, 'id' | 'familyId'>[] = [
-      { name: 'Extra Screen Time', description: '30 min of extra screen time', cost: 100, icon: 'phone-portrait', color: '#8E44AD' },
-      { name: 'Choose Dinner', description: 'Pick the family dinner tonight', cost: 150, icon: 'restaurant', color: '#F5A623' },
-      { name: 'Stay Up Late', description: '1 hour past bedtime', cost: 200, icon: 'moon', color: '#2C3E50' },
-      { name: 'Movie Night Pick', description: 'You choose the movie', cost: 250, icon: 'film', color: '#E74C3C' },
-      { name: 'Ice Cream Trip', description: 'Family ice cream outing', cost: 300, icon: 'ice-cream', color: '#E91E63' },
-      { name: 'No Chores Day', description: 'Skip all chores for one day', cost: 400, icon: 'happy', color: '#27AE60' },
-      { name: 'Sleepover', description: 'Have a friend sleep over', cost: 500, icon: 'people', color: '#2980B9' },
-      { name: 'Game Purchase', description: '$10 game or app', cost: 750, icon: 'game-controller', color: '#9B59B6' },
+      { name: translate('rewards.seedScreenTime'), description: translate('rewards.seedScreenTimeDesc'), cost: 100, icon: 'phone-portrait', color: '#8E44AD' },
+      { name: translate('rewards.seedDinner'), description: translate('rewards.seedDinnerDesc'), cost: 150, icon: 'restaurant', color: '#F5A623' },
+      { name: translate('rewards.seedLate'), description: translate('rewards.seedLateDesc'), cost: 200, icon: 'moon', color: '#2C3E50' },
+      { name: translate('rewards.seedMovie'), description: translate('rewards.seedMovieDesc'), cost: 250, icon: 'film', color: '#E74C3C' },
+      { name: translate('rewards.seedIceCream'), description: translate('rewards.seedIceCreamDesc'), cost: 300, icon: 'ice-cream', color: '#E91E63' },
+      { name: translate('rewards.seedNoChores'), description: translate('rewards.seedNoChoresDesc'), cost: 400, icon: 'happy', color: '#27AE60' },
+      { name: translate('rewards.seedSleepover'), description: translate('rewards.seedSleepoverDesc'), cost: 500, icon: 'people', color: '#2980B9' },
+      { name: translate('rewards.seedGame'), description: translate('rewards.seedGameDesc'), cost: 750, icon: 'game-controller', color: '#9B59B6' },
     ];
     set({ hasSeededRewardCatalog: true });
     for (const d of defaults) {
@@ -513,7 +520,6 @@ export const useFamilyStore = create<FamilyState>()(
     }
     await get().hydrateTasks();
     await get().hydrateRewards();
-    get().seedRewardCatalogDefaults();
     // Only mark loaded after a successful fetch — failing with empty members
     // and isLoaded: true would prevent Dashboard from ever retrying.
     if (fetchSucceeded) set({ isLoaded: true });

@@ -33,6 +33,13 @@ export function createRewardCatalogItem(item: RewardCatalogItem): Promise<{ item
   return apiRequest('/rewards/catalog', { method: 'POST', body: JSON.stringify(item) });
 }
 
+export function updateRewardCatalogItemRemote(
+  id: string,
+  updates: Pick<RewardCatalogItem, 'name' | 'description' | 'cost'>,
+): Promise<{ item: RewardCatalogItem }> {
+  return apiRequest(`/rewards/catalog/${id}`, { method: 'PATCH', body: JSON.stringify(updates) });
+}
+
 export function deleteRewardCatalogItemRemote(id: string): Promise<void> {
   return apiRequest(`/rewards/catalog/${id}`, { method: 'DELETE' });
 }
