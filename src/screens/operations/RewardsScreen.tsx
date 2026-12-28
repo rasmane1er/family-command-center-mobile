@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
 import { useAuthStore } from '../../store/useAuthStore';
 import { View, Text, StyleSheet, ScrollView, Pressable, Alert, TextInput, Modal } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -64,6 +65,7 @@ export function RewardsScreen({ navigation, route }: any) {
   const addRewardCatalogItem = useFamilyStore((s) => s.addRewardCatalogItem);
   const deleteRewardCatalogItem = useFamilyStore((s) => s.deleteRewardCatalogItem);
   const hydrateRewards = useFamilyStore((s) => s.hydrateRewards);
+  const fetchFromServer = useFamilyStore((s) => s.fetchFromServer);
   const fetchRewardCatalog = useFamilyStore((s) => s.fetchRewardCatalog);
   const seedRewardCatalogDefaults = useFamilyStore((s) => s.seedRewardCatalogDefaults);
 
@@ -73,10 +75,18 @@ export function RewardsScreen({ navigation, route }: any) {
   // Catalog seeding runs after the real fetch resolves so it only fires for
   // a family that's actually still empty server-side, not on every reinstall.
   useEffect(() => {
-    hydrateRewards();
     fetchRewardCatalog().then(seedRewardCatalogDefaults);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Children earn and spend on their own phones, so balances and history are
+  // reloaded every time this screen is shown.
+  useFocusEffect(
+    useCallback(() => {
+      fetchFromServer();
+      hydrateRewards();
+    }, [fetchFromServer, hydrateRewards]),
+  );
   const family = useFamilyStore((s) => s.family);
   const addNotification = useNotificationsStore((s) => s.addNotification);
 
@@ -126,8 +136,16 @@ const activeChild =
         { text: 'Cancel', style: 'cancel' },
         {
           text: 'Redeem!',
-          onPress: () => {
-            updateMember(activeChild.id, { points: (activeChild.points || 0) - reward.cost });
+          onPress: async () => {
+            // The balance can have moved since it was shown. Saving the old one
+            // would wipe points the child has just earned.
+            await fetchFromServer();
+            const balance = useFamilyStore.getState().members.find((m) => m.id === activeChild.id)?.points ?? 0;
+            if (balance < reward.cost) {
+              Alert.alert('Not enough points!', `You need ${reward.cost - balance} more points to redeem this reward.`);
+              return;
+            }
+            updateMember(activeChild.id, { points: balance - reward.cost });
             // The History tab reads this same rewards array — without this,
             // redemptions silently vanished: points went down but nothing
             // ever recorded that the redemption actually happened.
