@@ -1,3 +1,4 @@
+import { Platform } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 import type { PlaidTransaction, PlaidAccount } from '../types';
 import { API_BASE_URL } from '../config/api';
@@ -23,7 +24,7 @@ async function authFetch<T>(path: string, options: RequestInit = {}): Promise<T>
 export async function createLinkToken(redirectUri?: string, itemId?: string): Promise<string> {
   const data = await authFetch<{ linkToken: string }>('/plaid/create-link-token', {
     method: 'POST',
-    body: JSON.stringify({ redirectUri, itemId }),
+    body: JSON.stringify({ redirectUri, itemId, platform: Platform.OS }),
   });
   return data.linkToken;
 }

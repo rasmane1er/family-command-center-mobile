@@ -18,6 +18,9 @@
       "bundleIdentifier": "com.grasmane.familycommandcenter",
       "googleServicesFile": "./GoogleService-Info.plist",
       "usesAppleSignIn": true,
+      "associatedDomains": [
+        "applinks:api.myfamilycommandcenter.com"
+      ],
       "config": {},
       "entitlements": {
         "com.apple.security.application-groups": [
