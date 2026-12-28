@@ -9,6 +9,7 @@ export interface JoinRequest {
   familyId: string;
   familyName: string;
   requesterName: string;
+  requesterEmail?: string;
   requesterRole: 'parent' | 'child' | 'guardian' | 'grandparent' | 'caregiver';
   status: 'pending' | 'approved' | 'rejected';
   createdAt: string;
@@ -18,11 +19,14 @@ interface JoinRequestsState {
   requests: JoinRequest[];
   // Answered requests cleared from the history on this phone.
   hidden: string[];
+  /** When this account last asked to join a family, until it is let in. */
+  askedAt: number | null;
   /** Asks the family whose invite code was scanned. Throws if it did not get there. */
   sendRequest: (familyId: string, requesterName: string, requesterRole: JoinRequest['requesterRole']) => Promise<void>;
   /** The requests sent to my family. */
   fetchFromServer: () => Promise<void>;
-  approveRequest: (id: string) => void;
+  /** Resolves once the server has moved them in. Throws if it did not. */
+  approveRequest: (id: string) => Promise<void>;
   rejectRequest: (id: string) => void;
   clearRequests: () => void;
   clearHistory: () => void;
@@ -31,7 +35,7 @@ interface JoinRequestsState {
 export const useJoinRequestsStore = create<JoinRequestsState>()(
   persist(
     (set, get) => {
-      const answer = (id: string, status: 'approved' | 'rejected') => {
+      const answer = (id: string, status: 'rejected') => {
         const setStatus = (value: JoinRequest['status']) =>
           set((state) => ({ requests: state.requests.map((r) => (r.id === id ? { ...r, status: value } : r)) }));
         setStatus(status);
@@ -43,12 +47,14 @@ export const useJoinRequestsStore = create<JoinRequestsState>()(
       return {
         requests: [],
         hidden: [],
+        askedAt: null,
 
         sendRequest: async (familyId, requesterName, requesterRole) => {
           await apiRequest('/join-requests', {
             method: 'POST',
             body: JSON.stringify({ familyId, requesterName, requesterRole }),
           });
+          set({ askedAt: Date.now() });
         },
 
         fetchFromServer: async () => {
@@ -62,7 +68,10 @@ export const useJoinRequestsStore = create<JoinRequestsState>()(
           }
         },
 
-        approveRequest: (id) => answer(id, 'approved'),
+        approveRequest: async (id) => {
+          await apiRequest(`/join-requests/${id}`, { method: 'PATCH', body: JSON.stringify({ status: 'approved' }) });
+          set((state) => ({ requests: state.requests.map((r) => (r.id === id ? { ...r, status: 'approved' } : r)) }));
+        },
         rejectRequest: (id) => answer(id, 'rejected'),
 
         clearHistory: () =>
@@ -80,6 +89,7 @@ export const useJoinRequestsStore = create<JoinRequestsState>()(
       partialize: (state) => ({
         requests: state.requests,
         hidden: state.hidden,
+        askedAt: state.askedAt,
       }),
     }
   )

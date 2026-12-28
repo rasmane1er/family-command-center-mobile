@@ -110,7 +110,7 @@ export function resetAllStores() {
   // since the live store instance stays resident in memory across sign-out/
   // sign-in even though its MMKV-persisted copy is wiped above.
   usePlaidStore.setState({
-    isConnected: false, itemCount: 0, lastSyncedAt: null, isSyncing: false, accounts: [],
+    isConnected: false, itemCount: 0, lastSyncedAt: null, needsReauth: false, isSyncing: false, accounts: [],
   } as any);
 
   useHealthStore.setState({
@@ -185,7 +185,7 @@ export function resetAllStores() {
 
   useInsuranceStore.setState({ policies: [] } as any);
 
-  useJoinRequestsStore.setState({ requests: [] } as any);
+  useJoinRequestsStore.setState({ requests: [], hidden: [], askedAt: null } as any);
 
   useJournalStore.setState({ entries: [] } as any);
 

@@ -42,7 +42,7 @@ export function WelcomeScreen({ navigation }: any) {
   // wrote it to a local, never-synced Family object.
   const handleStartSetup = () => navigation.navigate('MemberSetup');
 
-  const handleJoinFamily = () => navigation.navigate('ChildConnect');
+  const handleJoinFamily = () => navigation.navigate('JoinFamily');
 
   const handleDemoMode = () => {
     Alert.alert(

@@ -19,6 +19,7 @@ import { useAuthStore } from '../../store/useAuthStore';
 import { useFinancialHealth } from '../../hooks/useFinancialHealth';
 import { useTotalNetWorth } from '../../hooks/useTotalNetWorth';
 import { usePlaidAutoData } from '../../hooks/usePlaidAutoData';
+import { usePlaidStore } from '../../store/usePlaidStore';
 import { getAccounts, getSpendingByCategory } from '../../services/plaidService';
 import { getDetectedBills, getInvestmentAccounts } from '../../services/autoFillService';
 import type { DetectedBill, PlaidInvestmentAccount } from '../../services/autoFillService';
@@ -217,6 +218,7 @@ export function FinanceDashboardScreen({ navigation }: any) {
   const totalNetWorth = useTotalNetWorth();
 
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const bankNeedsSignIn = usePlaidStore((s) => s.needsReauth);
 
   const refreshPlaidAccounts = useCallback(async () => {
     try {
@@ -805,7 +807,14 @@ export function FinanceDashboardScreen({ navigation }: any) {
             />
           </>
         )}
-        {plaidAccounts.length === 0 && (
+        {bankNeedsSignIn && (
+          <Pressable accessibilityRole="button" onPress={() => navigation.navigate('ConnectBank')} style={s.connectPrompt}>
+            <Ionicons name="alert-circle" size={20} color={colors.danger} />
+            <Text style={s.connectPromptText}>A bank stopped updating. Tap to sign in again.</Text>
+            <Ionicons name="chevron-forward" size={16} color={colors.danger} />
+          </Pressable>
+        )}
+        {plaidAccounts.length === 0 && !bankNeedsSignIn && (
           <Pressable accessibilityRole="button" onPress={() => navigation.navigate('ConnectBank')} style={s.connectPrompt}>
             <Ionicons name="link" size={20} color="#10B981" />
             <Text style={s.connectPromptText}>Connect your bank to see live balances</Text>

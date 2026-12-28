@@ -14,7 +14,8 @@ import { ThemeProvider } from './src/theme/ThemeContext';
 import { startNetworkSync, stopNetworkSync } from './src/sync/networkSync';
 import { useAppStore } from './src/store/useAppStore';
 import { useAuthStore } from './src/store/useAuthStore';
-import { apiRequest } from './src/api/client';
+import { apiRequest, refreshAccessToken } from './src/api/client';
+import { useJoinRequestsStore } from './src/store/useJoinRequestsStore';
 import { configurePurchases } from './src/services/purchaseService';
 import { useGuardianCommandPolling } from './src/hooks/useGuardianCommandPolling';
 import { useNotificationTriggers } from './src/hooks/useNotificationTriggers';
@@ -370,6 +371,12 @@ function AppInner() {
   useScheduledReminders();
   useAutomationEngine();
   usePushRegistration(!!familyId);
+  // For a day after asking to join a family, check whether we have been let in.
+  // A refused request is never answered, so this must not go on for good.
+  const askedAt = useJoinRequestsStore((s) => s.askedAt);
+  useAppStateInterval(() => {
+    if (askedAt && Date.now() - askedAt < 24 * 60 * 60 * 1000) void refreshAccessToken();
+  }, 60_000, !!familyId && !!askedAt);
 
   // Global device-status poll — runs regardless of which screen is visible.
   // This is the only guardian hydrate() interval (GuardianDashboardScreen used

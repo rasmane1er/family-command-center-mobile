@@ -140,12 +140,13 @@ export const useOperationsStore = create<OperationsState>()(
         assetService.fetchAssets(),
         pantryService.fetchPantryItems(),
         familyId
-          ? apiRequest<{ mealPlans: MealPlan[] }>(`/meal-plans/${familyId}`).catch(() => ({ mealPlans: [] as MealPlan[] }))
-          : Promise.resolve({ mealPlans: [] as MealPlan[] }),
+          ? apiRequest<{ mealPlans: MealPlan[] }>(`/meal-plans/${familyId}`).catch(() => null)
+          : Promise.resolve(null),
         vehicleService.fetchVehicles(),
         documentService.fetchDocuments(),
       ]);
-      set({ assets, pantryItems: items, mealPlans: mealRes.mealPlans, vehicles, documents, isLoaded: true });
+      // A plan list that could not be read must not replace the saved one.
+      set({ assets, pantryItems: items, vehicles, documents, isLoaded: true, ...(mealRes && { mealPlans: mealRes.mealPlans }) });
     } catch {
       set({ isLoaded: true });
     }

@@ -64,6 +64,8 @@ export function targetForData(data: Data | undefined): NotificationTarget | null
       return { tab: 'Operations', screen: 'HomeMaintenance' };
     case 'insurance_reminder':
       return { tab: 'Finance', screen: 'InsuranceManager' };
+    case 'join_approved':
+      return { tab: 'Home' };
     case 'join_request':
       return { tab: 'Family', screen: 'JoinRequests' };
     case 'approval_request':

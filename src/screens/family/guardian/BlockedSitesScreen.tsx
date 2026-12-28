@@ -232,6 +232,9 @@ export function BlockedSitesScreen({ route }: any) {
           return (
             <TouchableOpacity
               style={styles.row}
+              accessibilityRole="link"
+              accessibilityLabel={`${cleanDomain(e.domain)}, blocked ${formatTime(e.blockedAt)}`}
+              accessibilityHint="Opens this site in your browser"
               onPress={() => Linking.openURL(url).catch(() => Alert.alert('Could not open link', url))}
             >
               <View style={styles.iconWrap}>

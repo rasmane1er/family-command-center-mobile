@@ -25,6 +25,7 @@ interface ConnectedItem {
   id: string;
   institutionName: string | null;
   lastSyncedAt: string | null;
+  needsReauth?: boolean;
   createdAt: string;
 }
 
@@ -144,26 +145,37 @@ export function ConnectBankScreen({ navigation }: any) {
           <View style={styles.section}>
             <Text style={styles.sectionLabel}>CONNECTED ACCOUNTS</Text>
             {items.map((item) => (
-              <View key={item.id} style={styles.itemCard}>
-                <View style={styles.bankIcon}>
-                  <Ionicons name="business" size={20} color={colors.primary} />
+              <View key={item.id}>
+                <View style={styles.itemCard}>
+                  <View style={styles.bankIcon}>
+                    <Ionicons name="business" size={20} color={colors.primary} />
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.bankName}>
+                      {item.institutionName ?? 'Bank Account'}
+                    </Text>
+                    <Text style={styles.bankSynced}>
+                      {item.lastSyncedAt
+                        ? `Last synced ${format(new Date(item.lastSyncedAt), 'MMM d, h:mm a')}`
+                        : 'Never synced'}
+                    </Text>
+                  </View>
+                  <Pressable accessibilityRole="button"
+                    accessibilityLabel={`Disconnect ${item.institutionName ?? 'bank account'}`}
+                    onPress={() => handleDisconnect(item.id, item.institutionName)}
+                    style={styles.disconnectBtn}
+                  >
+                    <Ionicons name="unlink-outline" size={16} color={colors.danger} />
+                  </Pressable>
                 </View>
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.bankName}>
-                    {item.institutionName ?? 'Bank Account'}
-                  </Text>
-                  <Text style={styles.bankSynced}>
-                    {item.lastSyncedAt
-                      ? `Last synced ${format(new Date(item.lastSyncedAt), 'MMM d, h:mm a')}`
-                      : 'Never synced'}
-                  </Text>
-                </View>
-                <Pressable accessibilityRole="button"
-                  onPress={() => handleDisconnect(item.id, item.institutionName)}
-                  style={styles.disconnectBtn}
-                >
-                  <Ionicons name="unlink-outline" size={16} color={colors.danger} />
-                </Pressable>
+                {item.needsReauth && (
+                  <View style={styles.reauth}>
+                    <Text style={styles.reauthText}>
+                      This bank has stopped updating. Sign in again to resume.
+                    </Text>
+                    <PlaidLinkButton reconnectItemId={item.id} onSuccess={() => loadItems()} />
+                  </View>
+                )}
               </View>
             ))}
           </View>
@@ -280,6 +292,8 @@ const styles = StyleSheet.create({
   },
   bankName: { fontSize: 15, fontWeight: '700', color: colors.text },
   bankSynced: { fontSize: 12, color: colors.textSecondary, marginTop: 2 },
+  reauth: { gap: 8, marginBottom: 10 },
+  reauthText: { fontSize: 13, color: colors.danger },
   disconnectBtn: {
     width: 34,
     height: 34,

@@ -42,7 +42,7 @@ export const useBucketListStore = create<BucketListState>()(
 
       fetchFromServer: async () => {
         try {
-          const data = await apiRequest<{ items: BucketItem[] }>('/bucketList');
+          const data = await apiRequest<{ items: BucketItem[] }>('/bucket-list');
           set({ items: data.items ?? [], isLoaded: true });
         } catch {
           set({ isLoaded: true });
@@ -54,15 +54,13 @@ export const useBucketListStore = create<BucketListState>()(
         const optimistic: BucketItem = { ...item, id: tempId, createdAt: new Date().toISOString() };
         set((s) => ({ items: [optimistic, ...s.items] }));
         try {
-          const created = await apiRequest<BucketItem>('/bucketList', {
+          // The server fills in the family and completion itself.
+          const { familyId: _family, isCompleted: _done, completedDate: _when, ...fields } = item;
+          const { item: created } = await apiRequest<{ item: BucketItem }>('/bucket-list', {
             method: 'POST',
-            body: JSON.stringify({
-              title: item.title,
-              category: item.category,
-              targetDate: item.targetYear ? `${item.targetYear}-01-01` : undefined,
-            }),
+            body: JSON.stringify(fields),
           });
-          set((s) => ({ items: s.items.map((i) => (i.id === tempId ? { ...optimistic, id: created.id ?? tempId } : i)) }));
+          set((s) => ({ items: s.items.map((i) => (i.id === tempId ? created : i)) }));
         } catch {
           set((s) => ({ items: s.items.filter((i) => i.id !== tempId) }));
         }
@@ -72,8 +70,8 @@ export const useBucketListStore = create<BucketListState>()(
         const prev = get().items.find((i) => i.id === id);
         set((s) => ({ items: s.items.map((i) => (i.id === id ? { ...i, ...updates } : i)) }));
         try {
-          const updated = await apiRequest<BucketItem>(`/bucketList/${id}`, {
-            method: 'PATCH',
+          const { item: updated } = await apiRequest<{ item: BucketItem }>(`/bucket-list/${id}`, {
+            method: 'PUT',
             body: JSON.stringify(updates),
           });
           set((s) => ({ items: s.items.map((i) => (i.id === id ? { ...i, ...updated } : i)) }));
@@ -86,8 +84,8 @@ export const useBucketListStore = create<BucketListState>()(
         const completedDate = new Date().toISOString();
         set((s) => ({ items: s.items.map((i) => (i.id === id ? { ...i, isCompleted: true, completedDate } : i)) }));
         try {
-          await apiRequest(`/bucketList/${id}`, {
-            method: 'PATCH',
+          await apiRequest(`/bucket-list/${id}`, {
+            method: 'PUT',
             body: JSON.stringify({ isCompleted: true, completedDate }),
           });
         } catch {
@@ -99,7 +97,7 @@ export const useBucketListStore = create<BucketListState>()(
         const prev = get().items;
         set((s) => ({ items: s.items.filter((i) => i.id !== id) }));
         try {
-          await apiRequest(`/bucketList/${id}`, { method: 'DELETE' });
+          await apiRequest(`/bucket-list/${id}`, { method: 'DELETE' });
         } catch {
           set({ items: prev });
         }

@@ -9,6 +9,9 @@ import { awsConfig } from '../config/aws';
 import { apiRequest } from '../api/client';
 import { resetAllStores } from '../storage/resetAllStores';
 import { registerAuthBridge } from './authBridge';
+import { onFamilyFromServer } from '../api/client';
+import { useJoinRequestsStore } from './useJoinRequestsStore';
+import { useFamilyStore } from './useFamilyStore';
 import { useInviteStore } from './useInviteStore';
 import { validatePasswordStrength } from '../utils/passwordPolicy';
 // Only call after a backend session is confirmed (token in SecureStore).
@@ -745,3 +748,12 @@ registerAuthBridge(
   },
   () => useAuthStore.getState().signOut(),
 );
+
+onFamilyFromServer((familyId) => {
+  const current = useAuthStore.getState().familyId;
+  if (!current || current === familyId) return;
+  resetAllStores();
+  useJoinRequestsStore.setState({ askedAt: null });
+  useAuthStore.setState({ familyId });
+  void useFamilyStore.getState().fetchFromServer();
+});

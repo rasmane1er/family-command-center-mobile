@@ -151,7 +151,9 @@ export function MemberDetailsScreen({ route, navigation: navProp }: any) {
     if (!member) return;
     Alert.alert(
       t('memberDetails.deleteMemberConfirmTitle', { name: member.name }),
-      t('memberDetails.deleteMemberConfirmMsg', { name: member.name }),
+      t('memberDetails.deleteMemberConfirmMsg', { name: member.name })
+        // Someone with their own sign-in loses access too.
+        + (member.linkedUserId && member.id !== activeMemberId ? ' They will no longer be able to see your family.' : ''),
       [
         { text: t('common.cancel'), style: 'cancel' },
         {

@@ -13,12 +13,14 @@ import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { Button } from '../../components/common/Button';
 import { useJoinRequestsStore } from '../../store/useJoinRequestsStore';
+import { useAppStore } from '../../store/useAppStore';
 import { useAuthStore } from '../../store/useAuthStore';
 import { colors } from '../../theme/colors';
 
 type JoinRole = 'parent' | 'child' | 'guardian' | 'grandparent' | 'caregiver';
 
-const ROLES: JoinRole[] = ['parent', 'child', 'guardian', 'grandparent', 'caregiver'];
+// Children do not join with an account: their phone is paired from Family Guardian.
+const ROLES: JoinRole[] = ['parent', 'guardian', 'grandparent', 'caregiver'];
 
 export function JoinFamilyScreen({ navigation }: any) {
   const { t } = useTranslation('family');
@@ -34,7 +36,8 @@ export function JoinFamilyScreen({ navigation }: any) {
   const [showJoinModal, setShowJoinModal] = useState(false);
   const [inviteData, setInviteData] = useState<any>(null);
   const [requesterName, setRequesterName] = useState('');
-  const [requesterRole, setRequesterRole] = useState<JoinRole>('child');
+  const [requesterRole, setRequesterRole] = useState<JoinRole>('parent');
+  const setOnboarded = useAppStore((s) => s.setOnboarded);
 
   // Prefill "Your Name" from the signed-in account (Apple/Google/email), skipping
   // the placeholder names social sign-in falls back to when the provider
@@ -64,7 +67,7 @@ export function JoinFamilyScreen({ navigation }: any) {
 
       setInviteData(parsed);
       setRequesterName(prefillName);
-      setRequesterRole('child');
+      setRequesterRole('parent');
       setShowJoinModal(true);
     } catch {
       Alert.alert(
@@ -98,9 +101,20 @@ export function JoinFamilyScreen({ navigation }: any) {
 
     setShowJoinModal(false);
 
+    const familyName = inviteData.familyName ?? t('family.screens.joinFamily.defaultFamilyFallback');
+    // During setup there is no family list to go back to: finish setup and wait there.
+    if (!navigation.getState().routeNames.includes('FamilyProfiles')) {
+      Alert.alert(
+        t('family.screens.familyProfiles.joinRequestSentTitle'),
+        t('family.screens.familyProfiles.joinRequestSentMsg', { familyName })
+      );
+      setOnboarded(true);
+      return;
+    }
+
     navigation.navigate('FamilyProfiles', {
       joinedFamilyId: inviteData.familyId,
-      joinedFamilyName: inviteData.familyName ?? t('family.screens.joinFamily.defaultFamilyFallback'),
+      joinedFamilyName: familyName,
     });
   };
 
@@ -116,6 +130,7 @@ export function JoinFamilyScreen({ navigation }: any) {
           {t('family.screens.joinFamily.permissionSubtitle')}
         </Text>
         <Button title={t('family.screens.joinFamily.allowCamera')} onPress={requestPermission} fullWidth />
+        <Button title="Back" variant="outline" onPress={() => navigation.goBack()} fullWidth style={{ marginTop: 12 }} />
       </View>
     );
   }

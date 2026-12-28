@@ -11,17 +11,13 @@ import { CollapsibleHeader } from '../../components/common/CollapsibleHeader';
 import { ApiRequestError } from '../../api/client';
 import { useSubscription } from '../../hooks/useSubscription';
 import { useFamilyStore } from '../../store/useFamilyStore';
-import { useJoinRequestsStore } from '../../store/useJoinRequestsStore';
+import { useJoinRequestsStore, type JoinRequest } from '../../store/useJoinRequestsStore';
 import { useNotificationsStore } from '../../store/useNotificationsStore';
 import { colors } from '../../theme/colors';
-import type { FamilyMember } from '../../types';
-import { defaultPermissionsForRole } from '../../types';
 
 type RequestFilter = 'pending' | 'approved' | 'rejected';
 
 const FILTERS: RequestFilter[] = ['pending', 'approved', 'rejected'];
-
-import { generateId } from '../../utils/generateId';
 
 export function JoinRequestsScreen({ navigation, route }: any) {
   const { t } = useTranslation('family');
@@ -43,7 +39,7 @@ export function JoinRequestsScreen({ navigation, route }: any) {
     return navigation.addListener('focus', () => { void fetchRequests(); });
   }, [navigation, fetchRequests]);
 
-  const addMember = useFamilyStore((s) => s.addMember);
+  const fetchFamily = useFamilyStore((s) => s.fetchFromServer);
   const { features } = useSubscription();
   const [showUpgrade, setShowUpgrade] = useState(false);
   const [approving, setApproving] = useState(false);
@@ -51,10 +47,8 @@ export function JoinRequestsScreen({ navigation, route }: any) {
   const members = useFamilyStore((s) => s.members);
 
   const activeMember = members.find((member) => member.id === activeMemberId);
-  const canManageRequests =
-    activeMember?.isAdmin === true ||
-    activeMember?.role === 'parent' ||
-    activeMember?.role === 'guardian';
+  // Matches who the server lets answer: the parents.
+  const canManageRequests = activeMember?.isAdmin === true || activeMember?.role === 'parent';
 
   const counts = useMemo(
     () => ({
@@ -67,51 +61,38 @@ export function JoinRequestsScreen({ navigation, route }: any) {
 
   const displayedRequests = requests.filter((request) => request.status === filter);
 
-  const handleApprove = async (id: string) => {
-    const request = requests.find((r) => r.id === id);
-    if (!request || approving) return;
-    if (members.length >= features.maxFamilyMembers) {
-      setShowUpgrade(true);
-      return;
-    }
-
-    const member: FamilyMember = {
-      id: generateId(),
-      familyId: request.familyId,
-      name: request.requesterName,
-      role: request.requesterRole,
-      avatarColor: '#2980B9',
-      status: 'ACTIVE',
-      points: 0,
-      level: 1,
-      isAdmin: false,
-      isLocalProfile: false,
-      linkedUserId: null,
-      isPinProtected: false,
-      permissions: defaultPermissionsForRole(request.requesterRole),
-      inviteStatus: 'accepted',
-      createdAt: new Date().toISOString(),
-    };
-
-    // Only say "added" once the server has really saved the new member.
+  const approve = async (request: JoinRequest) => {
     setApproving(true);
     try {
-      const added = await addMember(member);
-      // addMember takes the member back out when the server did not save it.
-      if (!useFamilyStore.getState().members.some((m) => m.id === added.id)) throw new Error('not saved');
+      await approveRequest(request.id);
     } catch (error) {
       const body = error instanceof ApiRequestError ? (error.body as { error?: string } | undefined) : undefined;
       if (body?.error === 'member_limit_exceeded') setShowUpgrade(true);
-      else Alert.alert(t('family.screens.joinRequests.title'), t('family.screens.joinFamily.sendFailedMsg'));
+      else Alert.alert(t('family.screens.joinRequests.title'), body?.error ?? t('family.screens.joinFamily.sendFailedMsg'));
       return;
     } finally {
       setApproving(false);
     }
-    approveRequest(id);
+    void fetchFamily();
 
     Alert.alert(
       t('family.screens.joinRequests.approvedTitle'),
       t('family.screens.joinRequests.approvedMsg', { name: request.requesterName })
+    );
+  };
+
+  // Approving shows them everything the family has, so say so first.
+  const handleApprove = (id: string) => {
+    const request = requests.find((r) => r.id === id);
+    if (!request || approving) return;
+    const who = request.requesterEmail ? `${request.requesterName} (${request.requesterEmail})` : request.requesterName;
+    Alert.alert(
+      `Let ${request.requesterName} in?`,
+      `${who} will be able to see your family's information, including finances and children's locations. Only approve someone you know.`,
+      [
+        { text: t('family.screens.joinRequests.cancel'), style: 'cancel' },
+        { text: 'Approve', onPress: () => void approve(request) },
+      ]
     );
   };
 
@@ -247,6 +228,7 @@ export function JoinRequestsScreen({ navigation, route }: any) {
                   <Text style={styles.meta}>
                     {request.requesterRole} • {request.familyName}
                   </Text>
+                  {!!request.requesterEmail && <Text style={styles.meta}>{request.requesterEmail}</Text>}
                   <Text style={styles.date}>{new Date(request.createdAt).toLocaleDateString()}</Text>
                 </View>
 
@@ -307,7 +289,7 @@ export function JoinRequestsScreen({ navigation, route }: any) {
         onClose={() => setShowUpgrade(false)}
         featureName="Additional family members"
         requiredTier="premium"
-        description={`The Free plan supports up to ${features.maxFamilyMembers} family members. Upgrade to Premium for unlimited members.`}
+        description={`The Free plan supports up to ${features.maxFamilyMembers} family members, plus a second parent. Upgrade to Premium for unlimited members.`}
       />
     </>
   );

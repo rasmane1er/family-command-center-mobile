@@ -6,6 +6,13 @@ import { awsConfig } from '../config/aws';
 // requests don't each try to refresh independently.
 let refreshPromise: Promise<string | null> | null = null;
 
+let familyListener: ((familyId: string) => void) | null = null;
+
+/** Called with the account's family on every token refresh. */
+export function onFamilyFromServer(listener: (familyId: string) => void): void {
+  familyListener = listener;
+}
+
 export async function refreshAccessToken(): Promise<string | null> {
   if (refreshPromise) return refreshPromise;
 
@@ -35,6 +42,8 @@ export async function refreshAccessToken(): Promise<string | null> {
         secureStorage.setToken('access_token', body.accessToken),
         secureStorage.setToken('refresh_token', body.refreshToken),
       ]);
+      // Joining or being removed from a family changes it without a new sign-in.
+      if (body.familyId) familyListener?.(body.familyId);
       return body.accessToken as string;
     } catch {
       return null;

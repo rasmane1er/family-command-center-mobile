@@ -1,5 +1,11 @@
 import { useAppStore } from '../store/useAppStore';
 
+/** Members counting toward the plan's limit: a second parent with their own sign-in does not. Mirrors the server. */
+export function countAgainstPlan(members: { role: string; linkedUserId?: string | null }[]): number {
+  const parentsSignedIn = members.filter((m) => m.role === 'parent' && m.linkedUserId).length;
+  return members.length - (parentsSignedIn >= 2 ? 1 : 0);
+}
+
 export type SubscriptionTier = 'free' | 'premium' | 'family_pro';
 
 export interface SubscriptionFeatures {

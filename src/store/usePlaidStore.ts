@@ -8,6 +8,8 @@ interface PlaidState {
   isConnected: boolean;
   itemCount: number;
   lastSyncedAt: string | null;
+  /** A linked bank has stopped updating until someone signs in to it again. */
+  needsReauth: boolean;
   isSyncing: boolean;
   // Linked account balances, kept here (not per-screen useState) so
   // useTotalNetWorth() can read them reactively from anywhere without every
@@ -34,6 +36,7 @@ export const usePlaidStore = create<PlaidState>()(
       isConnected: false,
       itemCount: 0,
       lastSyncedAt: null,
+      needsReauth: false,
       isSyncing: false,
       accounts: [],
 
@@ -45,7 +48,7 @@ export const usePlaidStore = create<PlaidState>()(
             .filter((d): d is string => !!d)
             .sort()
             .pop() ?? null;
-          set({ isConnected: items.length > 0, itemCount: items.length, lastSyncedAt: latestSync });
+          set({ isConnected: items.length > 0, itemCount: items.length, lastSyncedAt: latestSync, needsReauth: items.some((i) => i.needsReauth) });
         } catch {
           // No backend reachable / not authenticated yet — leave state as-is.
         }
@@ -84,6 +87,7 @@ export const usePlaidStore = create<PlaidState>()(
         isConnected: state.isConnected,
         itemCount: state.itemCount,
         lastSyncedAt: state.lastSyncedAt,
+        needsReauth: state.needsReauth,
         accounts: state.accounts,
       }),
     }

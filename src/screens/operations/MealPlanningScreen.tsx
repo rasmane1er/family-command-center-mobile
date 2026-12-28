@@ -65,11 +65,14 @@ export function MealPlanningScreen({ navigation }: any) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Guards the persist effect below from firing with stale initial state
-  // before this load effect's setWeekMeals has taken effect — without it,
-  // a real stored plan gets overwritten by the initial (empty) state on
-  // every mount, since both effects run in the same pass on first render.
-  const hydratedRef = useRef(false);
+  // Only a change the user makes here is saved. Saving whenever weekMeals
+  // changed also saved what had just been loaded: it wrote an empty week over
+  // the stored one on opening, and then looped between the two effects.
+  const editedRef = useRef(false);
+  const editWeek = (change: Parameters<typeof setWeekMeals>[0]) => {
+    editedRef.current = true;
+    setWeekMeals(change);
+  };
 
   // Re-derive weekMeals from the store whenever it changes — not just on
   // mount, since fetchFromServer above resolves asynchronously and needs to
@@ -99,12 +102,12 @@ export function MealPlanningScreen({ navigation }: any) {
       }
       setWeekMeals(converted);
     }
-    hydratedRef.current = true;
   }, [mealPlans]);
 
   // Persist to store on change
   useEffect(() => {
-    if (!hydratedRef.current) return;
+    if (!editedRef.current) return;
+    editedRef.current = false;
     const weekStartDate = startOfWeek(new Date(), { weekStartsOn: 1 });
     const weekKey = format(weekStartDate, 'yyyy-MM-dd');
     const meals: Record<string, Record<string, { name: string; calories: number; prepTime: number; tags: string[] }>> = {};
@@ -190,7 +193,7 @@ export function MealPlanningScreen({ navigation }: any) {
       prep: parseInt(newMealPrep, 10) || 0,
       tags: selectedTags,
     };
-    setWeekMeals((prev) => ({
+    editWeek((prev) => ({
       ...prev,
       [addingMeal.day]: {
         ...(prev[addingMeal.day] || {}),
@@ -208,7 +211,7 @@ export function MealPlanningScreen({ navigation }: any) {
         text: 'Remove',
         style: 'destructive',
         onPress: () => {
-          setWeekMeals((prev) => {
+          editWeek((prev) => {
             const updated = { ...prev[day] };
             delete updated[type];
             return { ...prev, [day]: updated };
@@ -251,7 +254,7 @@ export function MealPlanningScreen({ navigation }: any) {
         Dinner: { name: 'Roast Chicken', calories: 640, prep: 90, tags: ['Family Fav'] },
       },
     };
-    setWeekMeals(suggestions);
+    editWeek(suggestions);
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
   };
 
@@ -268,7 +271,7 @@ export function MealPlanningScreen({ navigation }: any) {
           <Ionicons name="arrow-back" size={24} color="#fff" />
         </Pressable>
         <Text style={styles.headerTitle}>{t('mealPlanning.title')}</Text>
-        <Pressable accessibilityRole="button" onPress={handleGeneratePlan} style={styles.addBtn}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Generate a week of meals" onPress={handleGeneratePlan} style={styles.addBtn}>
           <Ionicons name="sparkles-outline" size={22} color="#fff" />
         </Pressable>
       </View>

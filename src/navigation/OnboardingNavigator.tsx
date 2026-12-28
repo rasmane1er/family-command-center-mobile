@@ -7,7 +7,7 @@ import { HomeSetupScreen } from '../screens/onboarding/HomeSetupScreen';
 import { VehicleSetupScreen } from '../screens/onboarding/VehicleSetupScreen';
 import { FinancialSetupScreen } from '../screens/onboarding/FinancialSetupScreen';
 import { GoalsSetupScreen } from '../screens/onboarding/GoalsSetupScreen';
-import { ChildConnectScreen } from '../screens/onboarding/ChildConnectScreen';
+import { JoinFamilyScreen } from '../screens/family/JoinFamilyScreen';
 import { withScreenErrorBoundary } from './withScreenErrorBoundary';
 
 const Stack = createNativeStackNavigator();
@@ -22,7 +22,7 @@ export function OnboardingNavigator() {
       <Stack.Screen name="VehicleSetup" component={withScreenErrorBoundary(VehicleSetupScreen)} />
       <Stack.Screen name="FinancialSetup" component={withScreenErrorBoundary(FinancialSetupScreen)} />
       <Stack.Screen name="GoalsSetup" component={withScreenErrorBoundary(GoalsSetupScreen)} />
-      <Stack.Screen name="ChildConnect" component={withScreenErrorBoundary(ChildConnectScreen)} />
+      <Stack.Screen name="JoinFamily" component={withScreenErrorBoundary(JoinFamilyScreen)} />
     </Stack.Navigator>
   );
 }

@@ -94,9 +94,6 @@ interface FamilyState {
 
   isLoaded: boolean;
   fetchFromServer: () => Promise<void>;
-  // Child onboarding: look up a family by its 6-char invite code and
-  // set the local family state so the child can access the family.
-  joinWithCode: (code: string) => Promise<void>;
   // Emergency SOS broadcast (EmergencyModeScreen) — pushes to every other
   // family member with a registered push token. Resolves with the number of
   // recipients notified, so the caller can tell the user "no one else is
@@ -498,17 +495,6 @@ export const useFamilyStore = create<FamilyState>()(
     // Only mark loaded after a successful fetch — failing with empty members
     // and isLoaded: true would prevent Dashboard from ever retrying.
     if (fetchSucceeded) set({ isLoaded: true });
-  },
-
-  joinWithCode: async (code: string) => {
-    const normalized = code.trim().toUpperCase();
-    const result = await apiRequest<{ family: Family; members: FamilyMember[] }>(
-      `/family/join-code/${normalized}`,
-    );
-    set({ family: result.family, members: result.members, isLoaded: true });
-    // Auto-select the first child member (most likely the one the code was for)
-    const childMember = result.members.find((m) => m.role === 'child');
-    if (childMember) set({ activeMemberId: childMember.id });
   },
 
   sendSOS: async (message?: string) => {

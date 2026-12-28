@@ -19,10 +19,11 @@ async function authFetch<T>(path: string, options: RequestInit = {}): Promise<T>
   return response.json() as Promise<T>;
 }
 
-export async function createLinkToken(redirectUri?: string): Promise<string> {
+/** With `itemId`, the token reopens that bank for signing in again. */
+export async function createLinkToken(redirectUri?: string, itemId?: string): Promise<string> {
   const data = await authFetch<{ linkToken: string }>('/plaid/create-link-token', {
     method: 'POST',
-    body: JSON.stringify(redirectUri ? { redirectUri } : {}),
+    body: JSON.stringify({ redirectUri, itemId }),
   });
   return data.linkToken;
 }
@@ -47,6 +48,7 @@ export async function getConnectedItems(): Promise<{
     id: string;
     institutionName: string | null;
     lastSyncedAt: string | null;
+    needsReauth?: boolean;
     createdAt: string;
   }>;
 }> {
