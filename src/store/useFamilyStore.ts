@@ -421,6 +421,13 @@ export const useFamilyStore = create<FamilyState>()(
       set((s) => ({ family: data.family, members: keepDeviceFields(data.members, s.members) }));
       fetchSucceeded = true;
 
+      // The server starts each chore day at midnight where the family lives, and
+      // accounts are created as UTC. Refused for anyone but the account holder.
+      const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      if (timezone && data.family.timezone === 'UTC' && timezone !== 'UTC') {
+        apiRequest(`/family/${data.family.id}`, { method: 'PATCH', body: JSON.stringify({ timezone }) }).catch(() => {});
+      }
+
       // Self-heal: a real backend family can exist with no member matching
       // the signed-in user (e.g. populateFromSignUp previously fabricated a
       // local-only member that never reached the server, or the account was

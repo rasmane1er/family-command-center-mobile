@@ -14,6 +14,7 @@ import { useChoreStore, Chore, ChoreFrequency, ChoreCategory } from '../../store
 import { useFamilyStore } from '../../store/useFamilyStore';
 import { useAuthStore } from '../../store/useAuthStore';
 import { CollapsibleHeader } from '../../components/common/CollapsibleHeader';
+import { choreToday, daysSinceDone } from '../../utils/choreDates';
 
 const CAT_EMOJIS: Record<ChoreCategory, string> = {
   kitchen: '🍳', bathroom: '🚿', bedroom: '🛏️', living: '🛋️',
@@ -21,12 +22,12 @@ const CAT_EMOJIS: Record<ChoreCategory, string> = {
 };
 
 function isDoneToday(chore: Chore): boolean {
-  return chore.lastCompletedDate === new Date().toISOString().split('T')[0];
+  return chore.lastCompletedDate === choreToday();
 }
 
 function isOverdue(chore: Chore): boolean {
   if (!chore.lastCompletedDate) return chore.frequency === 'daily' || chore.frequency === 'weekly';
-  const daysSince = Math.floor((Date.now() - new Date(chore.lastCompletedDate).getTime()) / 86400000);
+  const daysSince = daysSinceDone(chore.lastCompletedDate);
   if (chore.frequency === 'daily') return daysSince >= 1;
   if (chore.frequency === 'weekly') return daysSince >= 7;
   if (chore.frequency === 'biweekly') return daysSince >= 14;

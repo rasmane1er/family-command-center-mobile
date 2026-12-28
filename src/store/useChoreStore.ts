@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import { mmkvStorage } from '../storage/mmkvStorage';
 import * as choresService from '../services/choresService';
+import { choreToday } from '../utils/choreDates';
 
 export type ChoreFrequency = 'daily' | 'weekly' | 'biweekly' | 'monthly';
 export type ChoreCategory = 'kitchen' | 'bathroom' | 'bedroom' | 'living' | 'outdoor' | 'laundry' | 'other';
@@ -69,7 +70,7 @@ export const useChoreStore = create<ChoreStore>()(
             c.id === choreId
               ? {
                   ...c,
-                  lastCompletedDate: new Date().toISOString().split('T')[0],
+                  lastCompletedDate: choreToday(),
                   lastCompletedBy: c.assignedMemberIds[c.currentAssigneeIndex],
                   currentAssigneeIndex: (c.currentAssigneeIndex + 1) % c.assignedMemberIds.length,
                 }
