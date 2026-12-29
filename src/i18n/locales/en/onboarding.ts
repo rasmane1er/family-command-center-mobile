@@ -16,6 +16,7 @@ export default {
         featureAiTitle: 'AI Assistant', featureAiDesc: 'Smart suggestions and family insights',
         featureRewardsTitle: 'Rewards', featureRewardsDesc: 'Motivate kids with points and rewards',
         featureSafetyTitle: 'Family Safety', featureSafetyDesc: 'Guardian controls and emergency alerts',
+        featureGuardianTitle: 'Parental Controls', featureGuardianDesc: 'Screen time, location and app limits, with a free app on your child\'s device',
       },
       memberSetup: {
         stepBadge: 'Step 1', title: 'Add Family Members', subtitle: 'Who\'s in your family?',

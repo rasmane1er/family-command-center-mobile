@@ -957,6 +957,16 @@ export default {
     continueWith: '또는 계속하기', name: '전체 이름', confirmPassword: '비밀번호 확인',
     welcomeBack: '다시 오셨군요', createAccount: '계정 생성',
     screens: {
+      mfaChallenge: {
+        title: '2단계 인증',
+        subtitle: '인증 앱의 6자리 코드 또는 백업 코드를 입력하세요.',
+        placeholder: '000000',
+        verify: '확인',
+        invalidCode: '코드가 올바르지 않습니다. 다시 시도해 주세요.',
+        backupHint: '기기를 잃어버렸나요? 2단계 인증을 설정할 때 저장한 백업 코드를 사용하세요.',
+        cancelTitle: '로그인을 취소할까요?',
+        cancelMessage: '이메일과 비밀번호를 다시 입력해야 합니다.',
+      },
       forgotPassword: {
         title: '비밀번호 재설정', subtitle: '이메일을 입력하면 재설정 링크를 보내드립니다',
         emailLabel: '이메일 주소', emailPlaceholder: 'you@example.com',
@@ -1405,6 +1415,20 @@ export default {
     screens: {
       splash: { appName: 'Family Command Center', tagline: '당신의 가족, 정리됨', version: 'v1.0.0' },
       welcome: {
+        featureDashboardTitle: '가족 대시보드',
+        featureDashboardDesc: '가족에게 필요한 모든 것을 한곳에',
+        featureFinanceTitle: '재정 관리',
+        featureFinanceDesc: '예산, 청구서, 지출을 모두 관리',
+        featureOpsTitle: '살림 관리',
+        featureOpsDesc: '할 일, 집안일, 가정 관리',
+        featureAiTitle: 'AI 도우미',
+        featureAiDesc: '똑똑한 제안과 가족 인사이트',
+        featureRewardsTitle: '보상',
+        featureRewardsDesc: '포인트와 보상으로 아이에게 동기 부여',
+        featureSafetyTitle: '가족 안전',
+        featureSafetyDesc: '자녀 보호와 긴급 알림',
+        featureGuardianTitle: '자녀 보호 기능',
+        featureGuardianDesc: '자녀 기기에 무료 앱을 설치해 사용 시간, 위치, 앱 제한을 관리하세요',
         headerGreeting: '환영합니다', headerTitle: 'Family Command Center', headerSub: '당신의 가족, 정리됨',
         sectionTitle: '시작하기', popularTag: '가장 인기', orDivider: 'or',
         setupButton: '내 가족 설정하기', demoButton: '데모 체험하기',

@@ -957,6 +957,16 @@ export default {
     continueWith: 'O continúa con', name: 'Nombre completo', confirmPassword: 'Confirmar contraseña',
     welcomeBack: 'Bienvenido de nuevo', createAccount: 'Crear cuenta',
     screens: {
+      mfaChallenge: {
+        title: 'Verificación en dos pasos',
+        subtitle: 'Escribe el código de 6 dígitos de tu app de autenticación, o uno de tus códigos de respaldo.',
+        placeholder: '000000',
+        verify: 'Verificar',
+        invalidCode: 'Código no válido. Inténtalo de nuevo.',
+        backupHint: '¿Perdiste tu dispositivo? Usa uno de los códigos de respaldo que guardaste al activar la verificación en dos pasos.',
+        cancelTitle: '¿Cancelar el inicio de sesión?',
+        cancelMessage: 'Tendrás que escribir tu correo y contraseña otra vez.',
+      },
       forgotPassword: {
         title: 'Restablecer contraseña', subtitle: 'Ingresa tu correo y te enviaremos un enlace',
         emailLabel: 'Dirección de correo', emailPlaceholder: 'tú@ejemplo.com',
@@ -1407,6 +1417,20 @@ export default {
     screens: {
       splash: { appName: 'Family Command Center', tagline: 'Tu familia, organizada', version: 'v1.0.0' },
       welcome: {
+        featureDashboardTitle: 'Panel familiar',
+        featureDashboardDesc: 'Todo lo que tu familia necesita en un solo lugar',
+        featureFinanceTitle: 'Finanzas',
+        featureFinanceDesc: 'Presupuestos, facturas y gastos, todo controlado',
+        featureOpsTitle: 'Organización',
+        featureOpsDesc: 'Tareas, quehaceres y gestión del hogar',
+        featureAiTitle: 'Asistente de IA',
+        featureAiDesc: 'Sugerencias útiles y datos sobre tu familia',
+        featureRewardsTitle: 'Recompensas',
+        featureRewardsDesc: 'Motiva a los niños con puntos y recompensas',
+        featureSafetyTitle: 'Seguridad familiar',
+        featureSafetyDesc: 'Control parental y alertas de emergencia',
+        featureGuardianTitle: 'Control parental',
+        featureGuardianDesc: 'Tiempo de pantalla, ubicación y límites de apps, con una app gratuita en el dispositivo de tu hijo',
         headerGreeting: 'Bienvenido', headerTitle: 'Family Command Center', headerSub: 'Tu familia, organizada',
         sectionTitle: 'Comenzar', popularTag: 'Más popular', orDivider: 'o',
         setupButton: 'Configurar mi familia', demoButton: 'Probar demo',

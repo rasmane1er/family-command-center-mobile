@@ -14,7 +14,7 @@ import { useTranslation } from 'react-i18next';
 // backup code.
 export function MfaChallengeScreen() {
   const insets = useSafeAreaInsets();
-  const { t } = useTranslation();
+  const { t } = useTranslation('auth');
   const completeMfaChallenge = useAuthStore((s) => s.completeMfaChallenge);
   const cancelMfaChallenge = useAuthStore((s) => s.cancelMfaChallenge);
   const [code, setCode] = useState('');

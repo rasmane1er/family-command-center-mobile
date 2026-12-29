@@ -1371,6 +1371,16 @@ export default {
     continueWith: '或继续使用', name: '全名', confirmPassword: '确认密码',
     welcomeBack: '欢迎回来', createAccount: '创建账户',
     screens: {
+      mfaChallenge: {
+        title: '两步验证',
+        subtitle: '请输入身份验证器应用中的 6 位验证码，或任一备用验证码。',
+        placeholder: '000000',
+        verify: '验证',
+        invalidCode: '验证码无效，请重试。',
+        backupHint: '设备丢失？请使用开启两步验证时保存的备用验证码。',
+        cancelTitle: '取消登录？',
+        cancelMessage: '你需要重新输入邮箱和密码。',
+      },
       forgotPassword: {
         backToSignIn: '返回登录',
         emailLabel: '电子邮件地址',
@@ -1826,6 +1836,20 @@ export default {
     screens: {
       splash: { appName: 'Family Command Center', tagline: '您的家庭，井井有条', version: 'v1.0.0' },
       welcome: {
+        featureDashboardTitle: '家庭总览',
+        featureDashboardDesc: '家人所需的一切，尽在一处',
+        featureFinanceTitle: '家庭财务',
+        featureFinanceDesc: '预算、账单和开支，一目了然',
+        featureOpsTitle: '家务管理',
+        featureOpsDesc: '任务、家务和居家事务',
+        featureAiTitle: 'AI 助手',
+        featureAiDesc: '贴心建议和家庭洞察',
+        featureRewardsTitle: '奖励',
+        featureRewardsDesc: '用积分和奖励激励孩子',
+        featureSafetyTitle: '家庭安全',
+        featureSafetyDesc: '家长控制和紧急提醒',
+        featureGuardianTitle: '家长控制',
+        featureGuardianDesc: '在孩子的设备上安装免费应用，管理屏幕时间、位置和应用限制',
         headerGreeting: '欢迎', headerTitle: 'Family Command Center', headerSub: '您的家庭，井井有条',
         sectionTitle: '开始', popularTag: '最受欢迎', orDivider: 'or',
         setupButton: '设置我的家庭', demoButton: '试用演示',

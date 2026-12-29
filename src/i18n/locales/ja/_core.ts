@@ -1000,6 +1000,16 @@ export default {
     continueWith: 'または続ける', name: 'フルネーム', confirmPassword: 'パスワードの確認',
     welcomeBack: 'おかえりなさい', createAccount: 'アカウントを作成',
     screens: {
+      mfaChallenge: {
+        title: '2段階認証',
+        subtitle: '認証アプリの6桁のコード、またはバックアップコードを入力してください。',
+        placeholder: '000000',
+        verify: '確認',
+        invalidCode: 'コードが正しくありません。もう一度お試しください。',
+        backupHint: '端末をなくしましたか？2段階認証を設定したときに保存したバックアップコードを使ってください。',
+        cancelTitle: 'ログインを中止しますか？',
+        cancelMessage: 'メールアドレスとパスワードをもう一度入力する必要があります。',
+      },
       forgotPassword: {
         title: 'パスワードをリセット', subtitle: 'メールアドレスを入力するとリセットリンクをお送りします',
         emailLabel: 'メールアドレス', emailPlaceholder: 'you@example.com',
@@ -1470,6 +1480,20 @@ export default {
     screens: {
       splash: { appName: 'Family Command Center', tagline: 'あなたの家族、整理された', version: 'v1.0.0' },
       welcome: {
+        featureDashboardTitle: '家族ダッシュボード',
+        featureDashboardDesc: '家族に必要なものをひとまとめに',
+        featureFinanceTitle: '家計',
+        featureFinanceDesc: '予算・請求・支出をまとめて管理',
+        featureOpsTitle: '暮らしの管理',
+        featureOpsDesc: 'タスク、お手伝い、家のこと',
+        featureAiTitle: 'AIアシスタント',
+        featureAiDesc: '役立つ提案と家族の気づき',
+        featureRewardsTitle: 'ごほうび',
+        featureRewardsDesc: 'ポイントとごほうびでやる気アップ',
+        featureSafetyTitle: '家族の安全',
+        featureSafetyDesc: 'ペアレンタルコントロールと緊急アラート',
+        featureGuardianTitle: 'ペアレンタルコントロール',
+        featureGuardianDesc: 'お子さまの端末に無料アプリを入れて、利用時間・位置情報・アプリ制限を管理',
         headerGreeting: 'ようこそ', headerTitle: 'Family Command Center', headerSub: 'あなたの家族、整理された',
         sectionTitle: '始める', popularTag: '最も人気', orDivider: 'or',
         setupButton: '家族を設定する', demoButton: 'デモを試す',

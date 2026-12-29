@@ -979,6 +979,16 @@ export default {
     continueWith: 'Ou continuer avec', name: 'Nom complet', confirmPassword: 'Confirmer le mot de passe',
     welcomeBack: 'Content de vous revoir', createAccount: 'Créer un compte',
     screens: {
+      mfaChallenge: {
+        title: 'Vérification en deux étapes',
+        subtitle: 'Saisissez le code à 6 chiffres de votre application d\'authentification, ou l\'un de vos codes de secours.',
+        placeholder: '000000',
+        verify: 'Vérifier',
+        invalidCode: 'Code incorrect. Veuillez réessayer.',
+        backupHint: 'Appareil perdu ? Utilisez l\'un des codes de secours enregistrés lors de l\'activation de la double authentification.',
+        cancelTitle: 'Annuler la connexion ?',
+        cancelMessage: 'Vous devrez saisir à nouveau votre e-mail et votre mot de passe.',
+      },
       forgotPassword: {
         title: 'Réinitialiser le mot de passe', subtitle: 'Entrez votre email et nous vous enverrons un lien de réinitialisation',
         emailLabel: 'Adresse email', emailPlaceholder: 'vous@exemple.com',
@@ -1450,6 +1460,20 @@ export default {
     screens: {
       splash: { appName: 'Family Command Center', tagline: 'Votre famille, organisée', version: 'v1.0.0' },
       welcome: {
+        featureDashboardTitle: 'Tableau de bord familial',
+        featureDashboardDesc: 'Tout ce dont votre famille a besoin au même endroit',
+        featureFinanceTitle: 'Finances',
+        featureFinanceDesc: 'Budgets, factures et dépenses, tout est suivi',
+        featureOpsTitle: 'Organisation',
+        featureOpsDesc: 'Tâches, corvées et gestion de la maison',
+        featureAiTitle: 'Assistant IA',
+        featureAiDesc: 'Suggestions utiles et aperçus sur la famille',
+        featureRewardsTitle: 'Récompenses',
+        featureRewardsDesc: 'Motivez les enfants avec des points et des récompenses',
+        featureSafetyTitle: 'Sécurité familiale',
+        featureSafetyDesc: 'Contrôle parental et alertes d\'urgence',
+        featureGuardianTitle: 'Contrôle parental',
+        featureGuardianDesc: 'Temps d\'écran, position et limites d\'applis, avec une appli gratuite sur l\'appareil de votre enfant',
         headerGreeting: 'Bienvenue', headerTitle: 'Family Command Center', headerSub: 'Votre famille, organisée',
         sectionTitle: 'Commencer', popularTag: 'Le plus populaire', orDivider: 'ou',
         setupButton: 'Configurer ma famille', demoButton: 'Essayer la démo',
