@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   ActivityIndicator,
   Pressable,
@@ -18,6 +19,7 @@ const POLL_INTERVAL = 4000;
 
 export function EmailVerificationScreen({ navigation }: any) {
   const insets = useSafeAreaInsets();
+  const { t } = useTranslation('auth');
   const email = useAuthStore((s) => s.pendingVerificationEmail) ?? '';
   const [resending, setResending] = useState(false);
   const [resent, setResent] = useState(false);
@@ -106,18 +108,18 @@ export function EmailVerificationScreen({ navigation }: any) {
           <Ionicons name="mail" size={48} color="#fff" />
         </View>
 
-        <Text style={styles.title}>Check your email</Text>
+        <Text style={styles.title}>{t('auth.screens.emailVerification.title')}</Text>
         <Text style={styles.subtitle}>
-          We sent a verification link to
+          {t('auth.screens.emailVerification.sentTo')}
         </Text>
         <Text style={styles.email}>{email}</Text>
         <Text style={styles.hint}>
-          Click the link in the email to activate your account. This page will update automatically once verified.
+          {t('auth.screens.emailVerification.hint')}
         </Text>
 
         <View style={styles.pulseWrap}>
           <ActivityIndicator color="rgba(255,255,255,0.6)" size="small" />
-          <Text style={styles.pulseText}>Waiting for verification…</Text>
+          <Text style={styles.pulseText}>{t('auth.screens.emailVerification.waiting')}</Text>
         </View>
 
         <Pressable accessibilityRole="button"
@@ -127,7 +129,7 @@ export function EmailVerificationScreen({ navigation }: any) {
         >
           {checking
             ? <ActivityIndicator color="#1E4A8A" size="small" />
-            : <Text style={styles.checkBtnText}>I've verified my email</Text>}
+            : <Text style={styles.checkBtnText}>{t('auth.screens.emailVerification.verified')}</Text>}
         </Pressable>
 
         <Pressable accessibilityRole="button"
@@ -138,7 +140,7 @@ export function EmailVerificationScreen({ navigation }: any) {
           {resending
             ? <ActivityIndicator color="rgba(255,255,255,0.8)" size="small" />
             : <Text style={styles.resendText}>
-                {resent ? '✅ Verification email resent!' : "Didn't get it? Resend email"}
+                {resent ? t('auth.screens.emailVerification.resent') : t('auth.screens.emailVerification.resend')}
               </Text>}
         </Pressable>
 
@@ -146,7 +148,7 @@ export function EmailVerificationScreen({ navigation }: any) {
           onPress={() => useAuthStore.setState({ pendingVerificationEmail: null })}
           style={styles.backBtn}
         >
-          <Text style={styles.backText}>← Back to Sign In</Text>
+          <Text style={styles.backText}>{t('auth.screens.emailVerification.back')}</Text>
         </Pressable>
       </View>
     </LinearGradient>

@@ -32,7 +32,7 @@ export function MemberSetupScreen({ navigation }: any) {
   const selfMember = useMemo<FamilyMember>(() => ({
     id: `member-self-${authUser?.id ?? 'self'}`,
     familyId,
-    name: authUser?.displayName ?? authUser?.firstName ?? 'Me',
+    name: authUser?.displayName ?? authUser?.firstName ?? t('onboarding.screens.memberSetup.me'),
     role: (authUser?.familyRole as MemberRole) ?? 'parent',
     avatarColor: authUser?.avatarColor ?? colors.avatars[0],
     dateOfBirth: authUser?.dateOfBirth || undefined,
@@ -47,7 +47,7 @@ export function MemberSetupScreen({ navigation }: any) {
     permissions: defaultPermissionsForRole((authUser?.familyRole as MemberRole) ?? 'parent'),
     inviteStatus: 'none',
     createdAt: new Date().toISOString(),
-  }), [authUser, familyId]);
+  }), [authUser, familyId, t]);
 
   const [additionalMembers, setAdditionalMembers] = useState<FamilyMember[]>([]);
   const [name, setName] = useState('');
@@ -129,7 +129,7 @@ export function MemberSetupScreen({ navigation }: any) {
                       <Text style={styles.memberName}>{m.name}</Text>
                       {isSelf && (
                         <View style={styles.youBadge}>
-                          <Text style={styles.youBadgeText}>You</Text>
+                          <Text style={styles.youBadgeText}>{t('onboarding.screens.memberSetup.you')}</Text>
                         </View>
                       )}
                     </View>

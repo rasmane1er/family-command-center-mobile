@@ -20,6 +20,7 @@ import * as Haptics from 'expo-haptics';
 import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '../../store/useAuthStore';
 import { useTheme } from '../../theme/ThemeContext';
+import { validatePasswordStrength } from '../../utils/passwordPolicy';
 
 interface Props {
   navigation: any;
@@ -104,7 +105,7 @@ export default function ForgotPasswordScreen({ navigation }: Props) {
       Alert.alert(t('auth.screens.forgotPassword.missingEmailTitle'), t('auth.screens.forgotPassword.missingCodeMsg'));
       return;
     }
-    if (newPassword.length < 8) {
+    if (!validatePasswordStrength(newPassword).valid) {
       Alert.alert(t('auth.screens.forgotPassword.resetFailedTitle'), t('auth.screens.forgotPassword.passwordTooShortMsg'));
       return;
     }

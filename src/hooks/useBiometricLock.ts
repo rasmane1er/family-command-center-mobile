@@ -3,6 +3,7 @@ import { AppState, AppStateStatus } from 'react-native';
 import * as LocalAuthentication from 'expo-local-authentication';
 import { useAppStore } from '../store/useAppStore';
 import { useAuthStore } from '../store/useAuthStore';
+import i18n from '../i18n';
 
 // Matches the "Auto-Lock" setting's subtitle ("Lock app after 5 minutes of
 // inactivity"). Only meaningful when biometricLock is also on — see below.
@@ -37,7 +38,7 @@ export function useBiometricLock() {
         return;
       }
       const result = await LocalAuthentication.authenticateAsync({
-        promptMessage: 'Unlock Family Command Center',
+        promptMessage: i18n.t('auth.screens.biometric.unlockPrompt', { ns: 'auth' }),
       });
       setIsLocked(!result.success);
     } finally {

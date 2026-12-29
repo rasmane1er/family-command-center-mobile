@@ -14,6 +14,11 @@ import { useJoinRequestsStore } from './useJoinRequestsStore';
 import { useFamilyStore } from './useFamilyStore';
 import { useInviteStore } from './useInviteStore';
 import { validatePasswordStrength } from '../utils/passwordPolicy';
+import i18n from '../i18n';
+
+// Sign-in messages are shown to people, so they're ours and translated: the
+// server answers in English, or with a code such as "invalid_code".
+const authError = (key: string): string => i18n.t(`auth.screens.errors.${key}`, { ns: 'auth' });
 // Only call after a backend session is confirmed (token in SecureStore).
 // Calling without a token causes a 401 which the fetchFromServer 401-handler
 // mistakes for a revoked session and signs the user back out.
@@ -225,12 +230,14 @@ async function loginWithBackend(email: string, password: string): Promise<LoginR
         return { ok: false, needsVerification: true };
       }
       if (res.status === 423) {
-        return { ok: false, error: body?.message ?? 'Too many failed attempts. Please try again in a few minutes.' };
+        return { ok: false, error: authError('tooManyAttempts') };
       }
       if (res.status === 401) {
-        return { ok: false, error: 'Invalid email or password.' };
+        return { ok: false, error: authError('invalidCredentials') };
       }
-      return { ok: false, error: typeof body?.message === 'string' ? body.message : 'Could not sign in. Please try again.' };
+      if (res.status === 429) return { ok: false, error: authError('tooManyAttempts') };
+      if (res.status === 403) return { ok: false, error: authError('accountDisabled') };
+      return { ok: false, error: authError('signInFailed') };
     }
 
     if (body?.mfaRequired && typeof body?.mfaToken === 'string') {
@@ -241,7 +248,7 @@ async function loginWithBackend(email: string, password: string): Promise<LoginR
     const session = await persistBackendSession(data);
     return { ok: true, ...session };
   } catch {
-    return { ok: false, error: 'Could not reach the server. Check your connection and try again.' };
+    return { ok: false, error: authError('serverUnreachable') };
   }
 }
 
@@ -256,13 +263,16 @@ async function mfaChallengeWithBackend(mfaToken: string, code: string): Promise<
     });
     const body = await res.json().catch(() => ({}));
     if (!res.ok) {
-      return { ok: false, error: typeof body?.error === 'string' ? body.error : 'Invalid code. Please try again.' };
+      if (res.status === 429) return { ok: false, error: authError('tooManyAttempts') };
+      if (res.status === 403) return { ok: false, error: authError('accountDisabled') };
+      const expired = body?.error === 'invalid_or_expired_mfa_token' || body?.error === 'invalid_state';
+      return { ok: false, error: authError(expired ? 'signInExpired' : 'invalidCode') };
     }
     const data = body as BackendAuthResult;
     const session = await persistBackendSession(data);
     return { ok: true, ...session };
   } catch {
-    return { ok: false, error: 'Could not reach the server. Check your connection and try again.' };
+    return { ok: false, error: authError('serverUnreachable') };
   }
 }
 
@@ -283,20 +293,22 @@ async function registerWithBackend(payload: Record<string, unknown>): Promise<Re
 
     if (!res.ok) {
       if (res.status === 409) {
-        return { ok: false, error: 'An account with this email already exists. Try signing in instead.' };
+        return { ok: false, error: authError('accountExists') };
       }
-      if (typeof body?.error === 'object' && body.error?.fieldErrors) {
-        const firstError = Object.values(body.error.fieldErrors as Record<string, string[]>).flat()[0];
-        return { ok: false, error: firstError ?? 'Please check your details and try again.' };
+      if (res.status === 429) return { ok: false, error: authError('tooManySignUps') };
+      if (body?.error === 'bot_check_failed') return { ok: false, error: authError('botCheck') };
+      if (typeof body?.error === 'string' && body.error.startsWith('Children')) {
+        return { ok: false, error: authError('childAccount') };
       }
-      return { ok: false, error: typeof body?.message === 'string' ? body.message : 'Could not create your account. Please try again.' };
+      if (typeof body?.error === 'object') return { ok: false, error: authError('checkDetails') };
+      return { ok: false, error: authError('registerFailed') };
     }
 
     const data = body as BackendAuthResult;
     const session = await persistBackendSession(data);
     return { ok: true, emailVerified: data.emailVerified ?? true, ...session };
   } catch {
-    return { ok: false, error: 'Could not reach the server. Check your connection and try again.' };
+    return { ok: false, error: authError('serverUnreachable') };
   }
 }
 
@@ -387,10 +399,10 @@ export const useAuthStore = create<AuthState>()(
 
       signUp: async (data) => {
         const normalizedEmail = data.email.toLowerCase().trim();
-        if (!data.displayName.trim()) return { success: false, error: 'Please enter your name.' };
-        if (!normalizedEmail.includes('@')) return { success: false, error: 'Please enter a valid email.' };
+        if (!data.displayName.trim()) return { success: false, error: authError('enterName') };
+        if (!normalizedEmail.includes('@')) return { success: false, error: authError('enterEmail') };
         const pw = validatePasswordStrength(data.password);
-        if (!pw.valid) return { success: false, error: pw.reason };
+        if (!pw.valid) return { success: false, error: authError('passwordRules') };
 
         const result = await registerWithBackend({
           email: normalizedEmail,
@@ -481,7 +493,7 @@ export const useAuthStore = create<AuthState>()(
 
       signIn: async (email, password) => {
         const normalizedEmail = email.toLowerCase().trim();
-        if (!normalizedEmail || !password) return { success: false, error: 'Please fill in all fields.' };
+        if (!normalizedEmail || !password) return { success: false, error: authError('fillAllFields') };
 
         const result = await loginWithBackend(normalizedEmail, password);
 
@@ -503,11 +515,11 @@ export const useAuthStore = create<AuthState>()(
 
       completeMfaChallenge: async (code) => {
         const challenge = get().mfaChallenge;
-        if (!challenge) return { success: false, error: 'No pending MFA challenge.' };
+        if (!challenge) return { success: false, error: authError('signInExpired') };
 
         const result = await mfaChallengeWithBackend(challenge.mfaToken, code.trim());
         if (!result.ok) {
-          return { success: false, error: 'error' in result ? result.error : 'Invalid code. Please try again.' };
+          return { success: false, error: 'error' in result ? result.error : authError('invalidCode') };
         }
 
         const { email, socialUser } = challenge;
@@ -681,11 +693,11 @@ export const useAuthStore = create<AuthState>()(
             body: JSON.stringify({ email: email.toLowerCase().trim() }),
           });
           if (!res.ok) {
-            return { success: false, error: 'Something went wrong. Please try again.' };
+            return { success: false, error: authError(res.status === 429 ? 'tooManyAttempts' : 'generic') };
           }
           return { success: true };
         } catch {
-          return { success: false, error: 'Could not reach the server. Check your connection and try again.' };
+          return { success: false, error: authError('serverUnreachable') };
         }
       },
 
@@ -698,11 +710,13 @@ export const useAuthStore = create<AuthState>()(
           });
           if (!res.ok) {
             const body = await res.json().catch(() => ({}));
-            return { success: false, error: body?.error ?? 'Invalid or expired code. Please request a new one.' };
+            // A rejected password comes back as a list of fields, not a sentence.
+            const weak = !!body?.error?.fieldErrors?.newPassword;
+            return { success: false, error: authError(res.status === 429 ? 'tooManyAttempts' : weak ? 'passwordRules' : 'resetCodeInvalid') };
           }
           return { success: true };
         } catch {
-          return { success: false, error: 'Could not reach the server. Check your connection and try again.' };
+          return { success: false, error: authError('serverUnreachable') };
         }
       },
 
@@ -733,7 +747,7 @@ export const useAuthStore = create<AuthState>()(
           if (!hasHardware || !isEnrolled) return false;
 
           const result = await LocalAuthentication.authenticateAsync({
-            promptMessage: 'Unlock Family Command Center',
+            promptMessage: i18n.t('auth.screens.biometric.unlockPrompt', { ns: 'auth' }),
           });
           if (!result.success) return false;
 

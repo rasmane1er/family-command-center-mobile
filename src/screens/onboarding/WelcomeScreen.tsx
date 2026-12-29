@@ -101,7 +101,7 @@ export function WelcomeScreen({ navigation }: any) {
           <Button title={t('onboarding.screens.welcome.setupButton')} onPress={handleStartSetup} fullWidth size="lg" />
           <Pressable onPress={handleJoinFamily} style={[styles.demoButton, styles.joinButton]} accessibilityRole="button">
             <Ionicons name="people-outline" size={20} color={colors.primary} />
-            <Text style={styles.demoText}>Join an Existing Family</Text>
+            <Text style={styles.demoText}>{t('onboarding.screens.welcome.joinButton')}</Text>
           </Pressable>
           <View style={styles.divider}>
             <View style={styles.dividerLine} />

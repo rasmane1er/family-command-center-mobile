@@ -3,6 +3,7 @@ export default {
     screens: {
       splash: { appName: 'Family Command Center', tagline: 'Your family, organized', version: 'v1.0.0' },
       welcome: {
+        joinButton: 'Join an Existing Family',
         headerGreeting: 'Welcome', headerTitle: 'Family Command Center', headerSub: 'Your family, organized',
         sectionTitle: 'Get started', popularTag: 'Most Popular', orDivider: 'or',
         setupButton: 'Set Up My Family', demoButton: 'Try Demo',
@@ -19,6 +20,8 @@ export default {
         featureGuardianTitle: 'Parental Controls', featureGuardianDesc: 'Screen time, location and app limits, with a free app on your child\'s device',
       },
       memberSetup: {
+        me: 'Me',
+        you: 'You',
         stepBadge: 'Step 1', title: 'Add Family Members', subtitle: 'Who\'s in your family?',
         addAMemberLabel: 'Add a member', addMembersAlertMsg: 'Add at least one family member',
         addMembersAlertTitle: 'Add a Family Member', addMemberButton: 'Add {{name}}',

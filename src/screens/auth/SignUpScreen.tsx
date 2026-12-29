@@ -56,34 +56,38 @@ const GENDER_OPTIONS = [
 
 // ─── yup schemas ─────────────────────────────────────────────────────────────
 
-const step1Schema = Yup.object({
-  firstName:   Yup.string().trim().required('First name is required'),
-  lastName:    Yup.string().trim().required('Last name is required'),
-  email:       Yup.string().trim().email('Enter a valid email').required('Email is required'),
+function makeStep1Schema(t: (key: string) => string) {
+  return Yup.object({
+  firstName:   Yup.string().trim().required(t('auth.screens.signUp.yupFirstNameRequired')),
+  lastName:    Yup.string().trim().required(t('auth.screens.signUp.yupLastNameRequired')),
+  email:       Yup.string().trim().email(t('auth.screens.signUp.yupEmailInvalid')).required(t('auth.screens.signUp.yupEmailRequired')),
   phone:       Yup.string()
-    .test('phone', 'Invalid phone number', v => !v || /^[\d\s\-+().]+$/.test(v))
+    .test('phone', t('auth.screens.signUp.yupPhoneInvalid'), v => !v || /^[\d\s\-+().]+$/.test(v))
     .optional(),
   dateOfBirth: Yup.string()
-    .test('dob', 'Use MM/DD/YYYY', v => !v || /^(0[1-9]|1[0-2])\/(0[1-9]|[12]\d|3[01])\/\d{4}$/.test(v))
+    .test('dob', t('auth.screens.signUp.yupDateFormat'), v => !v || /^(0[1-9]|1[0-2])\/(0[1-9]|[12]\d|3[01])\/\d{4}$/.test(v))
     .optional(),
   occupation: Yup.string().optional(),
-  bio:        Yup.string().max(300, 'Max 300 characters').optional(),
-});
+  bio:        Yup.string().max(300, t('auth.screens.signUp.yupBioTooLong')).optional(),
+  });
+}
 
-const step2Schema = Yup.object({
-  familyName:    Yup.string().trim().required('Family name is required'),
+function makeStep2Schema(t: (key: string) => string) {
+  return Yup.object({
+  familyName:    Yup.string().trim().required(t('auth.screens.signUp.yupFamilyNameRequired')),
   familyMotto:   Yup.string().optional(),
   streetAddress: Yup.string().optional(),
   city:          Yup.string().optional(),
   state:         Yup.string().optional(),
   zipCode:       Yup.string()
-    .test('zip', 'Invalid ZIP code', v => !v || /^\d{5}(-\d{4})?$/.test(v))
+    .test('zip', t('auth.screens.signUp.yupZipInvalid'), v => !v || /^\d{5}(-\d{4})?$/.test(v))
     .optional(),
   ecName:  Yup.string().optional(),
   ecPhone: Yup.string()
-    .test('ecphone', 'Invalid phone number', v => !v || /^[\d\s\-+().]+$/.test(v))
+    .test('ecphone', t('auth.screens.signUp.yupPhoneInvalid'), v => !v || /^[\d\s\-+().]+$/.test(v))
     .optional(),
-});
+  });
+}
 
 function makeStep3Schema(t: (key: string) => string) {
   return Yup.object({
@@ -290,12 +294,13 @@ function FormField({ label, icon, placeholder, value, onChangeText, onBlur,
   optional, colors, s,
 }: FProps) {
   const [focused, setFocused] = useState(false);
+  const { t } = useTranslation('auth');
   const showError = !!(touched && error);
 
   const lbl = (
     <Text style={s.fieldLabel}>
       {label}
-      {optional && <Text style={s.fieldLabelOpt}> (optional)</Text>}
+      {optional && <Text style={s.fieldLabelOpt}> {t('auth.screens.signUp.optional')}</Text>}
     </Text>
   );
 
@@ -374,6 +379,8 @@ export default function SignUpScreen({ navigation }: { navigation: any }) {
   const turnstileRequired = !!TURNSTILE_SITE_KEY;
 
   const formikRef = useRef<FormikProps<FormValues>>(null);
+  const step1Schema = React.useMemo(() => makeStep1Schema(t), [t]);
+  const step2Schema = React.useMemo(() => makeStep2Schema(t), [t]);
   const step3Schema = React.useMemo(() => makeStep3Schema(t), [t]);
 
   // An invite link can be opened while this form is already on screen.
@@ -422,7 +429,7 @@ export default function SignUpScreen({ navigation }: { navigation: any }) {
 
     if (to === 2 && !fk.values.familyName) {
       const last = fk.values.lastName.trim() || fk.values.firstName.trim();
-      fk.setFieldValue('familyName', `The ${last} Family`);
+      fk.setFieldValue('familyName', t('auth.screens.signUp.familyNameDefault', { name: last }));
     }
 
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -528,7 +535,7 @@ export default function SignUpScreen({ navigation }: { navigation: any }) {
         <View style={s.brandMark}>
           <Ionicons name="home" size={12} color="#fff" />
         </View>
-        <Text style={s.brandName}>{t('appName', { defaultValue: 'Family Command Center' })}</Text>
+        <Text style={s.brandName}>{t('auth.screens.signIn.logoTitle')}</Text>
       </View>
       <View style={s.progressTrack}>
         {[1, 2, 3].map((n) => (
@@ -543,7 +550,7 @@ export default function SignUpScreen({ navigation }: { navigation: any }) {
             </Text>
           ))}
         </Text>
-        <Text style={s.progressCount}>{t('auth.screens.signUp.stepCount', { step, total: 3, defaultValue: `Step ${step} of 3` })}</Text>
+        <Text style={s.progressCount}>{t('auth.screens.signUp.stepCount', { step, total: 3 })}</Text>
       </View>
     </>
   );
@@ -904,12 +911,12 @@ export default function SignUpScreen({ navigation }: { navigation: any }) {
         />
         {turnstileRequired && turnstileStatus === 'error' && (
           <View style={s.turnstileErrorRow}>
-            <Text style={s.turnstileErrorText}>{t('auth.screens.signUp.turnstileError', { defaultValue: "Couldn't complete the security check." })}</Text>
+            <Text style={s.turnstileErrorText}>{t('auth.screens.signUp.turnstileError')}</Text>
             <Pressable
               accessibilityRole="button"
               onPress={() => { setTurnstileStatus('pending'); setTurnstileKey((k) => k + 1); }}
             >
-              <Text style={s.turnstileRetryText}>{t('auth.screens.signUp.turnstileRetry', { defaultValue: 'Retry' })}</Text>
+              <Text style={s.turnstileRetryText}>{t('auth.screens.signUp.turnstileRetry')}</Text>
             </Pressable>
           </View>
         )}
@@ -959,9 +966,9 @@ export default function SignUpScreen({ navigation }: { navigation: any }) {
   // ── root ──────────────────────────────────────────────────────────────────
 
   const STEP_HEADERS: Record<1 | 2 | 3, { title: string; subtitle: string }> = {
-    1: { title: t('auth.screens.signUp.headerYouTitle', { defaultValue: 'Create your account' }), subtitle: t('auth.screens.signUp.headerYouSubtitle', { defaultValue: 'Tell us a bit about yourself. Only your name and email are required — everything else can be filled in later.' }) },
-    2: { title: t('auth.screens.signUp.headerFamilyTitle', { defaultValue: 'Set up your family' }), subtitle: t('auth.screens.signUp.headerFamilySubtitle', { defaultValue: "This creates your household — you can invite the rest of your family once you're in." }) },
-    3: { title: t('auth.screens.signUp.headerSecurityTitle', { defaultValue: 'Secure your account' }), subtitle: t('auth.screens.signUp.headerSecuritySubtitle', { defaultValue: "Choose a strong password — you'll use this alongside Face ID or Touch ID once enabled." }) },
+    1: { title: t('auth.screens.signUp.headerYouTitle'), subtitle: t('auth.screens.signUp.headerYouSubtitle') },
+    2: { title: t('auth.screens.signUp.headerFamilyTitle'), subtitle: t('auth.screens.signUp.headerFamilySubtitle') },
+    3: { title: t('auth.screens.signUp.headerSecurityTitle'), subtitle: t('auth.screens.signUp.headerSecuritySubtitle') },
   };
 
   return (

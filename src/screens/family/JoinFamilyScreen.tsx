@@ -130,7 +130,7 @@ export function JoinFamilyScreen({ navigation }: any) {
           {t('family.screens.joinFamily.permissionSubtitle')}
         </Text>
         <Button title={t('family.screens.joinFamily.allowCamera')} onPress={requestPermission} fullWidth />
-        <Button title="Back" variant="outline" onPress={() => navigation.goBack()} fullWidth style={{ marginTop: 12 }} />
+        <Button title={t('common.back')} variant="outline" onPress={() => navigation.goBack()} fullWidth style={{ marginTop: 12 }} />
       </View>
     );
   }
