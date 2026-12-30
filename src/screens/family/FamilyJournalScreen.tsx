@@ -15,6 +15,7 @@ import { useJournalStore, JournalEntry, MOOD_LABELS, MOOD_EMOJIS } from '../../s
 import { useFamilyStore } from '../../store/useFamilyStore';
 import type { FamilyMember } from '../../types';
 import { useTranslation } from 'react-i18next';
+import { KeyboardSafeView } from '../../components/common/KeyboardSafeView';
 
 const MOOD_COLORS: Record<number, string> = {
   1: '#E74C3C', 2: '#E67E22', 3: '#F5A623', 4: '#27AE60', 5: '#2980B9',
@@ -321,58 +322,60 @@ export function FamilyJournalScreen({ navigation }: any) {
       </CollapsibleHeader>
 
       <Modal visible={showAdd} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setShowAdd(false)}>
-        <View style={styles.modal}>
-          <View style={styles.modalHeader}>
-            <Text style={styles.modalTitle}>{t('journal.addEntry')}</Text>
-            <Pressable accessibilityRole="button" onPress={() => setShowAdd(false)}>
-              <Ionicons name="close" size={24} color={colors.text} />
-            </Pressable>
-          </View>
-          <ScrollView contentContainerStyle={styles.modalContent}>
-            <Text style={styles.modalLabel}>{t('family.screens.familyJournal.howAreYouFeeling')}</Text>
-            <View style={styles.moodRow}>
-              {([1, 2, 3, 4, 5] as const).map((m) => (
-                <Pressable accessibilityRole="button" key={m} onPress={() => setNewMood(m)} style={[styles.moodBtn, newMood === m && { borderColor: MOOD_COLORS[m], backgroundColor: MOOD_COLORS[m] + '15' }]}>
-                  <Text style={{ fontSize: 18 }}>{MOOD_EMOJIS[m]}</Text>
-                  <Text style={[styles.moodLabel, newMood === m && { color: MOOD_COLORS[m] }]}>{MOOD_LABELS[m]}</Text>
-                </Pressable>
-              ))}
+        <KeyboardSafeView>
+          <View style={styles.modal}>
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalTitle}>{t('journal.addEntry')}</Text>
+              <Pressable accessibilityRole="button" onPress={() => setShowAdd(false)}>
+                <Ionicons name="close" size={24} color={colors.text} />
+              </Pressable>
             </View>
+            <ScrollView contentContainerStyle={styles.modalContent}>
+              <Text style={styles.modalLabel}>{t('family.screens.familyJournal.howAreYouFeeling')}</Text>
+              <View style={styles.moodRow}>
+                {([1, 2, 3, 4, 5] as const).map((m) => (
+                  <Pressable accessibilityRole="button" key={m} onPress={() => setNewMood(m)} style={[styles.moodBtn, newMood === m && { borderColor: MOOD_COLORS[m], backgroundColor: MOOD_COLORS[m] + '15' }]}>
+                    <Text style={{ fontSize: 18 }}>{MOOD_EMOJIS[m]}</Text>
+                    <Text style={[styles.moodLabel, newMood === m && { color: MOOD_COLORS[m] }]}>{MOOD_LABELS[m]}</Text>
+                  </Pressable>
+                ))}
+              </View>
 
-            <Text style={styles.modalLabel}>{t('family.screens.familyJournal.pickEmoji')}</Text>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, marginBottom: 20 }}>
-              {['✨', '🎉', '❤️', '😊', '💪', '🌟', '🏆', '🌺', '⚽', '🍿', '🌱', '📚', '🎹', '✈️', '🎂'].map((e) => (
-                <Pressable accessibilityRole="button" key={e} onPress={() => setNewEmoji(e)} style={[styles.emojiBtn, newEmoji === e && styles.emojiBtnActive]}>
-                  <Text style={{ fontSize: 18 }}>{e}</Text>
-                </Pressable>
-              ))}
+              <Text style={styles.modalLabel}>{t('family.screens.familyJournal.pickEmoji')}</Text>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, marginBottom: 20 }}>
+                {['✨', '🎉', '❤️', '😊', '💪', '🌟', '🏆', '🌺', '⚽', '🍿', '🌱', '📚', '🎹', '✈️', '🎂'].map((e) => (
+                  <Pressable accessibilityRole="button" key={e} onPress={() => setNewEmoji(e)} style={[styles.emojiBtn, newEmoji === e && styles.emojiBtnActive]}>
+                    <Text style={{ fontSize: 18 }}>{e}</Text>
+                  </Pressable>
+                ))}
+              </ScrollView>
+
+              <Text style={styles.modalLabel}>{t('family.screens.familyJournal.titleLabel')}</Text>
+              <TextInput accessibilityLabel={t('family.screens.familyJournal.titlePlaceholder')}
+                style={styles.modalInput}
+                value={newTitle}
+                onChangeText={setNewTitle}
+                placeholder={t('family.screens.familyJournal.titlePlaceholder')}
+                placeholderTextColor={colors.textMuted}
+              />
+
+              <Text style={styles.modalLabel}>{t('family.screens.familyJournal.writeItDown')}</Text>
+              <TextInput accessibilityLabel={t('family.screens.familyJournal.contentPlaceholder')}
+                style={[styles.modalInput, { height: 160, textAlignVertical: 'top' }]}
+                value={newContent}
+                onChangeText={setNewContent}
+                placeholder={t('family.screens.familyJournal.contentPlaceholder')}
+                placeholderTextColor={colors.textMuted}
+                multiline
+              />
+
+              <Pressable accessibilityRole="button" style={styles.saveBtn} onPress={handleAdd}>
+                <Ionicons name="create" size={18} color="#fff" />
+                <Text style={styles.saveBtnText}>{t('family.screens.familyJournal.saveEntry')}</Text>
+              </Pressable>
             </ScrollView>
-
-            <Text style={styles.modalLabel}>{t('family.screens.familyJournal.titleLabel')}</Text>
-            <TextInput accessibilityLabel={t('family.screens.familyJournal.titlePlaceholder')}
-              style={styles.modalInput}
-              value={newTitle}
-              onChangeText={setNewTitle}
-              placeholder={t('family.screens.familyJournal.titlePlaceholder')}
-              placeholderTextColor={colors.textMuted}
-            />
-
-            <Text style={styles.modalLabel}>{t('family.screens.familyJournal.writeItDown')}</Text>
-            <TextInput accessibilityLabel={t('family.screens.familyJournal.contentPlaceholder')}
-              style={[styles.modalInput, { height: 160, textAlignVertical: 'top' }]}
-              value={newContent}
-              onChangeText={setNewContent}
-              placeholder={t('family.screens.familyJournal.contentPlaceholder')}
-              placeholderTextColor={colors.textMuted}
-              multiline
-            />
-
-            <Pressable accessibilityRole="button" style={styles.saveBtn} onPress={handleAdd}>
-              <Ionicons name="create" size={18} color="#fff" />
-              <Text style={styles.saveBtnText}>{t('family.screens.familyJournal.saveEntry')}</Text>
-            </Pressable>
-          </ScrollView>
-        </View>
+          </View>
+        </KeyboardSafeView>
       </Modal>
     </View>
   );

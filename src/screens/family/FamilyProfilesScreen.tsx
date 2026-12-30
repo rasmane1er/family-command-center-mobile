@@ -59,6 +59,7 @@ const AVATAR_COLORS = [
 const levelThresholds = [0, 100, 250, 500, 1000, 2000, 3500, 5000, 7500, 10000, 15000];
 
 import { generateId } from '../../utils/generateId';
+import { KeyboardSafeView } from '../../components/common/KeyboardSafeView';
 
 function getLevelProgress(points: number, level: number): number {
   const current = levelThresholds[level - 1] || 0;
@@ -776,77 +777,79 @@ export function FamilyProfilesScreen({ navigation, route }: any) {
         presentationStyle="pageSheet"
         onRequestClose={() => setShowModal(false)}
       >
-        <ScrollView style={dynStyles.modal} contentContainerStyle={{ paddingBottom: 40 }}>
-          <View style={dynStyles.modalHandle} />
+        <KeyboardSafeView>
+          <ScrollView style={dynStyles.modal} contentContainerStyle={{ paddingBottom: 40 }}>
+            <View style={dynStyles.modalHandle} />
 
-          <Text style={dynStyles.modalTitle}>{t('family.screens.familyProfiles.addMemberModalTitle')}</Text>
-          <Text style={dynStyles.modalSubtitle}>
-            {t('family.screens.familyProfiles.addMemberModalSubtitle')}
-          </Text>
+            <Text style={dynStyles.modalTitle}>{t('family.screens.familyProfiles.addMemberModalTitle')}</Text>
+            <Text style={dynStyles.modalSubtitle}>
+              {t('family.screens.familyProfiles.addMemberModalSubtitle')}
+            </Text>
 
-          {newName.trim() && (
-            <View style={dynStyles.previewRow}>
-              <Avatar name={newName} color={newColor} size={56} />
-              <Text style={dynStyles.previewName}>{newName}</Text>
+            {newName.trim() && (
+              <View style={dynStyles.previewRow}>
+                <Avatar name={newName} color={newColor} size={56} />
+                <Text style={dynStyles.previewName}>{newName}</Text>
+              </View>
+            )}
+
+            <Text style={dynStyles.modalLabel}>{t('family.screens.familyProfiles.fullNameLabel')}</Text>
+            <TextInput accessibilityLabel={t('family.screens.familyProfiles.fullNamePlaceholder')}
+              style={dynStyles.modalInput}
+              placeholder={t('family.screens.familyProfiles.fullNamePlaceholder')}
+              value={newName}
+              onChangeText={setNewName}
+              placeholderTextColor={colors.textMuted}
+              autoFocus
+            />
+
+            <Text style={dynStyles.modalLabel}>{t('family.screens.familyProfiles.roleLabel')}</Text>
+            <View style={dynStyles.roleGrid}>
+              {MEMBER_ROLES.map((role) => (
+                <Pressable accessibilityRole="button"
+                  key={role}
+                  onPress={() => setNewRole(role)}
+                  style={[dynStyles.roleChip, newRole === role && dynStyles.roleChipActive]}
+                >
+                  <Text style={[dynStyles.roleChipText, newRole === role && dynStyles.roleChipTextActive]}>
+                    {role.charAt(0).toUpperCase() + role.slice(1)}
+                  </Text>
+                </Pressable>
+              ))}
             </View>
-          )}
 
-          <Text style={dynStyles.modalLabel}>{t('family.screens.familyProfiles.fullNameLabel')}</Text>
-          <TextInput accessibilityLabel={t('family.screens.familyProfiles.fullNamePlaceholder')}
-            style={dynStyles.modalInput}
-            placeholder={t('family.screens.familyProfiles.fullNamePlaceholder')}
-            value={newName}
-            onChangeText={setNewName}
-            placeholderTextColor={colors.textMuted}
-            autoFocus
-          />
+            <Text style={dynStyles.modalLabel}>{t('family.screens.familyProfiles.avatarColorLabel')}</Text>
+            <View style={dynStyles.colorRow}>
+              {AVATAR_COLORS.map((color) => (
+                <Pressable accessibilityRole="button"
+                  key={color}
+                  onPress={() => setNewColor(color)}
+                  style={[
+                    dynStyles.colorSwatch,
+                    { backgroundColor: color },
+                    newColor === color && dynStyles.colorSwatchSelected,
+                  ]}
+                />
+              ))}
+            </View>
 
-          <Text style={dynStyles.modalLabel}>{t('family.screens.familyProfiles.roleLabel')}</Text>
-          <View style={dynStyles.roleGrid}>
-            {MEMBER_ROLES.map((role) => (
-              <Pressable accessibilityRole="button"
-                key={role}
-                onPress={() => setNewRole(role)}
-                style={[dynStyles.roleChip, newRole === role && dynStyles.roleChipActive]}
-              >
-                <Text style={[dynStyles.roleChipText, newRole === role && dynStyles.roleChipTextActive]}>
-                  {role.charAt(0).toUpperCase() + role.slice(1)}
-                </Text>
-              </Pressable>
-            ))}
-          </View>
-
-          <Text style={dynStyles.modalLabel}>{t('family.screens.familyProfiles.avatarColorLabel')}</Text>
-          <View style={dynStyles.colorRow}>
-            {AVATAR_COLORS.map((color) => (
-              <Pressable accessibilityRole="button"
-                key={color}
-                onPress={() => setNewColor(color)}
-                style={[
-                  dynStyles.colorSwatch,
-                  { backgroundColor: color },
-                  newColor === color && dynStyles.colorSwatchSelected,
-                ]}
-              />
-            ))}
-          </View>
-
-          <Button
-            title="Add Member"
-            onPress={handleAddMember}
-            fullWidth
-            size="lg"
-            disabled={!newName.trim()}
-            style={{ marginTop: 8 }}
-          />
-          <Button
-            title="Cancel"
-            onPress={() => setShowModal(false)}
-            variant="ghost"
-            fullWidth
-            style={{ marginTop: 8 }}
-          />
-        </ScrollView>
+            <Button
+              title="Add Member"
+              onPress={handleAddMember}
+              fullWidth
+              size="lg"
+              disabled={!newName.trim()}
+              style={{ marginTop: 8 }}
+            />
+            <Button
+              title="Cancel"
+              onPress={() => setShowModal(false)}
+              variant="ghost"
+              fullWidth
+              style={{ marginTop: 8 }}
+            />
+          </ScrollView>
+        </KeyboardSafeView>
       </Modal>
     </View>
   );

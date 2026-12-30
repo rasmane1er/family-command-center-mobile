@@ -16,6 +16,7 @@ import { useFamilyStore } from '../../store/useFamilyStore';
 import { useAuthStore } from '../../store/useAuthStore';
 import type { TimeBlockCategory } from '../../types';
 import { useTranslation } from 'react-i18next';
+import { KeyboardSafeView } from '../../components/common/KeyboardSafeView';
 
 const CATEGORY_CONFIG: Record<string, { color: string; icon: string }> = {
   work: { color: '#2980B9', icon: 'briefcase' },
@@ -309,51 +310,53 @@ export function TimeEconomyScreen({ navigation }: any) {
       </CollapsibleHeader>
 
       <Modal visible={showModal} animationType="slide" presentationStyle="pageSheet">
-        <ScrollView style={styles.modal} contentContainerStyle={{ paddingBottom: 40 }}>
-          <View style={styles.modalHandle} />
-          <Text style={styles.modalTitle}>Add Time Block</Text>
+        <KeyboardSafeView>
+          <ScrollView style={styles.modal} contentContainerStyle={{ paddingBottom: 40 }}>
+            <View style={styles.modalHandle} />
+            <Text style={styles.modalTitle}>Add Time Block</Text>
 
-          <Text style={styles.modalLabel}>Member</Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 16 }}>
-            {members.map((m) => (
-              <Pressable accessibilityRole="button" key={m.id} onPress={() => setNewMemberIdModal(m.id)} style={[styles.memberChip, newMemberIdModal === m.id && { borderColor: m.avatarColor, backgroundColor: m.avatarColor + '15' }]}>
-                <View style={[styles.memberDot, { backgroundColor: m.avatarColor }]} />
-                <Text style={[styles.memberChipText, newMemberIdModal === m.id && { color: m.avatarColor }]}>{m.name.split(' ')[0]}</Text>
-              </Pressable>
-            ))}
-          </ScrollView>
-
-          <Text style={styles.modalLabel}>Category</Text>
-          <View style={styles.catGrid}>
-            {(Object.keys(CATEGORY_CONFIG) as TimeBlockCategory[]).map((cat) => {
-              const cfg = CATEGORY_CONFIG[cat];
-              return (
-                <Pressable accessibilityRole="button" key={cat} onPress={() => setNewCategory(cat)} style={[styles.catChip, newCategory === cat && { backgroundColor: cfg.color, borderColor: cfg.color }]}>
-                  <Ionicons name={cfg.icon as any} size={13} color={newCategory === cat ? '#fff' : cfg.color} />
-                  <Text style={[styles.catChipText, newCategory === cat && { color: '#fff' }]}>{cat}</Text>
+            <Text style={styles.modalLabel}>Member</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 16 }}>
+              {members.map((m) => (
+                <Pressable accessibilityRole="button" key={m.id} onPress={() => setNewMemberIdModal(m.id)} style={[styles.memberChip, newMemberIdModal === m.id && { borderColor: m.avatarColor, backgroundColor: m.avatarColor + '15' }]}>
+                  <View style={[styles.memberDot, { backgroundColor: m.avatarColor }]} />
+                  <Text style={[styles.memberChipText, newMemberIdModal === m.id && { color: m.avatarColor }]}>{m.name.split(' ')[0]}</Text>
                 </Pressable>
-              );
-            })}
-          </View>
+              ))}
+            </ScrollView>
 
-          <Text style={styles.modalLabel}>Title</Text>
-          <TextInput accessibilityLabel="What activity is this?" style={styles.modalInput} value={newTitle} onChangeText={setNewTitle} placeholder="What activity is this?" placeholderTextColor={colors.textMuted} />
-
-          <View style={styles.timeRow}>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.modalLabel}>Start Time</Text>
-              <TextInput accessibilityLabel="09:00" style={styles.modalInput} value={newStart} onChangeText={setNewStart} placeholder="09:00" placeholderTextColor={colors.textMuted} />
+            <Text style={styles.modalLabel}>Category</Text>
+            <View style={styles.catGrid}>
+              {(Object.keys(CATEGORY_CONFIG) as TimeBlockCategory[]).map((cat) => {
+                const cfg = CATEGORY_CONFIG[cat];
+                return (
+                  <Pressable accessibilityRole="button" key={cat} onPress={() => setNewCategory(cat)} style={[styles.catChip, newCategory === cat && { backgroundColor: cfg.color, borderColor: cfg.color }]}>
+                    <Ionicons name={cfg.icon as any} size={13} color={newCategory === cat ? '#fff' : cfg.color} />
+                    <Text style={[styles.catChipText, newCategory === cat && { color: '#fff' }]}>{cat}</Text>
+                  </Pressable>
+                );
+              })}
             </View>
-            <View style={{ width: 16 }} />
-            <View style={{ flex: 1 }}>
-              <Text style={styles.modalLabel}>End Time</Text>
-              <TextInput accessibilityLabel="10:00" style={styles.modalInput} value={newEnd} onChangeText={setNewEnd} placeholder="10:00" placeholderTextColor={colors.textMuted} />
-            </View>
-          </View>
 
-          <Button title="Add Block" onPress={handleAddBlock} />
-          <Button title="Cancel" onPress={() => setShowModal(false)} variant="ghost" style={{ marginTop: 8 }} />
-        </ScrollView>
+            <Text style={styles.modalLabel}>Title</Text>
+            <TextInput accessibilityLabel="What activity is this?" style={styles.modalInput} value={newTitle} onChangeText={setNewTitle} placeholder="What activity is this?" placeholderTextColor={colors.textMuted} />
+
+            <View style={styles.timeRow}>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.modalLabel}>Start Time</Text>
+                <TextInput accessibilityLabel="09:00" style={styles.modalInput} value={newStart} onChangeText={setNewStart} placeholder="09:00" placeholderTextColor={colors.textMuted} />
+              </View>
+              <View style={{ width: 16 }} />
+              <View style={{ flex: 1 }}>
+                <Text style={styles.modalLabel}>End Time</Text>
+                <TextInput accessibilityLabel="10:00" style={styles.modalInput} value={newEnd} onChangeText={setNewEnd} placeholder="10:00" placeholderTextColor={colors.textMuted} />
+              </View>
+            </View>
+
+            <Button title="Add Block" onPress={handleAddBlock} />
+            <Button title="Cancel" onPress={() => setShowModal(false)} variant="ghost" style={{ marginTop: 8 }} />
+          </ScrollView>
+        </KeyboardSafeView>
       </Modal>
     </View>
   );

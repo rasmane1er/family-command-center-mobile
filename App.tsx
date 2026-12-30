@@ -10,6 +10,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import * as Notifications from 'expo-notifications';
 import { AppNavigator } from './src/navigation/AppNavigator';
+import { KeyboardSafeView } from './src/components/common/KeyboardSafeView';
 import { ThemeProvider } from './src/theme/ThemeContext';
 import { startNetworkSync, stopNetworkSync } from './src/sync/networkSync';
 import { useAppStore } from './src/store/useAppStore';
@@ -476,7 +477,9 @@ function AppInner() {
   return (
     <>
       <StatusBar style="auto" />
-      <AppNavigator navigationRef={navigationRef} />
+      <KeyboardSafeView>
+        <AppNavigator navigationRef={navigationRef} />
+      </KeyboardSafeView>
       {isLocked && <BiometricLockScreen onUnlock={authenticate} />}
       <MessageBanner
         banner={messageBanner}

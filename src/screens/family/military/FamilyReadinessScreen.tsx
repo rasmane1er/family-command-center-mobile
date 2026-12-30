@@ -15,6 +15,7 @@ import type { ChainOfCommandContact } from '../../../types';
 
 const MILITARY_GREEN = '#4A7C59';
 import { generateId } from '../../../utils/generateId';
+import { KeyboardSafeView } from '../../../components/common/KeyboardSafeView';
 
 const BRANCHES = ['Army', 'Navy', 'Air Force', 'Marine Corps', 'Space Force', 'Coast Guard', 'National Guard'];
 
@@ -249,25 +250,27 @@ export function FamilyReadinessScreen({ navigation }: any) {
       </ScrollView>
 
       <Modal visible={showContactModal} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setShowContactModal(false)}>
-        <ScrollView style={styles.modal} contentContainerStyle={{ paddingBottom: 40 }}>
-          <View style={styles.modalHandle} />
-          <Text style={styles.modalTitle}>{editingContactId ? t('family.screens.familyReadiness.editContactTitle') : t('family.screens.familyReadiness.addContactTitle')}</Text>
+        <KeyboardSafeView>
+          <ScrollView style={styles.modal} contentContainerStyle={{ paddingBottom: 40 }}>
+            <View style={styles.modalHandle} />
+            <Text style={styles.modalTitle}>{editingContactId ? t('family.screens.familyReadiness.editContactTitle') : t('family.screens.familyReadiness.addContactTitle')}</Text>
 
-          <Text style={styles.fieldLabel}>{t('family.screens.familyReadiness.nameLabel')}</Text>
-          <TextInput accessibilityLabel={t('family.screens.familyReadiness.namePlaceholder')} style={styles.input} placeholder={t('family.screens.familyReadiness.namePlaceholder')} value={contactName} onChangeText={setContactName} placeholderTextColor={colors.textMuted} />
+            <Text style={styles.fieldLabel}>{t('family.screens.familyReadiness.nameLabel')}</Text>
+            <TextInput accessibilityLabel={t('family.screens.familyReadiness.namePlaceholder')} style={styles.input} placeholder={t('family.screens.familyReadiness.namePlaceholder')} value={contactName} onChangeText={setContactName} placeholderTextColor={colors.textMuted} />
 
-          <Text style={styles.fieldLabel}>{t('family.screens.familyReadiness.roleLabel')}</Text>
-          <TextInput accessibilityLabel={t('family.screens.familyReadiness.rolePlaceholder')} style={styles.input} placeholder={t('family.screens.familyReadiness.rolePlaceholder')} value={contactRole} onChangeText={setContactRole} placeholderTextColor={colors.textMuted} />
+            <Text style={styles.fieldLabel}>{t('family.screens.familyReadiness.roleLabel')}</Text>
+            <TextInput accessibilityLabel={t('family.screens.familyReadiness.rolePlaceholder')} style={styles.input} placeholder={t('family.screens.familyReadiness.rolePlaceholder')} value={contactRole} onChangeText={setContactRole} placeholderTextColor={colors.textMuted} />
 
-          <Text style={styles.fieldLabel}>{t('family.screens.familyReadiness.phoneLabel')}</Text>
-          <TextInput accessibilityLabel={t('family.screens.familyReadiness.phonePlaceholder')} style={styles.input} placeholder={t('family.screens.familyReadiness.phonePlaceholder')} value={contactPhone} onChangeText={setContactPhone} keyboardType="phone-pad" placeholderTextColor={colors.textMuted} />
+            <Text style={styles.fieldLabel}>{t('family.screens.familyReadiness.phoneLabel')}</Text>
+            <TextInput accessibilityLabel={t('family.screens.familyReadiness.phonePlaceholder')} style={styles.input} placeholder={t('family.screens.familyReadiness.phonePlaceholder')} value={contactPhone} onChangeText={setContactPhone} keyboardType="phone-pad" placeholderTextColor={colors.textMuted} />
 
-          <Text style={styles.fieldLabel}>{t('family.screens.familyReadiness.emailLabel')}</Text>
-          <TextInput accessibilityLabel={t('family.screens.familyReadiness.emailPlaceholder')} style={styles.input} placeholder={t('family.screens.familyReadiness.emailPlaceholder')} value={contactEmail} onChangeText={setContactEmail} keyboardType="email-address" autoCapitalize="none" placeholderTextColor={colors.textMuted} />
+            <Text style={styles.fieldLabel}>{t('family.screens.familyReadiness.emailLabel')}</Text>
+            <TextInput accessibilityLabel={t('family.screens.familyReadiness.emailPlaceholder')} style={styles.input} placeholder={t('family.screens.familyReadiness.emailPlaceholder')} value={contactEmail} onChangeText={setContactEmail} keyboardType="email-address" autoCapitalize="none" placeholderTextColor={colors.textMuted} />
 
-          <Button title={editingContactId ? t('family.screens.familyReadiness.saveChangesButton') : t('family.screens.familyReadiness.addContactTitle')} onPress={handleSaveContact} fullWidth size="lg" />
-          <Button title={t('family.screens.familyReadiness.cancelButton')} onPress={() => setShowContactModal(false)} variant="ghost" fullWidth style={{ marginTop: 8 }} />
-        </ScrollView>
+            <Button title={editingContactId ? t('family.screens.familyReadiness.saveChangesButton') : t('family.screens.familyReadiness.addContactTitle')} onPress={handleSaveContact} fullWidth size="lg" />
+            <Button title={t('family.screens.familyReadiness.cancelButton')} onPress={() => setShowContactModal(false)} variant="ghost" fullWidth style={{ marginTop: 8 }} />
+          </ScrollView>
+        </KeyboardSafeView>
       </Modal>
     </View>
   );

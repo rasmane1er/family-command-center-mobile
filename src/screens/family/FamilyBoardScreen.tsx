@@ -2,8 +2,9 @@ import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { useAuthStore } from '../../store/useAuthStore';
 import {
   View, Text, StyleSheet, ScrollView, FlatList, Pressable, TextInput, Modal,
-  KeyboardAvoidingView, Platform, Alert, Switch, RefreshControl,
+  Platform, Alert, Switch, RefreshControl,
 } from 'react-native';
+import { KeyboardAvoidingView } from '../../components/common/KeyboardAvoidingView';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
@@ -269,7 +270,7 @@ function AddPostModal({
 
   return (
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
+      <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
         <View style={styles.modal}>
           <View style={styles.modalHeader}>
             <Text style={styles.modalTitle}>New Post</Text>

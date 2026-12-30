@@ -14,6 +14,7 @@ import { CollapsibleHeader } from '../../components/common/CollapsibleHeader';
 import { useConnectStore } from '../../store/useConnectStore';
 import { useFamilyStore } from '../../store/useFamilyStore';
 import type { ConnectionRelationshipType, HouseholdConnection, ConnectPost, PostComment } from '../../types';
+import { KeyboardSafeView } from '../../components/common/KeyboardSafeView';
 
 function timeAgo(iso: string): string {
   const diffMs = Date.now() - new Date(iso).getTime();
@@ -557,51 +558,53 @@ export function FamilyConnectScreen({ navigation }: any) {
       </CollapsibleHeader>
 
       <Modal visible={showSendModal} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setShowSendModal(false)}>
-        <ScrollView style={styles.modal} contentContainerStyle={{ paddingBottom: 40 }}>
-          <View style={styles.modalHandle} />
-          <Text style={styles.modalTitle}>Connect a Household</Text>
-          <Text style={styles.modalSubtitle}>
-            Enter the email address the other household signed up with. They'll get a request to accept.
-          </Text>
+        <KeyboardSafeView>
+          <ScrollView style={styles.modal} contentContainerStyle={{ paddingBottom: 40 }}>
+            <View style={styles.modalHandle} />
+            <Text style={styles.modalTitle}>Connect a Household</Text>
+            <Text style={styles.modalSubtitle}>
+              Enter the email address the other household signed up with. They'll get a request to accept.
+            </Text>
 
-          <Text style={styles.modalLabel}>Email Address</Text>
-          <TextInput accessibilityLabel="grandma@example.com"
-            style={styles.modalInput}
-            placeholder="grandma@example.com"
-            value={email}
-            onChangeText={setEmail}
-            keyboardType="email-address"
-            autoCapitalize="none"
-            placeholderTextColor={colors.textMuted}
-          />
+            <Text style={styles.modalLabel}>Email Address</Text>
+            <TextInput accessibilityLabel="grandma@example.com"
+              style={styles.modalInput}
+              placeholder="grandma@example.com"
+              value={email}
+              onChangeText={setEmail}
+              keyboardType="email-address"
+              autoCapitalize="none"
+              placeholderTextColor={colors.textMuted}
+            />
 
-          <Text style={styles.modalLabel}>Relationship</Text>
-          <View style={styles.chipRow}>
-            {RELATIONSHIP_TYPES.map((rt) => (
-              <Pressable accessibilityRole="button"
-                key={rt.value}
-                onPress={() => setRelationshipType(rt.value)}
-                style={[styles.chip, relationshipType === rt.value && styles.chipActive]}
-              >
-                <Ionicons name={rt.icon as any} size={14} color={relationshipType === rt.value ? '#fff' : colors.textSecondary} />
-                <Text style={[styles.chipText, relationshipType === rt.value && styles.chipTextActive]}>{rt.label}</Text>
-              </Pressable>
-            ))}
-          </View>
+            <Text style={styles.modalLabel}>Relationship</Text>
+            <View style={styles.chipRow}>
+              {RELATIONSHIP_TYPES.map((rt) => (
+                <Pressable accessibilityRole="button"
+                  key={rt.value}
+                  onPress={() => setRelationshipType(rt.value)}
+                  style={[styles.chip, relationshipType === rt.value && styles.chipActive]}
+                >
+                  <Ionicons name={rt.icon as any} size={14} color={relationshipType === rt.value ? '#fff' : colors.textSecondary} />
+                  <Text style={[styles.chipText, relationshipType === rt.value && styles.chipTextActive]}>{rt.label}</Text>
+                </Pressable>
+              ))}
+            </View>
 
-          <Text style={styles.modalLabel}>Message (optional)</Text>
-          <TextInput accessibilityLabel="Hi! Let's connect our households on Family Command Center."
-            style={[styles.modalInput, { height: 80, textAlignVertical: 'top' }]}
-            placeholder="Hi! Let's connect our households on Family Command Center."
-            value={message}
-            onChangeText={setMessage}
-            multiline
-            placeholderTextColor={colors.textMuted}
-          />
+            <Text style={styles.modalLabel}>Message (optional)</Text>
+            <TextInput accessibilityLabel="Hi! Let's connect our households on Family Command Center."
+              style={[styles.modalInput, { height: 80, textAlignVertical: 'top' }]}
+              placeholder="Hi! Let's connect our households on Family Command Center."
+              value={message}
+              onChangeText={setMessage}
+              multiline
+              placeholderTextColor={colors.textMuted}
+            />
 
-          <Button title="Send Request" onPress={handleSendRequest} fullWidth size="lg" loading={sending} disabled={!email.trim()} style={{ marginTop: 8 }} />
-          <Button title="Cancel" onPress={() => setShowSendModal(false)} variant="ghost" fullWidth style={{ marginTop: 8 }} />
-        </ScrollView>
+            <Button title="Send Request" onPress={handleSendRequest} fullWidth size="lg" loading={sending} disabled={!email.trim()} style={{ marginTop: 8 }} />
+            <Button title="Cancel" onPress={() => setShowSendModal(false)} variant="ghost" fullWidth style={{ marginTop: 8 }} />
+          </ScrollView>
+        </KeyboardSafeView>
       </Modal>
     </View>
   );

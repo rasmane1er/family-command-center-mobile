@@ -43,6 +43,7 @@ const ADD_BILL_QUICKFILL_FIELDS: QuickFillField[] = [
 ];
 
 import { generateId } from '../../utils/generateId';
+import { KeyboardSafeView } from '../../components/common/KeyboardSafeView';
 
 export function BillsScreen({ navigation, route }: any) {
   const { t } = useTranslation('finance');
@@ -378,106 +379,108 @@ export function BillsScreen({ navigation, route }: any) {
 
       {/* Add Bill Modal */}
       <Modal visible={showAddModal} transparent animationType="slide">
-        <View style={s.modalOverlay}>
-          <ScrollView style={s.modalSheet} contentContainerStyle={{ paddingBottom: 40 }}>
-            <View style={s.modalHeader}>
-              <Text style={s.modalTitle}>{editingBill ? 'Edit Bill' : 'Add Bill'}</Text>
-              <Pressable accessibilityRole="button" onPress={() => { resetModal(); setEditingBill(null); setShowAddModal(false); }}>
-                <Ionicons name="close" size={24} color={colors.text} />
-              </Pressable>
-            </View>
-
-            {!editingBill && (
-              <AIQuickFillButton
-                fields={ADD_BILL_QUICKFILL_FIELDS}
-                context="This is a household bill being added to a family bill tracker."
-                onExtracted={handleBillQuickFill}
-                label="Scan bill or invoice"
-              />
-            )}
-
-            {/* Import from detected section */}
-            {visibleDetectedBills.length > 0 && (
-              <View style={s.importSection}>
-                <Text style={s.importSectionTitle}>
-                  <Ionicons name="sparkles" size={13} color="#4A90D9" /> Import from detected
-                </Text>
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 8 }}>
-                  {visibleDetectedBills.map((d) => (
-                    <Pressable accessibilityRole="button" key={d.merchantKey} style={s.importChip} onPress={() => prefillFromDetected(d)}>
-                      <Text style={s.importChipName}>{d.merchantName}</Text>
-                      <Text style={s.importChipAmount}>${d.amount.toFixed(2)}</Text>
-                    </Pressable>
-                  ))}
-                </ScrollView>
-              </View>
-            )}
-
-            <Text style={s.modalLabel}>Bill Name</Text>
-            <TextInput accessibilityLabel="e.g. Electric Bill"
-              style={s.modalInput}
-              value={newName}
-              onChangeText={setNewName}
-              placeholder="e.g. Electric Bill"
-              placeholderTextColor={colors.textMuted}
-            />
-
-            <Text style={s.modalLabel}>Amount ($)</Text>
-            <TextInput accessibilityLabel="0.00"
-              style={s.modalInput}
-              value={newAmount}
-              onChangeText={setNewAmount}
-              placeholder="0.00"
-              placeholderTextColor={colors.textMuted}
-              keyboardType="decimal-pad"
-            />
-
-            <Text style={s.modalLabel}>Due in (days)</Text>
-            <TextInput accessibilityLabel="14"
-              style={s.modalInput}
-              value={newDueDays}
-              onChangeText={setNewDueDays}
-              placeholder="14"
-              placeholderTextColor={colors.textMuted}
-              keyboardType="numeric"
-            />
-
-            <Text style={s.modalLabel}>Category</Text>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 16 }}>
-              {CATEGORIES.map((c) => (
-                <Pressable accessibilityRole="button"
-                  key={c}
-                  onPress={() => setNewCategory(c)}
-                  style={[s.catChip, newCategory === c && s.catChipActive]}
-                >
-                  <Ionicons name={(CATEGORY_ICONS[c] ?? 'receipt') as any} size={14} color={newCategory === c ? '#fff' : colors.textSecondary} />
-                  <Text style={[s.catChipText, newCategory === c && s.catChipTextActive]}>{c}</Text>
+        <KeyboardSafeView>
+          <View style={s.modalOverlay}>
+            <ScrollView style={s.modalSheet} contentContainerStyle={{ paddingBottom: 40 }}>
+              <View style={s.modalHeader}>
+                <Text style={s.modalTitle}>{editingBill ? 'Edit Bill' : 'Add Bill'}</Text>
+                <Pressable accessibilityRole="button" onPress={() => { resetModal(); setEditingBill(null); setShowAddModal(false); }}>
+                  <Ionicons name="close" size={24} color={colors.text} />
                 </Pressable>
-              ))}
-            </ScrollView>
-
-            <View style={s.autoPayRow}>
-              <View>
-                <Text style={s.autoPayLabel}>Auto-Pay</Text>
-                <Text style={s.autoPaySub}>Automatically paid each month</Text>
               </View>
-              <Switch
-                value={newIsAutoPay}
-                onValueChange={setNewIsAutoPay}
-                trackColor={{ false: colors.border, true: colors.success + '60' }}
-                thumbColor={newIsAutoPay ? colors.success : colors.border}
-              />
-            </View>
 
-            <Pressable accessibilityRole="button"
-              onPress={handleAddBill}
-              style={[s.modalSubmit, (!newName.trim() || !newAmount) && s.modalSubmitDisabled]}
-            >
-              <Ionicons name={editingBill ? 'checkmark-circle' : 'add-circle'} size={18} color="#fff" />
-              <Text style={s.modalSubmitText}>{editingBill ? 'Save Changes' : 'Add Bill'}</Text>
-            </Pressable>
-          </ScrollView>
-        </View>
+              {!editingBill && (
+                <AIQuickFillButton
+                  fields={ADD_BILL_QUICKFILL_FIELDS}
+                  context="This is a household bill being added to a family bill tracker."
+                  onExtracted={handleBillQuickFill}
+                  label="Scan bill or invoice"
+                />
+              )}
+
+              {/* Import from detected section */}
+              {visibleDetectedBills.length > 0 && (
+                <View style={s.importSection}>
+                  <Text style={s.importSectionTitle}>
+                    <Ionicons name="sparkles" size={13} color="#4A90D9" /> Import from detected
+                  </Text>
+                  <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 8 }}>
+                    {visibleDetectedBills.map((d) => (
+                      <Pressable accessibilityRole="button" key={d.merchantKey} style={s.importChip} onPress={() => prefillFromDetected(d)}>
+                        <Text style={s.importChipName}>{d.merchantName}</Text>
+                        <Text style={s.importChipAmount}>${d.amount.toFixed(2)}</Text>
+                      </Pressable>
+                    ))}
+                  </ScrollView>
+                </View>
+              )}
+
+              <Text style={s.modalLabel}>Bill Name</Text>
+              <TextInput accessibilityLabel="e.g. Electric Bill"
+                style={s.modalInput}
+                value={newName}
+                onChangeText={setNewName}
+                placeholder="e.g. Electric Bill"
+                placeholderTextColor={colors.textMuted}
+              />
+
+              <Text style={s.modalLabel}>Amount ($)</Text>
+              <TextInput accessibilityLabel="0.00"
+                style={s.modalInput}
+                value={newAmount}
+                onChangeText={setNewAmount}
+                placeholder="0.00"
+                placeholderTextColor={colors.textMuted}
+                keyboardType="decimal-pad"
+              />
+
+              <Text style={s.modalLabel}>Due in (days)</Text>
+              <TextInput accessibilityLabel="14"
+                style={s.modalInput}
+                value={newDueDays}
+                onChangeText={setNewDueDays}
+                placeholder="14"
+                placeholderTextColor={colors.textMuted}
+                keyboardType="numeric"
+              />
+
+              <Text style={s.modalLabel}>Category</Text>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 16 }}>
+                {CATEGORIES.map((c) => (
+                  <Pressable accessibilityRole="button"
+                    key={c}
+                    onPress={() => setNewCategory(c)}
+                    style={[s.catChip, newCategory === c && s.catChipActive]}
+                  >
+                    <Ionicons name={(CATEGORY_ICONS[c] ?? 'receipt') as any} size={14} color={newCategory === c ? '#fff' : colors.textSecondary} />
+                    <Text style={[s.catChipText, newCategory === c && s.catChipTextActive]}>{c}</Text>
+                  </Pressable>
+                ))}
+              </ScrollView>
+
+              <View style={s.autoPayRow}>
+                <View>
+                  <Text style={s.autoPayLabel}>Auto-Pay</Text>
+                  <Text style={s.autoPaySub}>Automatically paid each month</Text>
+                </View>
+                <Switch
+                  value={newIsAutoPay}
+                  onValueChange={setNewIsAutoPay}
+                  trackColor={{ false: colors.border, true: colors.success + '60' }}
+                  thumbColor={newIsAutoPay ? colors.success : colors.border}
+                />
+              </View>
+
+              <Pressable accessibilityRole="button"
+                onPress={handleAddBill}
+                style={[s.modalSubmit, (!newName.trim() || !newAmount) && s.modalSubmitDisabled]}
+              >
+                <Ionicons name={editingBill ? 'checkmark-circle' : 'add-circle'} size={18} color="#fff" />
+                <Text style={s.modalSubmitText}>{editingBill ? 'Save Changes' : 'Add Bill'}</Text>
+              </Pressable>
+            </ScrollView>
+          </View>
+        </KeyboardSafeView>
       </Modal>
     </View>
   );

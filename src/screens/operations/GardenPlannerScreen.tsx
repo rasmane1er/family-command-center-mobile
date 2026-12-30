@@ -26,6 +26,7 @@ import {
   WateringFrequency,
   Plant,
 } from '../../store/useGardenStore';
+import { KeyboardSafeView } from '../../components/common/KeyboardSafeView';
 
 const PLANT_TYPES: { value: PlantType; label: string }[] = [
   { value: 'vegetable', label: 'Vegetable' },
@@ -540,166 +541,170 @@ export function GardenPlannerScreen({ navigation }: any) {
 
       {/* Add Plant Modal */}
       <Modal visible={showAddPlantModal} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setShowAddPlantModal(false)}>
-        <View style={styles.modalContainer}>
-          <View style={{ width: 40, height: 4, backgroundColor: '#ccc', borderRadius: 2, alignSelf: 'center', marginBottom: 16 }} />
-          <Text style={styles.modalTitle}>Add Plant</Text>
-          <ScrollView showsVerticalScrollIndicator={false}>
-            <Text style={styles.fieldLabel}>Plant Name *</Text>
-            <TextInput accessibilityLabel="e.g. Cherry Tomatoes" style={styles.input} value={pName} onChangeText={setPName} placeholder="e.g. Cherry Tomatoes" />
+        <KeyboardSafeView>
+          <View style={styles.modalContainer}>
+            <View style={{ width: 40, height: 4, backgroundColor: '#ccc', borderRadius: 2, alignSelf: 'center', marginBottom: 16 }} />
+            <Text style={styles.modalTitle}>Add Plant</Text>
+            <ScrollView showsVerticalScrollIndicator={false}>
+              <Text style={styles.fieldLabel}>Plant Name *</Text>
+              <TextInput accessibilityLabel="e.g. Cherry Tomatoes" style={styles.input} value={pName} onChangeText={setPName} placeholder="e.g. Cherry Tomatoes" />
 
-            <Text style={styles.fieldLabel}>Emoji</Text>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 12 }}>
-              {PLANT_EMOJIS.map((em) => (
-                <Pressable accessibilityRole="button"
-                  key={em}
-                  onPress={() => setPEmoji(em)}
-                  style={[styles.emojiBtn, pEmoji === em ? styles.emojiBtnActive : null]}
-                >
-                  <Text style={{ fontSize: 24 }}>{em}</Text>
-                </Pressable>
-              ))}
+              <Text style={styles.fieldLabel}>Emoji</Text>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 12 }}>
+                {PLANT_EMOJIS.map((em) => (
+                  <Pressable accessibilityRole="button"
+                    key={em}
+                    onPress={() => setPEmoji(em)}
+                    style={[styles.emojiBtn, pEmoji === em ? styles.emojiBtnActive : null]}
+                  >
+                    <Text style={{ fontSize: 24 }}>{em}</Text>
+                  </Pressable>
+                ))}
+              </ScrollView>
+
+              <Text style={styles.fieldLabel}>Type</Text>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 12 }}>
+                {PLANT_TYPES.map((t) => (
+                  <Pressable accessibilityRole="button"
+                    key={t.value}
+                    onPress={() => setPType(t.value)}
+                    style={pType === t.value ? styles.pickerItemActive : styles.pickerItem}
+                  >
+                    <Text style={pType === t.value ? styles.pickerTextActive : styles.pickerText}>{t.label}</Text>
+                  </Pressable>
+                ))}
+              </ScrollView>
+
+              <Text style={styles.fieldLabel}>Location *</Text>
+              <TextInput accessibilityLabel="e.g. Backyard Raised Bed" style={styles.input} value={pLocation} onChangeText={setPLocation} placeholder="e.g. Backyard Raised Bed" />
+
+              <Text style={styles.fieldLabel}>Status</Text>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 12 }}>
+                {PLANT_STATUSES.map((s) => (
+                  <Pressable accessibilityRole="button"
+                    key={s.value}
+                    onPress={() => setPStatus(s.value)}
+                    style={[
+                      styles.pickerItem,
+                      pStatus === s.value ? { backgroundColor: s.color, borderColor: s.color } : { borderColor: s.color },
+                    ]}
+                  >
+                    <Text style={[styles.pickerText, pStatus === s.value ? { color: '#fff' } : { color: s.color }]}>
+                      {s.label}
+                    </Text>
+                  </Pressable>
+                ))}
+              </ScrollView>
+
+              <Text style={styles.fieldLabel}>Watering Frequency</Text>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 12 }}>
+                {WATERING_FREQUENCIES.map((f) => (
+                  <Pressable accessibilityRole="button"
+                    key={f.value}
+                    onPress={() => setPWaterFreq(f.value)}
+                    style={pWaterFreq === f.value ? styles.pickerItemActive : styles.pickerItem}
+                  >
+                    <Text style={pWaterFreq === f.value ? styles.pickerTextActive : styles.pickerText}>{f.label}</Text>
+                  </Pressable>
+                ))}
+              </ScrollView>
+
+              <Text style={styles.fieldLabel}>Sunlight</Text>
+              <View style={styles.sunRow}>
+                {SUNLIGHT_OPTIONS.map((s) => (
+                  <Pressable accessibilityRole="button"
+                    key={s.value}
+                    onPress={() => setPSunlight(s.value)}
+                    style={[styles.sunChip, pSunlight === s.value ? styles.sunChipActive : null]}
+                  >
+                    <Text style={[styles.sunChipText, pSunlight === s.value ? styles.sunChipTextActive : null]}>{s.label}</Text>
+                  </Pressable>
+                ))}
+              </View>
+
+              <Text style={styles.fieldLabel}>Planted Date</Text>
+              <TextInput accessibilityLabel="YYYY-MM-DD" style={styles.input} value={pPlantedDate} onChangeText={setPPlantedDate} placeholder="YYYY-MM-DD" />
+
+              <Text style={styles.fieldLabel}>Est. Harvest Date (optional)</Text>
+              <TextInput accessibilityLabel="YYYY-MM-DD" style={styles.input} value={pHarvestDate} onChangeText={setPHarvestDate} placeholder="YYYY-MM-DD" />
+
+              <Text style={styles.fieldLabel}>Notes</Text>
+              <TextInput accessibilityLabel="Care tips, varieties, etc."
+                style={[styles.input, { height: 80 }]}
+                value={pNotes}
+                onChangeText={setPNotes}
+                placeholder="Care tips, varieties, etc."
+                multiline
+              />
+
+              <Pressable accessibilityRole="button" style={styles.saveBtn} onPress={handleAddPlant}>
+                <Text style={styles.saveBtnText}>Add Plant</Text>
+              </Pressable>
+              <Pressable accessibilityRole="button" style={styles.cancelBtn} onPress={() => { resetPlantForm(); setShowAddPlantModal(false); }}>
+                <Text style={styles.cancelBtnText}>Cancel</Text>
+              </Pressable>
             </ScrollView>
-
-            <Text style={styles.fieldLabel}>Type</Text>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 12 }}>
-              {PLANT_TYPES.map((t) => (
-                <Pressable accessibilityRole="button"
-                  key={t.value}
-                  onPress={() => setPType(t.value)}
-                  style={pType === t.value ? styles.pickerItemActive : styles.pickerItem}
-                >
-                  <Text style={pType === t.value ? styles.pickerTextActive : styles.pickerText}>{t.label}</Text>
-                </Pressable>
-              ))}
-            </ScrollView>
-
-            <Text style={styles.fieldLabel}>Location *</Text>
-            <TextInput accessibilityLabel="e.g. Backyard Raised Bed" style={styles.input} value={pLocation} onChangeText={setPLocation} placeholder="e.g. Backyard Raised Bed" />
-
-            <Text style={styles.fieldLabel}>Status</Text>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 12 }}>
-              {PLANT_STATUSES.map((s) => (
-                <Pressable accessibilityRole="button"
-                  key={s.value}
-                  onPress={() => setPStatus(s.value)}
-                  style={[
-                    styles.pickerItem,
-                    pStatus === s.value ? { backgroundColor: s.color, borderColor: s.color } : { borderColor: s.color },
-                  ]}
-                >
-                  <Text style={[styles.pickerText, pStatus === s.value ? { color: '#fff' } : { color: s.color }]}>
-                    {s.label}
-                  </Text>
-                </Pressable>
-              ))}
-            </ScrollView>
-
-            <Text style={styles.fieldLabel}>Watering Frequency</Text>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 12 }}>
-              {WATERING_FREQUENCIES.map((f) => (
-                <Pressable accessibilityRole="button"
-                  key={f.value}
-                  onPress={() => setPWaterFreq(f.value)}
-                  style={pWaterFreq === f.value ? styles.pickerItemActive : styles.pickerItem}
-                >
-                  <Text style={pWaterFreq === f.value ? styles.pickerTextActive : styles.pickerText}>{f.label}</Text>
-                </Pressable>
-              ))}
-            </ScrollView>
-
-            <Text style={styles.fieldLabel}>Sunlight</Text>
-            <View style={styles.sunRow}>
-              {SUNLIGHT_OPTIONS.map((s) => (
-                <Pressable accessibilityRole="button"
-                  key={s.value}
-                  onPress={() => setPSunlight(s.value)}
-                  style={[styles.sunChip, pSunlight === s.value ? styles.sunChipActive : null]}
-                >
-                  <Text style={[styles.sunChipText, pSunlight === s.value ? styles.sunChipTextActive : null]}>{s.label}</Text>
-                </Pressable>
-              ))}
-            </View>
-
-            <Text style={styles.fieldLabel}>Planted Date</Text>
-            <TextInput accessibilityLabel="YYYY-MM-DD" style={styles.input} value={pPlantedDate} onChangeText={setPPlantedDate} placeholder="YYYY-MM-DD" />
-
-            <Text style={styles.fieldLabel}>Est. Harvest Date (optional)</Text>
-            <TextInput accessibilityLabel="YYYY-MM-DD" style={styles.input} value={pHarvestDate} onChangeText={setPHarvestDate} placeholder="YYYY-MM-DD" />
-
-            <Text style={styles.fieldLabel}>Notes</Text>
-            <TextInput accessibilityLabel="Care tips, varieties, etc."
-              style={[styles.input, { height: 80 }]}
-              value={pNotes}
-              onChangeText={setPNotes}
-              placeholder="Care tips, varieties, etc."
-              multiline
-            />
-
-            <Pressable accessibilityRole="button" style={styles.saveBtn} onPress={handleAddPlant}>
-              <Text style={styles.saveBtnText}>Add Plant</Text>
-            </Pressable>
-            <Pressable accessibilityRole="button" style={styles.cancelBtn} onPress={() => { resetPlantForm(); setShowAddPlantModal(false); }}>
-              <Text style={styles.cancelBtnText}>Cancel</Text>
-            </Pressable>
-          </ScrollView>
-        </View>
+          </View>
+        </KeyboardSafeView>
       </Modal>
 
       {/* Add Task Modal */}
       <Modal visible={showAddTaskModal} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setShowAddTaskModal(false)}>
-        <View style={styles.modalContainer}>
-          <View style={{ width: 40, height: 4, backgroundColor: '#ccc', borderRadius: 2, alignSelf: 'center', marginBottom: 16 }} />
-          <Text style={styles.modalTitle}>Add Garden Task</Text>
-          <ScrollView showsVerticalScrollIndicator={false}>
-            <Text style={styles.fieldLabel}>Title *</Text>
-            <TextInput accessibilityLabel="e.g. Fertilize tomatoes" style={styles.input} value={tTitle} onChangeText={setTTitle} placeholder="e.g. Fertilize tomatoes" />
+        <KeyboardSafeView>
+          <View style={styles.modalContainer}>
+            <View style={{ width: 40, height: 4, backgroundColor: '#ccc', borderRadius: 2, alignSelf: 'center', marginBottom: 16 }} />
+            <Text style={styles.modalTitle}>Add Garden Task</Text>
+            <ScrollView showsVerticalScrollIndicator={false}>
+              <Text style={styles.fieldLabel}>Title *</Text>
+              <TextInput accessibilityLabel="e.g. Fertilize tomatoes" style={styles.input} value={tTitle} onChangeText={setTTitle} placeholder="e.g. Fertilize tomatoes" />
 
-            <Text style={styles.fieldLabel}>Category</Text>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 12 }}>
-              {TASK_CATEGORIES.map((cat) => (
+              <Text style={styles.fieldLabel}>Category</Text>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 12 }}>
+                {TASK_CATEGORIES.map((cat) => (
+                  <Pressable accessibilityRole="button"
+                    key={cat.value}
+                    onPress={() => setTCategory(cat.value)}
+                    style={tCategory === cat.value ? styles.pickerItemActive : styles.pickerItem}
+                  >
+                    <Ionicons name={cat.icon as any} size={14} color={tCategory === cat.value ? '#fff' : colors.textSecondary} />
+                    <Text style={tCategory === cat.value ? styles.pickerTextActive : styles.pickerText}> {cat.label}</Text>
+                  </Pressable>
+                ))}
+              </ScrollView>
+
+              <Text style={styles.fieldLabel}>Due Date</Text>
+              <TextInput accessibilityLabel="YYYY-MM-DD" style={styles.input} value={tDueDate} onChangeText={setTDueDate} placeholder="YYYY-MM-DD" />
+
+              <Text style={styles.fieldLabel}>Link to Plant (optional)</Text>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 12 }}>
                 <Pressable accessibilityRole="button"
-                  key={cat.value}
-                  onPress={() => setTCategory(cat.value)}
-                  style={tCategory === cat.value ? styles.pickerItemActive : styles.pickerItem}
+                  onPress={() => setTPlantId('')}
+                  style={tPlantId === '' ? styles.pickerItemActive : styles.pickerItem}
                 >
-                  <Ionicons name={cat.icon as any} size={14} color={tCategory === cat.value ? '#fff' : colors.textSecondary} />
-                  <Text style={tCategory === cat.value ? styles.pickerTextActive : styles.pickerText}> {cat.label}</Text>
+                  <Text style={tPlantId === '' ? styles.pickerTextActive : styles.pickerText}>None</Text>
                 </Pressable>
-              ))}
-            </ScrollView>
+                {plants.map((p) => (
+                  <Pressable accessibilityRole="button"
+                    key={p.id}
+                    onPress={() => setTPlantId(p.id)}
+                    style={tPlantId === p.id ? styles.pickerItemActive : styles.pickerItem}
+                  >
+                    <Text style={tPlantId === p.id ? styles.pickerTextActive : styles.pickerText}>
+                      {p.emoji} {p.name}
+                    </Text>
+                  </Pressable>
+                ))}
+              </ScrollView>
 
-            <Text style={styles.fieldLabel}>Due Date</Text>
-            <TextInput accessibilityLabel="YYYY-MM-DD" style={styles.input} value={tDueDate} onChangeText={setTDueDate} placeholder="YYYY-MM-DD" />
-
-            <Text style={styles.fieldLabel}>Link to Plant (optional)</Text>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 12 }}>
-              <Pressable accessibilityRole="button"
-                onPress={() => setTPlantId('')}
-                style={tPlantId === '' ? styles.pickerItemActive : styles.pickerItem}
-              >
-                <Text style={tPlantId === '' ? styles.pickerTextActive : styles.pickerText}>None</Text>
+              <Pressable accessibilityRole="button" style={styles.saveBtn} onPress={handleAddTask}>
+                <Text style={styles.saveBtnText}>Add Task</Text>
               </Pressable>
-              {plants.map((p) => (
-                <Pressable accessibilityRole="button"
-                  key={p.id}
-                  onPress={() => setTPlantId(p.id)}
-                  style={tPlantId === p.id ? styles.pickerItemActive : styles.pickerItem}
-                >
-                  <Text style={tPlantId === p.id ? styles.pickerTextActive : styles.pickerText}>
-                    {p.emoji} {p.name}
-                  </Text>
-                </Pressable>
-              ))}
+              <Pressable accessibilityRole="button" style={styles.cancelBtn} onPress={() => { resetTaskForm(); setShowAddTaskModal(false); }}>
+                <Text style={styles.cancelBtnText}>Cancel</Text>
+              </Pressable>
             </ScrollView>
-
-            <Pressable accessibilityRole="button" style={styles.saveBtn} onPress={handleAddTask}>
-              <Text style={styles.saveBtnText}>Add Task</Text>
-            </Pressable>
-            <Pressable accessibilityRole="button" style={styles.cancelBtn} onPress={() => { resetTaskForm(); setShowAddTaskModal(false); }}>
-              <Text style={styles.cancelBtnText}>Cancel</Text>
-            </Pressable>
-          </ScrollView>
-        </View>
+          </View>
+        </KeyboardSafeView>
       </Modal>
     </View>
   );

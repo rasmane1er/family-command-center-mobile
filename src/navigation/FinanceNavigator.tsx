@@ -21,10 +21,12 @@ import { ReceiptScannerScreen } from '../screens/finance/ReceiptScannerScreen';
 import { TaxCenterScreen } from '../screens/finance/TaxCenterScreen';
 import { TaxOrganizerScreen } from '../screens/finance/TaxOrganizerScreen';
 import { withScreenErrorBoundary } from './withScreenErrorBoundary';
+import { useTabScreenOptions } from './useTabScreenOptions';
 
 const Stack = createNativeStackNavigator();
 
 export function FinanceNavigator() {
+  const screenOptions = useTabScreenOptions();
   const { t } = useTranslation('finance');
   return (
     <SubscriptionGate
@@ -32,7 +34,7 @@ export function FinanceNavigator() {
       featureName={t('gates.financeToolsTitle')}
       description={t('gates.financeToolsDesc')}
     >
-      <Stack.Navigator screenOptions={{ headerShown: false }}>
+      <Stack.Navigator screenOptions={screenOptions}>
         <Stack.Screen name="FinanceDashboard" component={withScreenErrorBoundary(FinanceDashboardScreen)} />
         <Stack.Screen name="Budgeting" component={withScreenErrorBoundary(BudgetingScreen)} />
         <Stack.Screen name="Bills" component={withScreenErrorBoundary(BillsScreen)} />

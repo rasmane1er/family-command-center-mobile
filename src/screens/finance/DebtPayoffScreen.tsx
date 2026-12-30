@@ -82,6 +82,7 @@ const DEBT_TYPE_ICONS: Record<DebtType, keyof typeof Ionicons.glyphMap> = {
 };
 
 import { generateId } from '../../utils/generateId';
+import { KeyboardSafeView } from '../../components/common/KeyboardSafeView';
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -205,97 +206,99 @@ function AddEditModal({ visible, initial, detectedDebts, familyId, onClose, onSa
 
   return (
     <Modal visible={visible} transparent animationType="slide">
-      <View style={modalStyles.overlay}>
-        <ScrollView style={modalStyles.sheet} contentContainerStyle={modalStyles.sheetContent} keyboardShouldPersistTaps="handled">
-          <View style={modalStyles.header}>
-            <Text style={modalStyles.title}>{initial ? 'Edit Debt' : 'Add Debt'}</Text>
-            <Pressable accessibilityRole="button" onPress={onClose} hitSlop={12}>
-              <Ionicons name="close" size={24} color={TEXT} />
-            </Pressable>
-          </View>
-
-          <Text style={modalStyles.label}>Name *</Text>
-          <TextInput accessibilityLabel="e.g. Chase Sapphire"
-            style={modalStyles.input}
-            value={form.name}
-            onChangeText={(v) => set('name', v)}
-            placeholder="e.g. Chase Sapphire"
-            placeholderTextColor={SUBTEXT}
-          />
-
-          <Text style={modalStyles.label}>Type *</Text>
-          <View style={modalStyles.typeGrid}>
-            {DEBT_TYPES.map((t) => (
-              <Pressable accessibilityRole="button"
-                key={t}
-                onPress={() => set('type', t)}
-                style={[modalStyles.typeChip, form.type === t && { backgroundColor: debtColor(t), borderColor: debtColor(t) }]}
-              >
-                <Ionicons
-                  name={DEBT_TYPE_ICONS[t]}
-                  size={13}
-                  color={form.type === t ? '#fff' : SUBTEXT}
-                />
-                <Text style={[modalStyles.typeChipText, form.type === t && modalStyles.typeChipTextActive]}>
-                  {DEBT_TYPE_LABELS[t]}
-                </Text>
+      <KeyboardSafeView>
+        <View style={modalStyles.overlay}>
+          <ScrollView style={modalStyles.sheet} contentContainerStyle={modalStyles.sheetContent} keyboardShouldPersistTaps="handled">
+            <View style={modalStyles.header}>
+              <Text style={modalStyles.title}>{initial ? 'Edit Debt' : 'Add Debt'}</Text>
+              <Pressable accessibilityRole="button" onPress={onClose} hitSlop={12}>
+                <Ionicons name="close" size={24} color={TEXT} />
               </Pressable>
-            ))}
-          </View>
+            </View>
 
-          <Text style={modalStyles.label}>Current Balance ($) *</Text>
-          <TextInput accessibilityLabel="0" style={modalStyles.input} value={form.balance} onChangeText={(v) => set('balance', v)}
-            placeholder="0" placeholderTextColor={SUBTEXT} keyboardType="decimal-pad" />
+            <Text style={modalStyles.label}>Name *</Text>
+            <TextInput accessibilityLabel="e.g. Chase Sapphire"
+              style={modalStyles.input}
+              value={form.name}
+              onChangeText={(v) => set('name', v)}
+              placeholder="e.g. Chase Sapphire"
+              placeholderTextColor={SUBTEXT}
+            />
 
-          <Text style={modalStyles.label}>Original Balance ($)</Text>
-          <TextInput accessibilityLabel="Same as balance if unsure" style={modalStyles.input} value={form.originalBalance} onChangeText={(v) => set('originalBalance', v)}
-            placeholder="Same as balance if unsure" placeholderTextColor={SUBTEXT} keyboardType="decimal-pad" />
-
-          <Text style={modalStyles.label}>Interest Rate (APR %)</Text>
-          <TextInput accessibilityLabel="e.g. 21.99" style={modalStyles.input} value={form.interestRate} onChangeText={(v) => set('interestRate', v)}
-            placeholder="e.g. 21.99" placeholderTextColor={SUBTEXT} keyboardType="decimal-pad" />
-
-          <Text style={modalStyles.label}>Minimum Payment ($/mo) *</Text>
-          <TextInput accessibilityLabel="0" style={modalStyles.input} value={form.minimumPayment} onChangeText={(v) => set('minimumPayment', v)}
-            placeholder="0" placeholderTextColor={SUBTEXT} keyboardType="decimal-pad" />
-
-          <Text style={modalStyles.label}>Due Day (1–31)</Text>
-          <TextInput accessibilityLabel="15" style={modalStyles.input} value={form.dueDate} onChangeText={(v) => set('dueDate', v)}
-            placeholder="15" placeholderTextColor={SUBTEXT} keyboardType="number-pad" />
-
-          <View style={modalStyles.switchRow}>
-            <Text style={modalStyles.label}>Auto-Pay</Text>
-            <Switch value={form.isAutoPay} onValueChange={(v) => set('isAutoPay', v)}
-              trackColor={{ true: SUCCESS }} />
-          </View>
-
-          <Text style={modalStyles.label}>Notes</Text>
-          <TextInput accessibilityLabel="Optional notes" style={[modalStyles.input, modalStyles.inputMulti]} value={form.notes} onChangeText={(v) => set('notes', v)}
-            placeholder="Optional notes" placeholderTextColor={SUBTEXT} multiline numberOfLines={2} />
-
-          {detectedDebts.length > 0 && (
-            <>
-              <Text style={[modalStyles.label, { marginTop: 8 }]}>Link to Plaid Account</Text>
-              {detectedDebts.map((d) => (
-                <Pressable accessibilityRole="button" key={d.plaidAccountId} style={[modalStyles.plaidOption, form.plaidAccountId === d.plaidAccountId && modalStyles.plaidOptionActive]}
-                  onPress={() => handleLinkPlaid(d)}>
-                  <Ionicons name="link" size={14} color={form.plaidAccountId === d.plaidAccountId ? ACCENT : SUBTEXT} />
-                  <Text style={modalStyles.plaidOptionText}>{d.name}{d.mask ? ` ••${d.mask}` : ''} — ${formatMoney(d.balance)}</Text>
+            <Text style={modalStyles.label}>Type *</Text>
+            <View style={modalStyles.typeGrid}>
+              {DEBT_TYPES.map((t) => (
+                <Pressable accessibilityRole="button"
+                  key={t}
+                  onPress={() => set('type', t)}
+                  style={[modalStyles.typeChip, form.type === t && { backgroundColor: debtColor(t), borderColor: debtColor(t) }]}
+                >
+                  <Ionicons
+                    name={DEBT_TYPE_ICONS[t]}
+                    size={13}
+                    color={form.type === t ? '#fff' : SUBTEXT}
+                  />
+                  <Text style={[modalStyles.typeChipText, form.type === t && modalStyles.typeChipTextActive]}>
+                    {DEBT_TYPE_LABELS[t]}
+                  </Text>
                 </Pressable>
               ))}
-            </>
-          )}
+            </View>
 
-          <Pressable accessibilityRole="button"
-            style={[modalStyles.saveBtn, !canSave && { opacity: 0.4 }]}
-            disabled={!canSave}
-            onPress={() => onSave(form)}
-          >
-            <Ionicons name="checkmark-circle" size={18} color="#fff" />
-            <Text style={modalStyles.saveBtnText}>{initial ? 'Save Changes' : 'Add Debt'}</Text>
-          </Pressable>
-        </ScrollView>
-      </View>
+            <Text style={modalStyles.label}>Current Balance ($) *</Text>
+            <TextInput accessibilityLabel="0" style={modalStyles.input} value={form.balance} onChangeText={(v) => set('balance', v)}
+              placeholder="0" placeholderTextColor={SUBTEXT} keyboardType="decimal-pad" />
+
+            <Text style={modalStyles.label}>Original Balance ($)</Text>
+            <TextInput accessibilityLabel="Same as balance if unsure" style={modalStyles.input} value={form.originalBalance} onChangeText={(v) => set('originalBalance', v)}
+              placeholder="Same as balance if unsure" placeholderTextColor={SUBTEXT} keyboardType="decimal-pad" />
+
+            <Text style={modalStyles.label}>Interest Rate (APR %)</Text>
+            <TextInput accessibilityLabel="e.g. 21.99" style={modalStyles.input} value={form.interestRate} onChangeText={(v) => set('interestRate', v)}
+              placeholder="e.g. 21.99" placeholderTextColor={SUBTEXT} keyboardType="decimal-pad" />
+
+            <Text style={modalStyles.label}>Minimum Payment ($/mo) *</Text>
+            <TextInput accessibilityLabel="0" style={modalStyles.input} value={form.minimumPayment} onChangeText={(v) => set('minimumPayment', v)}
+              placeholder="0" placeholderTextColor={SUBTEXT} keyboardType="decimal-pad" />
+
+            <Text style={modalStyles.label}>Due Day (1–31)</Text>
+            <TextInput accessibilityLabel="15" style={modalStyles.input} value={form.dueDate} onChangeText={(v) => set('dueDate', v)}
+              placeholder="15" placeholderTextColor={SUBTEXT} keyboardType="number-pad" />
+
+            <View style={modalStyles.switchRow}>
+              <Text style={modalStyles.label}>Auto-Pay</Text>
+              <Switch value={form.isAutoPay} onValueChange={(v) => set('isAutoPay', v)}
+                trackColor={{ true: SUCCESS }} />
+            </View>
+
+            <Text style={modalStyles.label}>Notes</Text>
+            <TextInput accessibilityLabel="Optional notes" style={[modalStyles.input, modalStyles.inputMulti]} value={form.notes} onChangeText={(v) => set('notes', v)}
+              placeholder="Optional notes" placeholderTextColor={SUBTEXT} multiline numberOfLines={2} />
+
+            {detectedDebts.length > 0 && (
+              <>
+                <Text style={[modalStyles.label, { marginTop: 8 }]}>Link to Plaid Account</Text>
+                {detectedDebts.map((d) => (
+                  <Pressable accessibilityRole="button" key={d.plaidAccountId} style={[modalStyles.plaidOption, form.plaidAccountId === d.plaidAccountId && modalStyles.plaidOptionActive]}
+                    onPress={() => handleLinkPlaid(d)}>
+                    <Ionicons name="link" size={14} color={form.plaidAccountId === d.plaidAccountId ? ACCENT : SUBTEXT} />
+                    <Text style={modalStyles.plaidOptionText}>{d.name}{d.mask ? ` ••${d.mask}` : ''} — ${formatMoney(d.balance)}</Text>
+                  </Pressable>
+                ))}
+              </>
+            )}
+
+            <Pressable accessibilityRole="button"
+              style={[modalStyles.saveBtn, !canSave && { opacity: 0.4 }]}
+              disabled={!canSave}
+              onPress={() => onSave(form)}
+            >
+              <Ionicons name="checkmark-circle" size={18} color="#fff" />
+              <Text style={modalStyles.saveBtnText}>{initial ? 'Save Changes' : 'Add Debt'}</Text>
+            </Pressable>
+          </ScrollView>
+        </View>
+      </KeyboardSafeView>
     </Modal>
   );
 }

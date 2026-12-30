@@ -24,6 +24,7 @@ import {
   TaxCategory,
   DocumentStatus,
 } from '../../store/useTaxStore';
+import { KeyboardSafeView } from '../../components/common/KeyboardSafeView';
 
 const TAX_CATEGORIES: { value: TaxCategory; label: string; icon: string }[] = [
   { value: 'income', label: 'Income', icon: 'cash' },
@@ -428,152 +429,156 @@ export function TaxOrganizerScreen({ navigation }: any) {
 
       {/* Add Document Modal */}
       <Modal visible={showAddDocModal} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setShowAddDocModal(false)}>
-        <View style={styles.modalContainer}>
-          <View style={{ width: 40, height: 4, backgroundColor: '#ccc', borderRadius: 2, alignSelf: 'center', marginBottom: 16 }} />
-          <Text style={styles.modalTitle}>Add Tax Document</Text>
-          <ScrollView>
-            <Text style={styles.fieldLabel}>Document Name *</Text>
-            <TextInput accessibilityLabel="e.g. W-2 from Employer"
-              style={styles.input}
-              value={docName}
-              onChangeText={setDocName}
-              placeholder="e.g. W-2 from Employer"
-            />
+        <KeyboardSafeView>
+          <View style={styles.modalContainer}>
+            <View style={{ width: 40, height: 4, backgroundColor: '#ccc', borderRadius: 2, alignSelf: 'center', marginBottom: 16 }} />
+            <Text style={styles.modalTitle}>Add Tax Document</Text>
+            <ScrollView>
+              <Text style={styles.fieldLabel}>Document Name *</Text>
+              <TextInput accessibilityLabel="e.g. W-2 from Employer"
+                style={styles.input}
+                value={docName}
+                onChangeText={setDocName}
+                placeholder="e.g. W-2 from Employer"
+              />
 
-            <Text style={styles.fieldLabel}>Category</Text>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 12 }}>
-              {TAX_CATEGORIES.map((cat) => (
-                <Pressable accessibilityRole="button"
-                  key={cat.value}
-                  onPress={() => setDocCategory(cat.value)}
-                  style={docCategory === cat.value ? styles.pickerItemActive : styles.pickerItem}
-                >
-                  <Text style={docCategory === cat.value ? styles.pickerTextActive : styles.pickerText}>{cat.label}</Text>
-                </Pressable>
-              ))}
+              <Text style={styles.fieldLabel}>Category</Text>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 12 }}>
+                {TAX_CATEGORIES.map((cat) => (
+                  <Pressable accessibilityRole="button"
+                    key={cat.value}
+                    onPress={() => setDocCategory(cat.value)}
+                    style={docCategory === cat.value ? styles.pickerItemActive : styles.pickerItem}
+                  >
+                    <Text style={docCategory === cat.value ? styles.pickerTextActive : styles.pickerText}>{cat.label}</Text>
+                  </Pressable>
+                ))}
+              </ScrollView>
+
+              <Text style={styles.fieldLabel}>Status</Text>
+              <View style={styles.statusRow}>
+                {DOCUMENT_STATUSES.map((s) => (
+                  <Pressable accessibilityRole="button"
+                    key={s.value}
+                    onPress={() => setDocStatus(s.value)}
+                    style={[styles.statusChip, { borderColor: s.color, backgroundColor: docStatus === s.value ? s.color : 'transparent' }]}
+                  >
+                    <Text style={[styles.statusChipText, { color: docStatus === s.value ? '#fff' : s.color }]}>{s.label}</Text>
+                  </Pressable>
+                ))}
+              </View>
+
+              <Text style={styles.fieldLabel}>Amount (optional)</Text>
+              <TextInput accessibilityLabel="0.00"
+                style={styles.input}
+                value={docAmount}
+                onChangeText={setDocAmount}
+                placeholder="0.00"
+                keyboardType="decimal-pad"
+              />
+
+              <Text style={styles.fieldLabel}>Due Date (optional)</Text>
+              <TextInput accessibilityLabel="YYYY-MM-DD"
+                style={styles.input}
+                value={docDueDate}
+                onChangeText={setDocDueDate}
+                placeholder="YYYY-MM-DD"
+              />
+
+              <Text style={styles.fieldLabel}>Notes</Text>
+              <TextInput accessibilityLabel="Additional notes..."
+                style={[styles.input, { height: 80 }]}
+                value={docNotes}
+                onChangeText={setDocNotes}
+                placeholder="Additional notes..."
+                multiline
+              />
+
+              <Pressable accessibilityRole="button" style={styles.saveBtn} onPress={handleAddDoc}>
+                <Text style={styles.saveBtnText}>Add Document</Text>
+              </Pressable>
+              <Pressable accessibilityRole="button" style={styles.cancelBtn} onPress={() => { resetDocForm(); setShowAddDocModal(false); }}>
+                <Text style={styles.cancelBtnText}>Cancel</Text>
+              </Pressable>
             </ScrollView>
-
-            <Text style={styles.fieldLabel}>Status</Text>
-            <View style={styles.statusRow}>
-              {DOCUMENT_STATUSES.map((s) => (
-                <Pressable accessibilityRole="button"
-                  key={s.value}
-                  onPress={() => setDocStatus(s.value)}
-                  style={[styles.statusChip, { borderColor: s.color, backgroundColor: docStatus === s.value ? s.color : 'transparent' }]}
-                >
-                  <Text style={[styles.statusChipText, { color: docStatus === s.value ? '#fff' : s.color }]}>{s.label}</Text>
-                </Pressable>
-              ))}
-            </View>
-
-            <Text style={styles.fieldLabel}>Amount (optional)</Text>
-            <TextInput accessibilityLabel="0.00"
-              style={styles.input}
-              value={docAmount}
-              onChangeText={setDocAmount}
-              placeholder="0.00"
-              keyboardType="decimal-pad"
-            />
-
-            <Text style={styles.fieldLabel}>Due Date (optional)</Text>
-            <TextInput accessibilityLabel="YYYY-MM-DD"
-              style={styles.input}
-              value={docDueDate}
-              onChangeText={setDocDueDate}
-              placeholder="YYYY-MM-DD"
-            />
-
-            <Text style={styles.fieldLabel}>Notes</Text>
-            <TextInput accessibilityLabel="Additional notes..."
-              style={[styles.input, { height: 80 }]}
-              value={docNotes}
-              onChangeText={setDocNotes}
-              placeholder="Additional notes..."
-              multiline
-            />
-
-            <Pressable accessibilityRole="button" style={styles.saveBtn} onPress={handleAddDoc}>
-              <Text style={styles.saveBtnText}>Add Document</Text>
-            </Pressable>
-            <Pressable accessibilityRole="button" style={styles.cancelBtn} onPress={() => { resetDocForm(); setShowAddDocModal(false); }}>
-              <Text style={styles.cancelBtnText}>Cancel</Text>
-            </Pressable>
-          </ScrollView>
-        </View>
+          </View>
+        </KeyboardSafeView>
       </Modal>
 
       {/* Add Deduction Modal */}
       <Modal visible={showAddDedModal} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setShowAddDedModal(false)}>
-        <View style={styles.modalContainer}>
-          <View style={{ width: 40, height: 4, backgroundColor: '#ccc', borderRadius: 2, alignSelf: 'center', marginBottom: 16 }} />
-          <Text style={styles.modalTitle}>Add Deduction</Text>
-          <ScrollView>
-            <Text style={styles.fieldLabel}>Category</Text>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 12 }}>
-              {TAX_CATEGORIES.map((cat) => (
-                <Pressable accessibilityRole="button"
-                  key={cat.value}
-                  onPress={() => setDedCategory(cat.value)}
-                  style={dedCategory === cat.value ? styles.pickerItemActive : styles.pickerItem}
-                >
-                  <Text style={dedCategory === cat.value ? styles.pickerTextActive : styles.pickerText}>{cat.label}</Text>
+        <KeyboardSafeView>
+          <View style={styles.modalContainer}>
+            <View style={{ width: 40, height: 4, backgroundColor: '#ccc', borderRadius: 2, alignSelf: 'center', marginBottom: 16 }} />
+            <Text style={styles.modalTitle}>Add Deduction</Text>
+            <ScrollView>
+              <Text style={styles.fieldLabel}>Category</Text>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 12 }}>
+                {TAX_CATEGORIES.map((cat) => (
+                  <Pressable accessibilityRole="button"
+                    key={cat.value}
+                    onPress={() => setDedCategory(cat.value)}
+                    style={dedCategory === cat.value ? styles.pickerItemActive : styles.pickerItem}
+                  >
+                    <Text style={dedCategory === cat.value ? styles.pickerTextActive : styles.pickerText}>{cat.label}</Text>
+                  </Pressable>
+                ))}
+              </ScrollView>
+
+              <Text style={styles.fieldLabel}>Description *</Text>
+              <TextInput accessibilityLabel="e.g. Charitable donation to Red Cross"
+                style={styles.input}
+                value={dedDescription}
+                onChangeText={setDedDescription}
+                placeholder="e.g. Charitable donation to Red Cross"
+              />
+
+              <Text style={styles.fieldLabel}>Amount *</Text>
+              <TextInput accessibilityLabel="0.00"
+                style={styles.input}
+                value={dedAmount}
+                onChangeText={setDedAmount}
+                placeholder="0.00"
+                keyboardType="decimal-pad"
+              />
+
+              <Text style={styles.fieldLabel}>Date</Text>
+              <TextInput accessibilityLabel="YYYY-MM-DD"
+                style={styles.input}
+                value={dedDate}
+                onChangeText={setDedDate}
+                placeholder="YYYY-MM-DD"
+              />
+
+              <Text style={styles.fieldLabel}>Receipt Count</Text>
+              <View style={styles.counterRow}>
+                <Pressable accessibilityRole="button" onPress={() => setDedReceipts(String(Math.max(0, parseInt(dedReceipts, 10) - 1)))} style={styles.counterBtn}>
+                  <Ionicons name="remove" size={20} color={colors.primary} />
                 </Pressable>
-              ))}
+                <Text style={styles.counterValue}>{dedReceipts}</Text>
+                <Pressable accessibilityRole="button" onPress={() => setDedReceipts(String(parseInt(dedReceipts, 10) + 1))} style={styles.counterBtn}>
+                  <Ionicons name="add" size={20} color={colors.primary} />
+                </Pressable>
+              </View>
+
+              <Text style={styles.fieldLabel}>Notes</Text>
+              <TextInput accessibilityLabel="Additional notes..."
+                style={[styles.input, { height: 80 }]}
+                value={dedNotes}
+                onChangeText={setDedNotes}
+                placeholder="Additional notes..."
+                multiline
+              />
+
+              <Pressable accessibilityRole="button" style={styles.saveBtn} onPress={handleAddDed}>
+                <Text style={styles.saveBtnText}>Add Deduction</Text>
+              </Pressable>
+              <Pressable accessibilityRole="button" style={styles.cancelBtn} onPress={() => { resetDedForm(); setShowAddDedModal(false); }}>
+                <Text style={styles.cancelBtnText}>Cancel</Text>
+              </Pressable>
             </ScrollView>
-
-            <Text style={styles.fieldLabel}>Description *</Text>
-            <TextInput accessibilityLabel="e.g. Charitable donation to Red Cross"
-              style={styles.input}
-              value={dedDescription}
-              onChangeText={setDedDescription}
-              placeholder="e.g. Charitable donation to Red Cross"
-            />
-
-            <Text style={styles.fieldLabel}>Amount *</Text>
-            <TextInput accessibilityLabel="0.00"
-              style={styles.input}
-              value={dedAmount}
-              onChangeText={setDedAmount}
-              placeholder="0.00"
-              keyboardType="decimal-pad"
-            />
-
-            <Text style={styles.fieldLabel}>Date</Text>
-            <TextInput accessibilityLabel="YYYY-MM-DD"
-              style={styles.input}
-              value={dedDate}
-              onChangeText={setDedDate}
-              placeholder="YYYY-MM-DD"
-            />
-
-            <Text style={styles.fieldLabel}>Receipt Count</Text>
-            <View style={styles.counterRow}>
-              <Pressable accessibilityRole="button" onPress={() => setDedReceipts(String(Math.max(0, parseInt(dedReceipts, 10) - 1)))} style={styles.counterBtn}>
-                <Ionicons name="remove" size={20} color={colors.primary} />
-              </Pressable>
-              <Text style={styles.counterValue}>{dedReceipts}</Text>
-              <Pressable accessibilityRole="button" onPress={() => setDedReceipts(String(parseInt(dedReceipts, 10) + 1))} style={styles.counterBtn}>
-                <Ionicons name="add" size={20} color={colors.primary} />
-              </Pressable>
-            </View>
-
-            <Text style={styles.fieldLabel}>Notes</Text>
-            <TextInput accessibilityLabel="Additional notes..."
-              style={[styles.input, { height: 80 }]}
-              value={dedNotes}
-              onChangeText={setDedNotes}
-              placeholder="Additional notes..."
-              multiline
-            />
-
-            <Pressable accessibilityRole="button" style={styles.saveBtn} onPress={handleAddDed}>
-              <Text style={styles.saveBtnText}>Add Deduction</Text>
-            </Pressable>
-            <Pressable accessibilityRole="button" style={styles.cancelBtn} onPress={() => { resetDedForm(); setShowAddDedModal(false); }}>
-              <Text style={styles.cancelBtnText}>Cancel</Text>
-            </Pressable>
-          </ScrollView>
-        </View>
+          </View>
+        </KeyboardSafeView>
       </Modal>
     </View>
   );

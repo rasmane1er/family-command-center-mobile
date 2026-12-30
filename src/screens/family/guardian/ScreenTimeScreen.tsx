@@ -26,6 +26,7 @@ import type { DayOfWeek, ScheduledDowntime, ScreenTimeRule } from '../../../type
 import { useTranslation } from 'react-i18next';
 import { fetchInstalledApps } from '../../../services/guardianService';
 import { ScreenTimeExtras } from './ScreenTimeExtras';
+import { KeyboardSafeView } from '../../../components/common/KeyboardSafeView';
 
 const ALL_DAYS: DayOfWeek[] = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 
@@ -729,68 +730,70 @@ export function ScreenTimeScreen({ navigation }: any) {
         presentationStyle="pageSheet"
         onRequestClose={() => setShowAddDowntime(false)}
       >
-        <ScrollView style={styles.modal} contentContainerStyle={{ paddingBottom: 40 }}>
-          <View style={styles.modalHandle} />
-          <Text style={styles.modalTitle}>Add Downtime Window</Text>
+        <KeyboardSafeView>
+          <ScrollView style={styles.modal} contentContainerStyle={{ paddingBottom: 40 }}>
+            <View style={styles.modalHandle} />
+            <Text style={styles.modalTitle}>Add Downtime Window</Text>
 
-          <Text style={styles.fieldLabel}>Label *</Text>
-          <TextInput accessibilityLabel="e.g. Bedtime, School Hours"
-            style={styles.input}
-            placeholder="e.g. Bedtime, School Hours"
-            value={dtLabel}
-            onChangeText={setDtLabel}
-            placeholderTextColor={colors.textMuted}
-          />
+            <Text style={styles.fieldLabel}>Label *</Text>
+            <TextInput accessibilityLabel="e.g. Bedtime, School Hours"
+              style={styles.input}
+              placeholder="e.g. Bedtime, School Hours"
+              value={dtLabel}
+              onChangeText={setDtLabel}
+              placeholderTextColor={colors.textMuted}
+            />
 
-          <Text style={styles.fieldLabel}>Start Time (HH:mm)</Text>
-          <TextInput accessibilityLabel="22:00"
-            style={styles.input}
-            placeholder="22:00"
-            value={dtStart}
-            onChangeText={setDtStart}
-            placeholderTextColor={colors.textMuted}
-          />
+            <Text style={styles.fieldLabel}>Start Time (HH:mm)</Text>
+            <TextInput accessibilityLabel="22:00"
+              style={styles.input}
+              placeholder="22:00"
+              value={dtStart}
+              onChangeText={setDtStart}
+              placeholderTextColor={colors.textMuted}
+            />
 
-          <Text style={styles.fieldLabel}>End Time (HH:mm)</Text>
-          <TextInput accessibilityLabel="07:00"
-            style={styles.input}
-            placeholder="07:00"
-            value={dtEnd}
-            onChangeText={setDtEnd}
-            placeholderTextColor={colors.textMuted}
-          />
+            <Text style={styles.fieldLabel}>End Time (HH:mm)</Text>
+            <TextInput accessibilityLabel="07:00"
+              style={styles.input}
+              placeholder="07:00"
+              value={dtEnd}
+              onChangeText={setDtEnd}
+              placeholderTextColor={colors.textMuted}
+            />
 
-          <Text style={styles.fieldLabel}>Active Days</Text>
-          <View style={styles.daysRow}>
-            {ALL_DAYS.map((d) => (
-              <Pressable accessibilityRole="button"
-                key={d}
-                onPress={() => toggleDay(d)}
-                style={[styles.dayBtn, dtDays.includes(d) && styles.dayBtnActive]}
-              >
-                <Text
-                  style={[
-                    styles.dayBtnText,
-                    dtDays.includes(d) && styles.dayBtnTextActive,
-                  ]}
+            <Text style={styles.fieldLabel}>Active Days</Text>
+            <View style={styles.daysRow}>
+              {ALL_DAYS.map((d) => (
+                <Pressable accessibilityRole="button"
+                  key={d}
+                  onPress={() => toggleDay(d)}
+                  style={[styles.dayBtn, dtDays.includes(d) && styles.dayBtnActive]}
                 >
-                  {DAY_LABELS[d]}
-                </Text>
-              </Pressable>
-            ))}
-          </View>
+                  <Text
+                    style={[
+                      styles.dayBtnText,
+                      dtDays.includes(d) && styles.dayBtnTextActive,
+                    ]}
+                  >
+                    {DAY_LABELS[d]}
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
 
-          <Pressable accessibilityRole="button" style={styles.saveBtn} onPress={handleAddDowntime}>
-            <Text style={styles.saveBtnText}>Add Downtime</Text>
-          </Pressable>
+            <Pressable accessibilityRole="button" style={styles.saveBtn} onPress={handleAddDowntime}>
+              <Text style={styles.saveBtnText}>Add Downtime</Text>
+            </Pressable>
 
-          <Pressable accessibilityRole="button"
-            style={styles.cancelBtn}
-            onPress={() => setShowAddDowntime(false)}
-          >
-            <Text style={styles.cancelBtnText}>Cancel</Text>
-          </Pressable>
-        </ScrollView>
+            <Pressable accessibilityRole="button"
+              style={styles.cancelBtn}
+              onPress={() => setShowAddDowntime(false)}
+            >
+              <Text style={styles.cancelBtnText}>Cancel</Text>
+            </Pressable>
+          </ScrollView>
+        </KeyboardSafeView>
       </Modal>
 
       <Modal
@@ -799,99 +802,101 @@ export function ScreenTimeScreen({ navigation }: any) {
         presentationStyle="pageSheet"
         onRequestClose={() => setShowAddApp(false)}
       >
-        <View style={styles.modal}>
-          <View style={styles.modalHandle} />
-          <View style={styles.pickerHeader}>
-            <Text style={styles.modalTitle}>
-              {pickerMode === 'limit' ? t('family.screens.limits.appAdd') : 'Block Apps'}
-            </Text>
-            <Pressable accessibilityRole="button" onPress={() => setShowAddApp(false)} style={styles.pickerClose}>
-              <Ionicons name="close" size={22} color={colors.text} />
-            </Pressable>
-          </View>
-
-          <TextInput accessibilityLabel="Search apps…"
-            style={[styles.input, { marginHorizontal: 16, marginTop: 4 }]}
-            placeholder="Search apps…"
-            value={appsSearch}
-            onChangeText={setAppsSearch}
-            autoCapitalize="none"
-            placeholderTextColor={colors.textMuted}
-            clearButtonMode="while-editing"
-          />
-
-          {appsLoading ? (
-            <View style={styles.pickerLoading}>
-              <ActivityIndicator color={colors.primary} />
-              <Text style={styles.pickerLoadingText}>Loading apps from child device…</Text>
-            </View>
-          ) : installedApps.length === 0 ? (
-            <View style={styles.pickerLoading}>
-              <Ionicons name="phone-portrait-outline" size={40} color={colors.textMuted} />
-              <Text style={styles.pickerLoadingText}>
-                No app list available yet.{'\n'}The child device syncs its app list on startup.
+        <KeyboardSafeView>
+          <View style={styles.modal}>
+            <View style={styles.modalHandle} />
+            <View style={styles.pickerHeader}>
+              <Text style={styles.modalTitle}>
+                {pickerMode === 'limit' ? t('family.screens.limits.appAdd') : 'Block Apps'}
               </Text>
-              {/* Fallback: manual entry */}
-              <Text style={[styles.fieldLabel, { marginTop: 20, marginHorizontal: 16 }]}>Or enter manually:</Text>
-              <TextInput accessibilityLabel="Gmail or com.example.app"
-                style={[styles.input, { marginHorizontal: 16, marginTop: 4 }]}
-                placeholder="Gmail or com.example.app"
-                value={appInput}
-                onChangeText={setAppInput}
-                autoCapitalize="none"
-                placeholderTextColor={colors.textMuted}
-              />
-              <Pressable accessibilityRole="button" style={[styles.saveBtn, { marginHorizontal: 16, marginTop: 12 }]} onPress={handleAddApp}>
-                <Text style={styles.saveBtnText}>
-                  {pickerMode === 'limit' ? t('family.screens.limits.appAdd') : 'Block App'}
-                </Text>
+              <Pressable accessibilityRole="button" onPress={() => setShowAddApp(false)} style={styles.pickerClose}>
+                <Ionicons name="close" size={22} color={colors.text} />
               </Pressable>
             </View>
-          ) : (
-            <FlatList
-              data={installedApps.filter((a) =>
-                appsSearch.trim() === '' ||
-                a.label.toLowerCase().includes(appsSearch.toLowerCase()) ||
-                a.packageName.toLowerCase().includes(appsSearch.toLowerCase())
-              )}
-              keyExtractor={(item) => item.packageName}
-              style={{ flex: 1 }}
-              contentContainerStyle={{ paddingBottom: 40 }}
-              renderItem={({ item }) => {
-                const isBlocked = pickerMode === 'limit'
-                  ? (memberRule?.appLimits ?? []).some((a) => a.packageName === item.packageName)
-                  : (memberRule?.blockedApps ?? []).includes(item.packageName);
-                return (
-                  <Pressable accessibilityRole="button"
-                    style={styles.appPickerRow}
-                    onPress={() => (pickerMode === 'limit'
-                      ? toggleAppLimit(item.packageName, item.label)
-                      : handleToggleApp(item.packageName, isBlocked))}
-                  >
-                    <View style={[styles.appPickerIcon, { backgroundColor: isBlocked ? '#fef2f2' : '#f5f5f5' }]}>
-                      <Ionicons
-                        name={isBlocked ? 'ban' : 'apps-outline'}
-                        size={20}
-                        color={isBlocked ? colors.danger : colors.textMuted}
-                      />
-                    </View>
-                    <View style={{ flex: 1 }}>
-                      <Text style={styles.appPickerLabel}>{item.label}</Text>
-                      <Text style={styles.appPickerPkg} numberOfLines={1}>{item.packageName}</Text>
-                    </View>
-                    {isBlocked && (
-                      <Ionicons
-                        name="checkmark-circle"
-                        size={20}
-                        color={colors.danger}
-                      />
-                    )}
-                  </Pressable>
-                );
-              }}
+
+            <TextInput accessibilityLabel="Search apps…"
+              style={[styles.input, { marginHorizontal: 16, marginTop: 4 }]}
+              placeholder="Search apps…"
+              value={appsSearch}
+              onChangeText={setAppsSearch}
+              autoCapitalize="none"
+              placeholderTextColor={colors.textMuted}
+              clearButtonMode="while-editing"
             />
-          )}
-        </View>
+
+            {appsLoading ? (
+              <View style={styles.pickerLoading}>
+                <ActivityIndicator color={colors.primary} />
+                <Text style={styles.pickerLoadingText}>Loading apps from child device…</Text>
+              </View>
+            ) : installedApps.length === 0 ? (
+              <View style={styles.pickerLoading}>
+                <Ionicons name="phone-portrait-outline" size={40} color={colors.textMuted} />
+                <Text style={styles.pickerLoadingText}>
+                  No app list available yet.{'\n'}The child device syncs its app list on startup.
+                </Text>
+                {/* Fallback: manual entry */}
+                <Text style={[styles.fieldLabel, { marginTop: 20, marginHorizontal: 16 }]}>Or enter manually:</Text>
+                <TextInput accessibilityLabel="Gmail or com.example.app"
+                  style={[styles.input, { marginHorizontal: 16, marginTop: 4 }]}
+                  placeholder="Gmail or com.example.app"
+                  value={appInput}
+                  onChangeText={setAppInput}
+                  autoCapitalize="none"
+                  placeholderTextColor={colors.textMuted}
+                />
+                <Pressable accessibilityRole="button" style={[styles.saveBtn, { marginHorizontal: 16, marginTop: 12 }]} onPress={handleAddApp}>
+                  <Text style={styles.saveBtnText}>
+                    {pickerMode === 'limit' ? t('family.screens.limits.appAdd') : 'Block App'}
+                  </Text>
+                </Pressable>
+              </View>
+            ) : (
+              <FlatList
+                data={installedApps.filter((a) =>
+                  appsSearch.trim() === '' ||
+                  a.label.toLowerCase().includes(appsSearch.toLowerCase()) ||
+                  a.packageName.toLowerCase().includes(appsSearch.toLowerCase())
+                )}
+                keyExtractor={(item) => item.packageName}
+                style={{ flex: 1 }}
+                contentContainerStyle={{ paddingBottom: 40 }}
+                renderItem={({ item }) => {
+                  const isBlocked = pickerMode === 'limit'
+                    ? (memberRule?.appLimits ?? []).some((a) => a.packageName === item.packageName)
+                    : (memberRule?.blockedApps ?? []).includes(item.packageName);
+                  return (
+                    <Pressable accessibilityRole="button"
+                      style={styles.appPickerRow}
+                      onPress={() => (pickerMode === 'limit'
+                        ? toggleAppLimit(item.packageName, item.label)
+                        : handleToggleApp(item.packageName, isBlocked))}
+                    >
+                      <View style={[styles.appPickerIcon, { backgroundColor: isBlocked ? '#fef2f2' : '#f5f5f5' }]}>
+                        <Ionicons
+                          name={isBlocked ? 'ban' : 'apps-outline'}
+                          size={20}
+                          color={isBlocked ? colors.danger : colors.textMuted}
+                        />
+                      </View>
+                      <View style={{ flex: 1 }}>
+                        <Text style={styles.appPickerLabel}>{item.label}</Text>
+                        <Text style={styles.appPickerPkg} numberOfLines={1}>{item.packageName}</Text>
+                      </View>
+                      {isBlocked && (
+                        <Ionicons
+                          name="checkmark-circle"
+                          size={20}
+                          color={colors.danger}
+                        />
+                      )}
+                    </Pressable>
+                  );
+                }}
+              />
+            )}
+          </View>
+        </KeyboardSafeView>
       </Modal>
     </View>
   );

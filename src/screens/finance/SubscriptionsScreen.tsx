@@ -47,6 +47,7 @@ const SUB_COLORS: Record<string, string> = {
 };
 const BILLING_CYCLES = ['monthly', 'quarterly', 'annual'] as const;
 import { generateId } from '../../utils/generateId';
+import { KeyboardSafeView } from '../../components/common/KeyboardSafeView';
 
 export function SubscriptionsScreen({ navigation }: any) {
   const { t } = useTranslation('finance');
@@ -342,50 +343,52 @@ export function SubscriptionsScreen({ navigation }: any) {
       </CollapsibleHeader>
 
       <Modal visible={showModal} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setShowModal(false)}>
-        <ScrollView style={styles.modal} contentContainerStyle={{ paddingBottom: 40 }}>
-          <View style={styles.modalHandle} />
-          <Text style={styles.modalTitle}>Add Subscription</Text>
+        <KeyboardSafeView>
+          <ScrollView style={styles.modal} contentContainerStyle={{ paddingBottom: 40 }}>
+            <View style={styles.modalHandle} />
+            <Text style={styles.modalTitle}>Add Subscription</Text>
 
-          <Text style={styles.modalLabel}>Name *</Text>
-          <TextInput accessibilityLabel="e.g. Netflix, Spotify..." style={styles.modalInput} placeholder="e.g. Netflix, Spotify..." value={newName} onChangeText={setNewName} placeholderTextColor={colors.textMuted} autoFocus />
+            <Text style={styles.modalLabel}>Name *</Text>
+            <TextInput accessibilityLabel="e.g. Netflix, Spotify..." style={styles.modalInput} placeholder="e.g. Netflix, Spotify..." value={newName} onChangeText={setNewName} placeholderTextColor={colors.textMuted} autoFocus />
 
-          <Text style={styles.modalLabel}>Amount *</Text>
-          <TextInput accessibilityLabel="0.00" style={styles.modalInput} placeholder="0.00" value={newAmount} onChangeText={setNewAmount} keyboardType="decimal-pad" placeholderTextColor={colors.textMuted} />
+            <Text style={styles.modalLabel}>Amount *</Text>
+            <TextInput accessibilityLabel="0.00" style={styles.modalInput} placeholder="0.00" value={newAmount} onChangeText={setNewAmount} keyboardType="decimal-pad" placeholderTextColor={colors.textMuted} />
 
-          <Text style={styles.modalLabel}>Billing Cycle</Text>
-          <View style={styles.cycleRow}>
-            {BILLING_CYCLES.map((c) => (
-              <Pressable accessibilityRole="button" key={c} onPress={() => setNewCycle(c)} style={[styles.cycleChip, newCycle === c && styles.cycleChipActive]}>
-                <Text style={[styles.cycleChipText, newCycle === c && styles.cycleChipTextActive]}>
-                  {c.charAt(0).toUpperCase() + c.slice(1)}
-                </Text>
-              </Pressable>
-            ))}
-          </View>
+            <Text style={styles.modalLabel}>Billing Cycle</Text>
+            <View style={styles.cycleRow}>
+              {BILLING_CYCLES.map((c) => (
+                <Pressable accessibilityRole="button" key={c} onPress={() => setNewCycle(c)} style={[styles.cycleChip, newCycle === c && styles.cycleChipActive]}>
+                  <Text style={[styles.cycleChipText, newCycle === c && styles.cycleChipTextActive]}>
+                    {c.charAt(0).toUpperCase() + c.slice(1)}
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
 
-          <Text style={styles.modalLabel}>Category</Text>
-          <View style={styles.catGrid}>
-            {SUB_CATEGORIES.map((cat) => (
-              <Pressable accessibilityRole="button" key={cat} onPress={() => setNewCategory(cat)} style={[styles.catGridItem, newCategory === cat && { backgroundColor: (SUB_COLORS[cat] || colors.primary) + '20', borderColor: SUB_COLORS[cat] || colors.primary }]}>
-                <Ionicons name={(SUB_ICONS[cat] || 'apps-outline') as any} size={20} color={newCategory === cat ? (SUB_COLORS[cat] || colors.primary) : colors.textSecondary} />
-                <Text style={[styles.catGridText, newCategory === cat && { color: SUB_COLORS[cat] || colors.primary }]}>{cat}</Text>
-              </Pressable>
-            ))}
-          </View>
+            <Text style={styles.modalLabel}>Category</Text>
+            <View style={styles.catGrid}>
+              {SUB_CATEGORIES.map((cat) => (
+                <Pressable accessibilityRole="button" key={cat} onPress={() => setNewCategory(cat)} style={[styles.catGridItem, newCategory === cat && { backgroundColor: (SUB_COLORS[cat] || colors.primary) + '20', borderColor: SUB_COLORS[cat] || colors.primary }]}>
+                  <Ionicons name={(SUB_ICONS[cat] || 'apps-outline') as any} size={20} color={newCategory === cat ? (SUB_COLORS[cat] || colors.primary) : colors.textSecondary} />
+                  <Text style={[styles.catGridText, newCategory === cat && { color: SUB_COLORS[cat] || colors.primary }]}>{cat}</Text>
+                </Pressable>
+              ))}
+            </View>
 
-          <Text style={styles.modalLabel}>Shared With</Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 24 }}>
-            {members.map((m) => (
-              <Pressable accessibilityRole="button" key={m.id} onPress={() => toggleMember(m.id)} style={[styles.memberChip, newSharedMembers.includes(m.id) && styles.memberChipActive]}>
-                <Avatar name={m.name} color={m.avatarColor} size={30} />
-                <Text style={styles.memberChipName}>{m.name.split(' ')[0]}</Text>
-              </Pressable>
-            ))}
+            <Text style={styles.modalLabel}>Shared With</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 24 }}>
+              {members.map((m) => (
+                <Pressable accessibilityRole="button" key={m.id} onPress={() => toggleMember(m.id)} style={[styles.memberChip, newSharedMembers.includes(m.id) && styles.memberChipActive]}>
+                  <Avatar name={m.name} color={m.avatarColor} size={30} />
+                  <Text style={styles.memberChipName}>{m.name.split(' ')[0]}</Text>
+                </Pressable>
+              ))}
+            </ScrollView>
+
+            <Button title="Add Subscription" onPress={handleAdd} fullWidth size="lg" disabled={!newName.trim() || !newAmount.trim()} />
+            <Button title="Cancel" onPress={() => setShowModal(false)} variant="ghost" fullWidth style={{ marginTop: 8 }} />
           </ScrollView>
-
-          <Button title="Add Subscription" onPress={handleAdd} fullWidth size="lg" disabled={!newName.trim() || !newAmount.trim()} />
-          <Button title="Cancel" onPress={() => setShowModal(false)} variant="ghost" fullWidth style={{ marginTop: 8 }} />
-        </ScrollView>
+        </KeyboardSafeView>
       </Modal>
     </>
   );

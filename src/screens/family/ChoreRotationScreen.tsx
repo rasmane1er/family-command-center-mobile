@@ -15,6 +15,7 @@ import { useFamilyStore } from '../../store/useFamilyStore';
 import { useAuthStore } from '../../store/useAuthStore';
 import { CollapsibleHeader } from '../../components/common/CollapsibleHeader';
 import { choreToday, daysSinceDone } from '../../utils/choreDates';
+import { KeyboardSafeView } from '../../components/common/KeyboardSafeView';
 
 const CAT_EMOJIS: Record<ChoreCategory, string> = {
   kitchen: '🍳', bathroom: '🚿', bedroom: '🛏️', living: '🛋️',
@@ -340,49 +341,51 @@ export function ChoreRotationScreen({ navigation }: any) {
       </CollapsibleHeader>
 
       <Modal visible={showAdd} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setShowAdd(false)}>
-        <View style={styles.modal}>
-          <View style={styles.modalHeader}>
-            <Text style={styles.modalTitle}>{t('family.screens.choreRotation.newChoreTitle')}</Text>
-            <Pressable accessibilityRole="button" onPress={() => setShowAdd(false)}>
-              <Ionicons name="close" size={24} color={colors.text} />
-            </Pressable>
-          </View>
-
-          <ScrollView contentContainerStyle={styles.modalContent}>
-            <Text style={styles.modalLabel}>{t('family.screens.choreRotation.emojiLabel')}</Text>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, marginBottom: 20 }}>
-              {['🧹', '🍽️', '🚿', '🛏️', '🗑️', '👕', '🌿', '✨', '🍳', '🚰'].map((e) => (
-                <Pressable accessibilityRole="button" key={e} onPress={() => setNewEmoji(e)} style={[styles.emojiBtn, newEmoji === e && styles.emojiBtnActive]}>
-                  <Text style={{ fontSize: 20 }}>{e}</Text>
-                </Pressable>
-              ))}
-            </ScrollView>
-
-            <Text style={styles.modalLabel}>{t('family.screens.choreRotation.choreNameLabel')}</Text>
-            <TextInput accessibilityLabel={t('family.screens.choreRotation.choreNamePlaceholder')}
-              style={styles.modalInput}
-              value={newName}
-              onChangeText={setNewName}
-              placeholder={t('family.screens.choreRotation.choreNamePlaceholder')}
-              placeholderTextColor={colors.textMuted}
-            />
-
-            <Text style={styles.modalLabel}>{t('family.screens.choreRotation.frequencyLabel')}</Text>
-            <View style={styles.freqRow}>
-              {(['daily', 'weekly', 'biweekly', 'monthly'] as ChoreFrequency[]).map((f) => (
-                <Pressable accessibilityRole="button" key={f} onPress={() => setNewFreq(f)} style={[styles.freqBtn, newFreq === f && styles.freqBtnActive]}>
-                  <Text style={[styles.freqBtnText, newFreq === f && styles.freqBtnTextActive]}>
-                    {FREQ_LABELS[f]}
-                  </Text>
-                </Pressable>
-              ))}
+        <KeyboardSafeView>
+          <View style={styles.modal}>
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalTitle}>{t('family.screens.choreRotation.newChoreTitle')}</Text>
+              <Pressable accessibilityRole="button" onPress={() => setShowAdd(false)}>
+                <Ionicons name="close" size={24} color={colors.text} />
+              </Pressable>
             </View>
 
-            <Pressable accessibilityRole="button" style={styles.saveBtn} onPress={handleAdd}>
-              <Text style={styles.saveBtnText}>{t('family.screens.choreRotation.addChoreButton')}</Text>
-            </Pressable>
-          </ScrollView>
-        </View>
+            <ScrollView contentContainerStyle={styles.modalContent}>
+              <Text style={styles.modalLabel}>{t('family.screens.choreRotation.emojiLabel')}</Text>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, marginBottom: 20 }}>
+                {['🧹', '🍽️', '🚿', '🛏️', '🗑️', '👕', '🌿', '✨', '🍳', '🚰'].map((e) => (
+                  <Pressable accessibilityRole="button" key={e} onPress={() => setNewEmoji(e)} style={[styles.emojiBtn, newEmoji === e && styles.emojiBtnActive]}>
+                    <Text style={{ fontSize: 20 }}>{e}</Text>
+                  </Pressable>
+                ))}
+              </ScrollView>
+
+              <Text style={styles.modalLabel}>{t('family.screens.choreRotation.choreNameLabel')}</Text>
+              <TextInput accessibilityLabel={t('family.screens.choreRotation.choreNamePlaceholder')}
+                style={styles.modalInput}
+                value={newName}
+                onChangeText={setNewName}
+                placeholder={t('family.screens.choreRotation.choreNamePlaceholder')}
+                placeholderTextColor={colors.textMuted}
+              />
+
+              <Text style={styles.modalLabel}>{t('family.screens.choreRotation.frequencyLabel')}</Text>
+              <View style={styles.freqRow}>
+                {(['daily', 'weekly', 'biweekly', 'monthly'] as ChoreFrequency[]).map((f) => (
+                  <Pressable accessibilityRole="button" key={f} onPress={() => setNewFreq(f)} style={[styles.freqBtn, newFreq === f && styles.freqBtnActive]}>
+                    <Text style={[styles.freqBtnText, newFreq === f && styles.freqBtnTextActive]}>
+                      {FREQ_LABELS[f]}
+                    </Text>
+                  </Pressable>
+                ))}
+              </View>
+
+              <Pressable accessibilityRole="button" style={styles.saveBtn} onPress={handleAdd}>
+                <Text style={styles.saveBtnText}>{t('family.screens.choreRotation.addChoreButton')}</Text>
+              </Pressable>
+            </ScrollView>
+          </View>
+        </KeyboardSafeView>
       </Modal>
     </View>
   );

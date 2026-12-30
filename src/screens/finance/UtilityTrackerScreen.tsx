@@ -28,6 +28,7 @@ import { useTranslation } from 'react-i18next';
 import { usePlaidAutoData } from '../../hooks/usePlaidAutoData';
 
 import { generateId } from '../../utils/generateId';
+import { KeyboardSafeView } from '../../components/common/KeyboardSafeView';
 
 type UtilityType = 'electric' | 'water' | 'gas' | 'internet' | 'phone' | 'trash' | 'sewer' | 'other';
 
@@ -576,118 +577,120 @@ export function UtilityTrackerScreen({ navigation }: any) {
 
       {/* Add Bill Modal */}
       <Modal visible={showAddModal} transparent animationType="slide">
-        <View style={styles.modalOverlay}>
-          <ScrollView style={styles.modalSheet} contentContainerStyle={{ paddingBottom: 40 }}>
-            <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>{editingBill ? 'Edit Utility Bill' : 'Add Utility Bill'}</Text>
-              <Pressable accessibilityRole="button" onPress={() => { setEditingBill(null); setShowAddModal(false); }}>
-                <Ionicons name="close" size={24} color={colors.text} />
-              </Pressable>
-            </View>
-
-            {/* Recent from bank chips */}
-            {currentMonthChips.length > 0 && (
-              <View style={styles.bankChipsContainer}>
-                <Text style={styles.bankChipsLabel}>
-                  <Ionicons name="cloud-download-outline" size={12} color="#006064" /> Recent from bank
-                </Text>
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 8 }}>
-                  {currentMonthChips.map((du, i) => (
-                    <Pressable accessibilityRole="button" key={i} style={styles.bankChip} onPress={() => prefillFromDetected(du)}>
-                      <Ionicons name={UTILITY_ICONS[inferUtilityType(du.type)] as any} size={12} color="#006064" />
-                      <Text style={styles.bankChipText}>{du.merchantName}</Text>
-                      <Text style={styles.bankChipAmount}>${du.amount.toFixed(0)}</Text>
-                    </Pressable>
-                  ))}
-                </ScrollView>
-              </View>
-            )}
-
-            <Text style={styles.modalLabel}>Utility Type *</Text>
-            <View style={styles.typeIconGrid}>
-              {UTILITY_TYPES.map((t) => (
-                <Pressable accessibilityRole="button"
-                  key={t}
-                  onPress={() => setNewType(t)}
-                  style={{ ...styles.typeIconBtn, ...(newType === t && { borderColor: UTILITY_COLORS[t], backgroundColor: UTILITY_COLORS[t] + '22' }) }}
-                >
-                  <Ionicons
-                    name={UTILITY_ICONS[t] as any}
-                    size={20}
-                    color={newType === t ? UTILITY_COLORS[t] : colors.textSecondary}
-                  />
-                  <Text style={{ ...styles.typeIconLabel, ...(newType === t && { color: UTILITY_COLORS[t] }) }}>
-                    {UTILITY_LABELS[t]}
-                  </Text>
+        <KeyboardSafeView>
+          <View style={styles.modalOverlay}>
+            <ScrollView style={styles.modalSheet} contentContainerStyle={{ paddingBottom: 40 }}>
+              <View style={styles.modalHeader}>
+                <Text style={styles.modalTitle}>{editingBill ? 'Edit Utility Bill' : 'Add Utility Bill'}</Text>
+                <Pressable accessibilityRole="button" onPress={() => { setEditingBill(null); setShowAddModal(false); }}>
+                  <Ionicons name="close" size={24} color={colors.text} />
                 </Pressable>
-              ))}
-            </View>
+              </View>
 
-            <Text style={styles.modalLabel}>Provider *</Text>
-            <TextInput accessibilityLabel="e.g. Xfinity, AEP"
-              style={styles.modalInput}
-              value={newProvider}
-              onChangeText={setNewProvider}
-              placeholder="e.g. Xfinity, AEP"
-              placeholderTextColor={colors.textMuted}
-            />
+              {/* Recent from bank chips */}
+              {currentMonthChips.length > 0 && (
+                <View style={styles.bankChipsContainer}>
+                  <Text style={styles.bankChipsLabel}>
+                    <Ionicons name="cloud-download-outline" size={12} color="#006064" /> Recent from bank
+                  </Text>
+                  <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 8 }}>
+                    {currentMonthChips.map((du, i) => (
+                      <Pressable accessibilityRole="button" key={i} style={styles.bankChip} onPress={() => prefillFromDetected(du)}>
+                        <Ionicons name={UTILITY_ICONS[inferUtilityType(du.type)] as any} size={12} color="#006064" />
+                        <Text style={styles.bankChipText}>{du.merchantName}</Text>
+                        <Text style={styles.bankChipAmount}>${du.amount.toFixed(0)}</Text>
+                      </Pressable>
+                    ))}
+                  </ScrollView>
+                </View>
+              )}
 
-            <Text style={styles.modalLabel}>Month (YYYY-MM) *</Text>
-            <TextInput accessibilityLabel="2026-06"
-              style={styles.modalInput}
-              value={newMonth}
-              onChangeText={setNewMonth}
-              placeholder="2026-06"
-              placeholderTextColor={colors.textMuted}
-            />
+              <Text style={styles.modalLabel}>Utility Type *</Text>
+              <View style={styles.typeIconGrid}>
+                {UTILITY_TYPES.map((t) => (
+                  <Pressable accessibilityRole="button"
+                    key={t}
+                    onPress={() => setNewType(t)}
+                    style={{ ...styles.typeIconBtn, ...(newType === t && { borderColor: UTILITY_COLORS[t], backgroundColor: UTILITY_COLORS[t] + '22' }) }}
+                  >
+                    <Ionicons
+                      name={UTILITY_ICONS[t] as any}
+                      size={20}
+                      color={newType === t ? UTILITY_COLORS[t] : colors.textSecondary}
+                    />
+                    <Text style={{ ...styles.typeIconLabel, ...(newType === t && { color: UTILITY_COLORS[t] }) }}>
+                      {UTILITY_LABELS[t]}
+                    </Text>
+                  </Pressable>
+                ))}
+              </View>
 
-            <Text style={styles.modalLabel}>Amount ($) *</Text>
-            <TextInput accessibilityLabel="0.00"
-              style={styles.modalInput}
-              value={newAmount}
-              onChangeText={setNewAmount}
-              placeholder="0.00"
-              placeholderTextColor={colors.textMuted}
-              keyboardType="decimal-pad"
-            />
+              <Text style={styles.modalLabel}>Provider *</Text>
+              <TextInput accessibilityLabel="e.g. Xfinity, AEP"
+                style={styles.modalInput}
+                value={newProvider}
+                onChangeText={setNewProvider}
+                placeholder="e.g. Xfinity, AEP"
+                placeholderTextColor={colors.textMuted}
+              />
 
-            <Text style={styles.modalLabel}>Usage (Optional)</Text>
-            <View style={styles.usageRow}>
-              <TextInput accessibilityLabel="0"
-                style={[styles.modalInput, { flex: 1, marginRight: 8 }]}
-                value={newUsage}
-                onChangeText={setNewUsage}
-                placeholder="0"
+              <Text style={styles.modalLabel}>Month (YYYY-MM) *</Text>
+              <TextInput accessibilityLabel="2026-06"
+                style={styles.modalInput}
+                value={newMonth}
+                onChangeText={setNewMonth}
+                placeholder="2026-06"
+                placeholderTextColor={colors.textMuted}
+              />
+
+              <Text style={styles.modalLabel}>Amount ($) *</Text>
+              <TextInput accessibilityLabel="0.00"
+                style={styles.modalInput}
+                value={newAmount}
+                onChangeText={setNewAmount}
+                placeholder="0.00"
                 placeholderTextColor={colors.textMuted}
                 keyboardType="decimal-pad"
               />
-              <TextInput accessibilityLabel="kWh, gallons..."
-                style={[styles.modalInput, { flex: 1 }]}
-                value={newUsageUnit}
-                onChangeText={setNewUsageUnit}
-                placeholder="kWh, gallons..."
-                placeholderTextColor={colors.textMuted}
-              />
-            </View>
 
-            <View style={styles.paidToggleRow}>
-              <Text style={styles.modalLabel}>Mark as Paid</Text>
-              <Switch
-                value={newIsPaid}
-                onValueChange={setNewIsPaid}
-                trackColor={{ true: colors.success }}
-              />
-            </View>
+              <Text style={styles.modalLabel}>Usage (Optional)</Text>
+              <View style={styles.usageRow}>
+                <TextInput accessibilityLabel="0"
+                  style={[styles.modalInput, { flex: 1, marginRight: 8 }]}
+                  value={newUsage}
+                  onChangeText={setNewUsage}
+                  placeholder="0"
+                  placeholderTextColor={colors.textMuted}
+                  keyboardType="decimal-pad"
+                />
+                <TextInput accessibilityLabel="kWh, gallons..."
+                  style={[styles.modalInput, { flex: 1 }]}
+                  value={newUsageUnit}
+                  onChangeText={setNewUsageUnit}
+                  placeholder="kWh, gallons..."
+                  placeholderTextColor={colors.textMuted}
+                />
+              </View>
 
-            <Pressable accessibilityRole="button"
-              onPress={handleAddBill}
-              style={[styles.submitBtn, (!newProvider.trim() || !newAmount) && styles.submitBtnDisabled]}
-            >
-              <Ionicons name="add-circle" size={18} color="#fff" />
-              <Text style={styles.submitBtnText}>{editingBill ? 'Save Changes' : 'Add Bill'}</Text>
-            </Pressable>
-          </ScrollView>
-        </View>
+              <View style={styles.paidToggleRow}>
+                <Text style={styles.modalLabel}>Mark as Paid</Text>
+                <Switch
+                  value={newIsPaid}
+                  onValueChange={setNewIsPaid}
+                  trackColor={{ true: colors.success }}
+                />
+              </View>
+
+              <Pressable accessibilityRole="button"
+                onPress={handleAddBill}
+                style={[styles.submitBtn, (!newProvider.trim() || !newAmount) && styles.submitBtnDisabled]}
+              >
+                <Ionicons name="add-circle" size={18} color="#fff" />
+                <Text style={styles.submitBtnText}>{editingBill ? 'Save Changes' : 'Add Bill'}</Text>
+              </Pressable>
+            </ScrollView>
+          </View>
+        </KeyboardSafeView>
       </Modal>
           </View>
         )}

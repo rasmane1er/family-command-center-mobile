@@ -22,6 +22,7 @@ import { useFamilyStore } from '../../store/useFamilyStore';
 import type { FamilyMember } from '../../types';
 
 import { generateId } from '../../utils/generateId';
+import { KeyboardSafeView } from '../../components/common/KeyboardSafeView';
 
 const OCCASION_EMOJIS: Record<GiftOccasion, string> = {
   birthday: '🎂',
@@ -426,139 +427,141 @@ export function GiftPlannerScreen({ navigation }: any) {
 
       {/* Add Gift Modal */}
       <Modal visible={showAddModal} animationType="slide" presentationStyle="pageSheet">
-        <View style={styles.modalContainer}>
-          <View style={styles.modalHeader}>
-            <Text style={styles.modalTitle}>Add Gift Idea</Text>
-            <Pressable accessibilityRole="button" onPress={() => { resetModal(); setShowAddModal(false); }}>
-              <Ionicons name="close" size={24} color={colors.text} />
-            </Pressable>
-          </View>
-
-          <ScrollView style={styles.modalScroll} showsVerticalScrollIndicator={false}>
-            <Text style={styles.modalLabel}>For</Text>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 16 }}>
-              {members.map((m) => (
-                <Pressable accessibilityRole="button"
-                  key={m.id}
-                  onPress={() => setNewForMemberId(m.id)}
-                  style={[styles.modalMemberChip, newForMemberId === m.id && styles.modalMemberChipActive]}
-                >
-                  <View style={[styles.modalMemberAvatar, { backgroundColor: m.avatarColor }]}>
-                    <Text style={styles.modalMemberAvatarText}>{m.name[0]}</Text>
-                  </View>
-                  <Text style={[styles.modalMemberName, newForMemberId === m.id && { color: '#C2185B', fontWeight: '700' }]}>{m.name}</Text>
-                </Pressable>
-              ))}
-            </ScrollView>
-
-            <Text style={styles.modalLabel}>Occasion</Text>
-            <View style={styles.occasionGrid}>
-              {OCCASIONS.map((occ) => (
-                <Pressable accessibilityRole="button"
-                  key={occ}
-                  onPress={() => setNewOccasion(occ)}
-                  style={[styles.occasionGridItem, newOccasion === occ && styles.occasionGridItemActive]}
-                >
-                  <Text style={styles.occasionGridEmoji}>{OCCASION_EMOJIS[occ]}</Text>
-                  <Text style={[styles.occasionGridLabel, newOccasion === occ && { color: '#C2185B' }]}>
-                    {t(`family.screens.giftPlanner.${OCCASION_LABEL_KEYS[occ]}`)}
-                  </Text>
-                </Pressable>
-              ))}
-            </View>
-
-            <Text style={styles.modalLabel}>Gift Title *</Text>
-            <TextInput accessibilityLabel="e.g. Wireless headphones"
-              style={styles.modalInput}
-              value={newTitle}
-              onChangeText={setNewTitle}
-              placeholder="e.g. Wireless headphones"
-              placeholderTextColor={colors.textMuted}
-            />
-
-            <Text style={styles.modalLabel}>Description</Text>
-            <TextInput accessibilityLabel="Optional note about this gift"
-              style={[styles.modalInput, { height: 70 }]}
-              value={newDescription}
-              onChangeText={setNewDescription}
-              placeholder="Optional note about this gift"
-              placeholderTextColor={colors.textMuted}
-              multiline
-            />
-
-            <Text style={styles.modalLabel}>Estimated Price ($)</Text>
-            <TextInput accessibilityLabel="0.00"
-              style={styles.modalInput}
-              value={newPrice}
-              onChangeText={setNewPrice}
-              placeholder="0.00"
-              placeholderTextColor={colors.textMuted}
-              keyboardType="decimal-pad"
-            />
-
-            <Text style={styles.modalLabel}>Priority</Text>
-            <View style={styles.chipRow}>
-              {PRIORITIES.map((p) => (
-                <Pressable accessibilityRole="button" key={p} onPress={() => setNewPriority(p)} style={[styles.chip, newPriority === p && { backgroundColor: PRIORITY_COLORS[p], borderColor: PRIORITY_COLORS[p] }]}>
-                  <Text style={[styles.chipText, newPriority === p && { color: '#fff' }]}>
-                    {p.charAt(0).toUpperCase() + p.slice(1)}
-                  </Text>
-                </Pressable>
-              ))}
-            </View>
-
-            <Text style={styles.modalLabel}>Purchased By</Text>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 16 }}>
-              <Pressable accessibilityRole="button"
-                onPress={() => setNewPurchasedBy('')}
-                style={[styles.chip, !newPurchasedBy && styles.chipActive]}
-              >
-                <Text style={[styles.chipText, !newPurchasedBy && styles.chipTextActive]}>None</Text>
+        <KeyboardSafeView>
+          <View style={styles.modalContainer}>
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalTitle}>Add Gift Idea</Text>
+              <Pressable accessibilityRole="button" onPress={() => { resetModal(); setShowAddModal(false); }}>
+                <Ionicons name="close" size={24} color={colors.text} />
               </Pressable>
-              {members.map((m) => (
-                <Pressable accessibilityRole="button"
-                  key={m.id}
-                  onPress={() => setNewPurchasedBy(m.id)}
-                  style={[styles.chip, { marginLeft: 8 }, newPurchasedBy === m.id && styles.chipActive]}
-                >
-                  <Text style={[styles.chipText, newPurchasedBy === m.id && styles.chipTextActive]}>{m.name}</Text>
-                </Pressable>
-              ))}
-            </ScrollView>
-
-            <View style={styles.surpriseRow}>
-              <View>
-                <Text style={styles.surpriseLabel}>Is a Surprise?</Text>
-                <Text style={styles.surpriseSub}>Hide from the recipient</Text>
-              </View>
-              <Switch
-                value={newIsSurprise}
-                onValueChange={setNewIsSurprise}
-                trackColor={{ false: colors.border, true: '#C2185B60' }}
-                thumbColor={newIsSurprise ? '#C2185B' : colors.border}
-              />
             </View>
 
-            <Text style={styles.modalLabel}>Notes</Text>
-            <TextInput accessibilityLabel="Optional notes"
-              style={[styles.modalInput, { height: 60 }]}
-              value={newNotes}
-              onChangeText={setNewNotes}
-              placeholder="Optional notes"
-              placeholderTextColor={colors.textMuted}
-              multiline
-            />
+            <ScrollView style={styles.modalScroll} showsVerticalScrollIndicator={false}>
+              <Text style={styles.modalLabel}>For</Text>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 16 }}>
+                {members.map((m) => (
+                  <Pressable accessibilityRole="button"
+                    key={m.id}
+                    onPress={() => setNewForMemberId(m.id)}
+                    style={[styles.modalMemberChip, newForMemberId === m.id && styles.modalMemberChipActive]}
+                  >
+                    <View style={[styles.modalMemberAvatar, { backgroundColor: m.avatarColor }]}>
+                      <Text style={styles.modalMemberAvatarText}>{m.name[0]}</Text>
+                    </View>
+                    <Text style={[styles.modalMemberName, newForMemberId === m.id && { color: '#C2185B', fontWeight: '700' }]}>{m.name}</Text>
+                  </Pressable>
+                ))}
+              </ScrollView>
 
-            <Pressable accessibilityRole="button"
-              onPress={handleAdd}
-              style={[styles.submitBtn, !newTitle.trim() && styles.submitBtnDisabled]}
-            >
-              <Text style={styles.submitBtnText}>Add Gift Idea 🎁</Text>
-            </Pressable>
+              <Text style={styles.modalLabel}>Occasion</Text>
+              <View style={styles.occasionGrid}>
+                {OCCASIONS.map((occ) => (
+                  <Pressable accessibilityRole="button"
+                    key={occ}
+                    onPress={() => setNewOccasion(occ)}
+                    style={[styles.occasionGridItem, newOccasion === occ && styles.occasionGridItemActive]}
+                  >
+                    <Text style={styles.occasionGridEmoji}>{OCCASION_EMOJIS[occ]}</Text>
+                    <Text style={[styles.occasionGridLabel, newOccasion === occ && { color: '#C2185B' }]}>
+                      {t(`family.screens.giftPlanner.${OCCASION_LABEL_KEYS[occ]}`)}
+                    </Text>
+                  </Pressable>
+                ))}
+              </View>
 
-            <View style={{ height: 40 }} />
-          </ScrollView>
-        </View>
+              <Text style={styles.modalLabel}>Gift Title *</Text>
+              <TextInput accessibilityLabel="e.g. Wireless headphones"
+                style={styles.modalInput}
+                value={newTitle}
+                onChangeText={setNewTitle}
+                placeholder="e.g. Wireless headphones"
+                placeholderTextColor={colors.textMuted}
+              />
+
+              <Text style={styles.modalLabel}>Description</Text>
+              <TextInput accessibilityLabel="Optional note about this gift"
+                style={[styles.modalInput, { height: 70 }]}
+                value={newDescription}
+                onChangeText={setNewDescription}
+                placeholder="Optional note about this gift"
+                placeholderTextColor={colors.textMuted}
+                multiline
+              />
+
+              <Text style={styles.modalLabel}>Estimated Price ($)</Text>
+              <TextInput accessibilityLabel="0.00"
+                style={styles.modalInput}
+                value={newPrice}
+                onChangeText={setNewPrice}
+                placeholder="0.00"
+                placeholderTextColor={colors.textMuted}
+                keyboardType="decimal-pad"
+              />
+
+              <Text style={styles.modalLabel}>Priority</Text>
+              <View style={styles.chipRow}>
+                {PRIORITIES.map((p) => (
+                  <Pressable accessibilityRole="button" key={p} onPress={() => setNewPriority(p)} style={[styles.chip, newPriority === p && { backgroundColor: PRIORITY_COLORS[p], borderColor: PRIORITY_COLORS[p] }]}>
+                    <Text style={[styles.chipText, newPriority === p && { color: '#fff' }]}>
+                      {p.charAt(0).toUpperCase() + p.slice(1)}
+                    </Text>
+                  </Pressable>
+                ))}
+              </View>
+
+              <Text style={styles.modalLabel}>Purchased By</Text>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 16 }}>
+                <Pressable accessibilityRole="button"
+                  onPress={() => setNewPurchasedBy('')}
+                  style={[styles.chip, !newPurchasedBy && styles.chipActive]}
+                >
+                  <Text style={[styles.chipText, !newPurchasedBy && styles.chipTextActive]}>None</Text>
+                </Pressable>
+                {members.map((m) => (
+                  <Pressable accessibilityRole="button"
+                    key={m.id}
+                    onPress={() => setNewPurchasedBy(m.id)}
+                    style={[styles.chip, { marginLeft: 8 }, newPurchasedBy === m.id && styles.chipActive]}
+                  >
+                    <Text style={[styles.chipText, newPurchasedBy === m.id && styles.chipTextActive]}>{m.name}</Text>
+                  </Pressable>
+                ))}
+              </ScrollView>
+
+              <View style={styles.surpriseRow}>
+                <View>
+                  <Text style={styles.surpriseLabel}>Is a Surprise?</Text>
+                  <Text style={styles.surpriseSub}>Hide from the recipient</Text>
+                </View>
+                <Switch
+                  value={newIsSurprise}
+                  onValueChange={setNewIsSurprise}
+                  trackColor={{ false: colors.border, true: '#C2185B60' }}
+                  thumbColor={newIsSurprise ? '#C2185B' : colors.border}
+                />
+              </View>
+
+              <Text style={styles.modalLabel}>Notes</Text>
+              <TextInput accessibilityLabel="Optional notes"
+                style={[styles.modalInput, { height: 60 }]}
+                value={newNotes}
+                onChangeText={setNewNotes}
+                placeholder="Optional notes"
+                placeholderTextColor={colors.textMuted}
+                multiline
+              />
+
+              <Pressable accessibilityRole="button"
+                onPress={handleAdd}
+                style={[styles.submitBtn, !newTitle.trim() && styles.submitBtnDisabled]}
+              >
+                <Text style={styles.submitBtnText}>Add Gift Idea 🎁</Text>
+              </Pressable>
+
+              <View style={{ height: 40 }} />
+            </ScrollView>
+          </View>
+        </KeyboardSafeView>
       </Modal>
     </View>
   );

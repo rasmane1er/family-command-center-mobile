@@ -18,6 +18,7 @@ import { useHabitsStore, type Habit } from '../../store/useHabitsStore';
 import { useFamilyStore } from '../../store/useFamilyStore';
 import { useAuthStore } from '../../store/useAuthStore';
 import type { FamilyMember } from '../../types';
+import { KeyboardSafeView } from '../../components/common/KeyboardSafeView';
 
 const HABIT_ICONS = ['fitness-outline', 'book-outline', 'water-outline', 'bed-outline', 'restaurant-outline', 'walk-outline', 'heart-outline', 'star-outline', 'musical-notes-outline', 'bicycle-outline'];
 const HABIT_COLORS = ['#E74C3C', '#E67E22', '#F1C40F', '#27AE60', '#2980B9', '#9B59B6', '#E91E63', '#00BCD4'];
@@ -299,69 +300,71 @@ export function HabitsScreen({ navigation }: any) {
       </CollapsibleHeader>
 
       <Modal visible={showModal} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setShowModal(false)}>
-        <ScrollView style={styles.modal} contentContainerStyle={{ paddingBottom: 40 }}>
-          <View style={styles.modalHandle} />
-          <Text style={styles.modalTitle}>{t('habits.addHabit')}</Text>
+        <KeyboardSafeView>
+          <ScrollView style={styles.modal} contentContainerStyle={{ paddingBottom: 40 }}>
+            <View style={styles.modalHandle} />
+            <Text style={styles.modalTitle}>{t('habits.addHabit')}</Text>
 
-          <TextInput accessibilityLabel="Habit name..."
-            style={styles.modalInput}
-            placeholder="Habit name..."
-            value={newTitle}
-            onChangeText={setNewTitle}
-            placeholderTextColor={colors.textMuted}
-            autoFocus
-          />
-          <TextInput accessibilityLabel="Description (optional)"
-            style={styles.modalInput}
-            placeholder="Description (optional)"
-            value={newDesc}
-            onChangeText={setNewDesc}
-            placeholderTextColor={colors.textMuted}
-          />
+            <TextInput accessibilityLabel="Habit name..."
+              style={styles.modalInput}
+              placeholder="Habit name..."
+              value={newTitle}
+              onChangeText={setNewTitle}
+              placeholderTextColor={colors.textMuted}
+              autoFocus
+            />
+            <TextInput accessibilityLabel="Description (optional)"
+              style={styles.modalInput}
+              placeholder="Description (optional)"
+              value={newDesc}
+              onChangeText={setNewDesc}
+              placeholderTextColor={colors.textMuted}
+            />
 
-          <Text style={styles.modalLabel}>Frequency</Text>
-          <View style={styles.freqRow}>
-            {(['daily', 'weekly'] as const).map((f) => (
-              <Pressable accessibilityRole="button" key={f} onPress={() => setNewFrequency(f)} style={[styles.freqChip, newFrequency === f && styles.freqChipActive]}>
-                <Text style={[styles.freqChipText, newFrequency === f && styles.freqChipTextActive]}>
-                  {f === 'daily' ? '📅 Daily' : '📆 Weekly'}
-                </Text>
+            <Text style={styles.modalLabel}>Frequency</Text>
+            <View style={styles.freqRow}>
+              {(['daily', 'weekly'] as const).map((f) => (
+                <Pressable accessibilityRole="button" key={f} onPress={() => setNewFrequency(f)} style={[styles.freqChip, newFrequency === f && styles.freqChipActive]}>
+                  <Text style={[styles.freqChipText, newFrequency === f && styles.freqChipTextActive]}>
+                    {f === 'daily' ? '📅 Daily' : '📆 Weekly'}
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
+
+            <Text style={styles.modalLabel}>Icon</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 16 }}>
+              {HABIT_ICONS.map((icon) => (
+                <Pressable accessibilityRole="button" key={icon} onPress={() => setNewIcon(icon)} style={[styles.iconPick, newIcon === icon && { backgroundColor: newColor + '30', borderColor: newColor }]}>
+                  <Ionicons name={icon as any} size={24} color={newIcon === icon ? newColor : colors.textMuted} />
+                </Pressable>
+              ))}
+            </ScrollView>
+
+            <Text style={styles.modalLabel}>Color</Text>
+            <View style={styles.colorRow}>
+              {HABIT_COLORS.map((c) => (
+                <Pressable accessibilityRole="button" key={c} onPress={() => setNewColor(c)} style={[styles.colorSwatch, { backgroundColor: c }, newColor === c && styles.colorSwatchSelected]} />
+              ))}
+            </View>
+
+            <Text style={styles.modalLabel}>Assign To (Personal)</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 24 }}>
+              <Pressable accessibilityRole="button" onPress={() => setNewMemberId(null)} style={[styles.assignChip, !newMemberId && styles.assignChipActive]}>
+                <Text style={styles.assignChipLabel}>Family</Text>
               </Pressable>
-            ))}
-          </View>
+              {members.map((m) => (
+                <Pressable accessibilityRole="button" key={m.id} onPress={() => setNewMemberId(m.id)} style={[styles.assignChip, newMemberId === m.id && styles.assignChipActive]}>
+                  <Avatar name={m.name} color={m.avatarColor} size={28} />
+                  <Text style={styles.assignChipLabel}>{m.name.split(' ')[0]}</Text>
+                </Pressable>
+              ))}
+            </ScrollView>
 
-          <Text style={styles.modalLabel}>Icon</Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 16 }}>
-            {HABIT_ICONS.map((icon) => (
-              <Pressable accessibilityRole="button" key={icon} onPress={() => setNewIcon(icon)} style={[styles.iconPick, newIcon === icon && { backgroundColor: newColor + '30', borderColor: newColor }]}>
-                <Ionicons name={icon as any} size={24} color={newIcon === icon ? newColor : colors.textMuted} />
-              </Pressable>
-            ))}
+            <Button title="Add Habit" onPress={handleAddHabit} fullWidth size="lg" disabled={!newTitle.trim()} />
+            <Button title="Cancel" onPress={() => setShowModal(false)} variant="ghost" fullWidth style={{ marginTop: 8 }} />
           </ScrollView>
-
-          <Text style={styles.modalLabel}>Color</Text>
-          <View style={styles.colorRow}>
-            {HABIT_COLORS.map((c) => (
-              <Pressable accessibilityRole="button" key={c} onPress={() => setNewColor(c)} style={[styles.colorSwatch, { backgroundColor: c }, newColor === c && styles.colorSwatchSelected]} />
-            ))}
-          </View>
-
-          <Text style={styles.modalLabel}>Assign To (Personal)</Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 24 }}>
-            <Pressable accessibilityRole="button" onPress={() => setNewMemberId(null)} style={[styles.assignChip, !newMemberId && styles.assignChipActive]}>
-              <Text style={styles.assignChipLabel}>Family</Text>
-            </Pressable>
-            {members.map((m) => (
-              <Pressable accessibilityRole="button" key={m.id} onPress={() => setNewMemberId(m.id)} style={[styles.assignChip, newMemberId === m.id && styles.assignChipActive]}>
-                <Avatar name={m.name} color={m.avatarColor} size={28} />
-                <Text style={styles.assignChipLabel}>{m.name.split(' ')[0]}</Text>
-              </Pressable>
-            ))}
-          </ScrollView>
-
-          <Button title="Add Habit" onPress={handleAddHabit} fullWidth size="lg" disabled={!newTitle.trim()} />
-          <Button title="Cancel" onPress={() => setShowModal(false)} variant="ghost" fullWidth style={{ marginTop: 8 }} />
-        </ScrollView>
+        </KeyboardSafeView>
       </Modal>
     </View>
   );

@@ -9,9 +9,9 @@ import {
   TextInput,
   Alert,
   Switch,
-  KeyboardAvoidingView,
   Platform,
 } from 'react-native';
+import { KeyboardAvoidingView } from '../../components/common/KeyboardAvoidingView';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
@@ -356,7 +356,7 @@ export function VolunteerTrackerScreen({ navigation: _navigation }: any) {
 
       {/* Add Log Modal */}
       <Modal visible={showAddLog} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setShowAddLog(false)}>
-        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
+        <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
           <ScrollView style={styles.modal} contentContainerStyle={{ padding: 20, paddingBottom: 40 }}>
             <View style={{ width: 40, height: 4, backgroundColor: '#ccc', borderRadius: 2, alignSelf: 'center', marginBottom: 16 }} />
             <Text style={styles.modalTitle}>Log Volunteer Hours</Text>
@@ -400,7 +400,7 @@ export function VolunteerTrackerScreen({ navigation: _navigation }: any) {
 
       {/* Set Goal Modal */}
       <Modal visible={showSetGoal} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setShowSetGoal(false)}>
-        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
+        <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
           <View style={{ ...styles.modal, padding: 20 }}>
             <View style={{ width: 40, height: 4, backgroundColor: '#ccc', borderRadius: 2, alignSelf: 'center', marginBottom: 16 }} />
             <Text style={styles.modalTitle}>Set Annual Goal</Text>

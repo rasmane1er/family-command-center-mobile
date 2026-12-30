@@ -16,6 +16,7 @@ import { useJoinRequestsStore } from '../../store/useJoinRequestsStore';
 import { useAppStore } from '../../store/useAppStore';
 import { useAuthStore } from '../../store/useAuthStore';
 import { colors } from '../../theme/colors';
+import { KeyboardSafeView } from '../../components/common/KeyboardSafeView';
 
 type JoinRole = 'parent' | 'child' | 'guardian' | 'grandparent' | 'caregiver';
 
@@ -183,66 +184,68 @@ export function JoinFamilyScreen({ navigation }: any) {
           setScanned(false);
         }}
       >
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalCard}>
-            <Ionicons name="people-circle-outline" size={42} color={colors.primary} />
-            <Text style={styles.modalTitle}>{t('family.screens.joinFamily.modalTitle')}</Text>
-            <Text style={styles.modalSubtitle}>
-              {t('family.screens.joinFamily.modalSubtitle', {
-                familyName: inviteData?.familyName ?? t('family.screens.joinFamily.defaultFamilyName'),
-              })}
-            </Text>
+        <KeyboardSafeView>
+          <View style={styles.modalOverlay}>
+            <View style={styles.modalCard}>
+              <Ionicons name="people-circle-outline" size={42} color={colors.primary} />
+              <Text style={styles.modalTitle}>{t('family.screens.joinFamily.modalTitle')}</Text>
+              <Text style={styles.modalSubtitle}>
+                {t('family.screens.joinFamily.modalSubtitle', {
+                  familyName: inviteData?.familyName ?? t('family.screens.joinFamily.defaultFamilyName'),
+                })}
+              </Text>
 
-            <Text style={styles.label}>{t('family.screens.joinFamily.yourName')}</Text>
-            <TextInput accessibilityLabel={t('family.screens.joinFamily.namePlaceholder')}
-              style={styles.input}
-              placeholder={t('family.screens.joinFamily.namePlaceholder')}
-              value={requesterName}
-              onChangeText={setRequesterName}
-              placeholderTextColor={colors.textMuted}
-              autoFocus
-            />
+              <Text style={styles.label}>{t('family.screens.joinFamily.yourName')}</Text>
+              <TextInput accessibilityLabel={t('family.screens.joinFamily.namePlaceholder')}
+                style={styles.input}
+                placeholder={t('family.screens.joinFamily.namePlaceholder')}
+                value={requesterName}
+                onChangeText={setRequesterName}
+                placeholderTextColor={colors.textMuted}
+                autoFocus
+              />
 
-            <Text style={styles.label}>{t('family.screens.joinFamily.role')}</Text>
-            <View style={styles.roleGrid}>
-              {ROLES.map((role) => (
-                <Pressable accessibilityRole="button"
-                  key={role}
-                  onPress={() => setRequesterRole(role)}
-                  style={[styles.roleChip, requesterRole === role && styles.roleChipActive]}
-                >
-                  <Text
-                    style={[
-                      styles.roleChipText,
-                      requesterRole === role && styles.roleChipTextActive,
-                    ]}
+              <Text style={styles.label}>{t('family.screens.joinFamily.role')}</Text>
+              <View style={styles.roleGrid}>
+                {ROLES.map((role) => (
+                  <Pressable accessibilityRole="button"
+                    key={role}
+                    onPress={() => setRequesterRole(role)}
+                    style={[styles.roleChip, requesterRole === role && styles.roleChipActive]}
                   >
-                    {ROLE_LABELS[role]}
-                  </Text>
-                </Pressable>
-              ))}
+                    <Text
+                      style={[
+                        styles.roleChipText,
+                        requesterRole === role && styles.roleChipTextActive,
+                      ]}
+                    >
+                      {ROLE_LABELS[role]}
+                    </Text>
+                  </Pressable>
+                ))}
+              </View>
+
+              <Button
+                title={t('family.screens.joinFamily.submitJoinRequest')}
+                onPress={submitJoinRequest}
+                fullWidth
+                disabled={!requesterName.trim() || sending}
+                style={{ marginTop: 10 }}
+              />
+
+              <Button
+                title={t('family.screens.joinFamily.cancel')}
+                variant="ghost"
+                onPress={() => {
+                  setShowJoinModal(false);
+                  setScanned(false);
+                }}
+                fullWidth
+                style={{ marginTop: 8 }}
+              />
             </View>
-
-            <Button
-              title={t('family.screens.joinFamily.submitJoinRequest')}
-              onPress={submitJoinRequest}
-              fullWidth
-              disabled={!requesterName.trim() || sending}
-              style={{ marginTop: 10 }}
-            />
-
-            <Button
-              title={t('family.screens.joinFamily.cancel')}
-              variant="ghost"
-              onPress={() => {
-                setShowJoinModal(false);
-                setScanned(false);
-              }}
-              fullWidth
-              style={{ marginTop: 8 }}
-            />
           </View>
-        </View>
+        </KeyboardSafeView>
       </Modal>
     </View>
   );

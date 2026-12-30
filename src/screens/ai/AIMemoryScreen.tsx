@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react';
-import { View, Text, StyleSheet, ScrollView, FlatList, Pressable, TextInput, Modal, Alert, ActivityIndicator, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, FlatList, Pressable, TextInput, Modal, Alert, ActivityIndicator, Platform } from 'react-native';
+import { KeyboardAvoidingView } from '../../components/common/KeyboardAvoidingView';
 import { AIResetMenu } from '../../components/ai/AIResetMenu';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
@@ -20,6 +21,7 @@ import { chatWithMemoryAI, AIMessage } from '../../services/aiService';
 import type { FamilyMemory, MemoryType } from '../../types';
 import { useTranslation } from 'react-i18next';
 import { SubscriptionGate } from '../../components/common/SubscriptionGate';
+import { KeyboardSafeView } from '../../components/common/KeyboardSafeView';
 
 const TYPE_CONFIG: Record<MemoryType, { icon: string; color: string; label: string }> = {
   preference: { icon: 'heart', color: '#E74C3C', label: 'Preference' },
@@ -332,64 +334,66 @@ export function AIMemoryScreen({ navigation }: any) {
       </CollapsibleHeader>
 
       <Modal visible={showModal} animationType="slide" presentationStyle="pageSheet">
-        <ScrollView style={dynStyles.modal} contentContainerStyle={{ paddingBottom: 40 }}>
-          <View style={dynStyles.modalHandle} />
-          <Text style={dynStyles.modalTitle}>Add Memory</Text>
+        <KeyboardSafeView>
+          <ScrollView style={dynStyles.modal} contentContainerStyle={{ paddingBottom: 40 }}>
+            <View style={dynStyles.modalHandle} />
+            <Text style={dynStyles.modalTitle}>Add Memory</Text>
 
-          <Text style={dynStyles.modalLabel}>Type</Text>
-          <View style={dynStyles.typeGrid}>
-            {(Object.keys(TYPE_CONFIG) as MemoryType[]).map((t) => {
-              const cfg = TYPE_CONFIG[t];
-              return (
-                <Pressable accessibilityRole="button" key={t} onPress={() => setNewType(t)} style={[dynStyles.typeChip, newType === t && { backgroundColor: cfg.color, borderColor: cfg.color }]}>
-                  <Ionicons name={cfg.icon as any} size={14} color={newType === t ? '#fff' : cfg.color} />
-                  <Text style={[dynStyles.typeChipText, newType === t && { color: '#fff' }]}>{cfg.label}</Text>
+            <Text style={dynStyles.modalLabel}>Type</Text>
+            <View style={dynStyles.typeGrid}>
+              {(Object.keys(TYPE_CONFIG) as MemoryType[]).map((t) => {
+                const cfg = TYPE_CONFIG[t];
+                return (
+                  <Pressable accessibilityRole="button" key={t} onPress={() => setNewType(t)} style={[dynStyles.typeChip, newType === t && { backgroundColor: cfg.color, borderColor: cfg.color }]}>
+                    <Ionicons name={cfg.icon as any} size={14} color={newType === t ? '#fff' : cfg.color} />
+                    <Text style={[dynStyles.typeChipText, newType === t && { color: '#fff' }]}>{cfg.label}</Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+
+            <Text style={dynStyles.modalLabel}>Title</Text>
+            <TextInput accessibilityLabel="Give this memory a title..." style={dynStyles.modalInput} value={newTitle} onChangeText={setNewTitle} placeholder="Give this memory a title..." placeholderTextColor={colors.textMuted} />
+
+            <Text style={dynStyles.modalLabel}>Content</Text>
+            <TextInput accessibilityLabel="What happened? What should be remembered?" style={[dynStyles.modalInput, dynStyles.modalTextarea]} value={newContent} onChangeText={setNewContent} placeholder="What happened? What should be remembered?" placeholderTextColor={colors.textMuted} multiline numberOfLines={4} />
+
+            <Text style={dynStyles.modalLabel}>Member (Optional)</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 16 }}>
+              <Pressable accessibilityRole="button" onPress={() => setNewMemberId('')} style={[dynStyles.memberChip, !newMemberId && dynStyles.memberChipActive]}>
+                <Text style={[dynStyles.memberChipText, !newMemberId && dynStyles.memberChipTextActive]}>Family</Text>
+              </Pressable>
+              {members.map((m) => (
+                <Pressable accessibilityRole="button" key={m.id} onPress={() => setNewMemberId(m.id)} style={[dynStyles.memberChip, newMemberId === m.id && dynStyles.memberChipActive]}>
+                  <View style={[dynStyles.memberDot, { backgroundColor: m.avatarColor }]} />
+                  <Text style={[dynStyles.memberChipText, newMemberId === m.id && dynStyles.memberChipTextActive]}>{m.name.split(' ')[0]}</Text>
                 </Pressable>
-              );
-            })}
-          </View>
+              ))}
+            </ScrollView>
 
-          <Text style={dynStyles.modalLabel}>Title</Text>
-          <TextInput accessibilityLabel="Give this memory a title..." style={dynStyles.modalInput} value={newTitle} onChangeText={setNewTitle} placeholder="Give this memory a title..." placeholderTextColor={colors.textMuted} />
+            <Text style={dynStyles.modalLabel}>Sentiment</Text>
+            <View style={dynStyles.sentimentRow}>
+              {(['positive', 'neutral', 'negative'] as const).map((s) => (
+                <Pressable accessibilityRole="button" key={s} onPress={() => setNewSentiment(s)} style={[dynStyles.sentimentChip, newSentiment === s && dynStyles.sentimentChipActive]}>
+                  <Text style={[dynStyles.sentimentText, newSentiment === s && dynStyles.sentimentTextActive]}>
+                    {s === 'positive' ? '😊 Positive' : s === 'neutral' ? '😐 Neutral' : '😔 Negative'}
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
 
-          <Text style={dynStyles.modalLabel}>Content</Text>
-          <TextInput accessibilityLabel="What happened? What should be remembered?" style={[dynStyles.modalInput, dynStyles.modalTextarea]} value={newContent} onChangeText={setNewContent} placeholder="What happened? What should be remembered?" placeholderTextColor={colors.textMuted} multiline numberOfLines={4} />
+            <Text style={dynStyles.modalLabel}>Tags (comma-separated)</Text>
+            <TextInput accessibilityLabel="family, milestone, finance..." style={dynStyles.modalInput} value={newTags} onChangeText={setNewTags} placeholder="family, milestone, finance..." placeholderTextColor={colors.textMuted} />
 
-          <Text style={dynStyles.modalLabel}>Member (Optional)</Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 16 }}>
-            <Pressable accessibilityRole="button" onPress={() => setNewMemberId('')} style={[dynStyles.memberChip, !newMemberId && dynStyles.memberChipActive]}>
-              <Text style={[dynStyles.memberChipText, !newMemberId && dynStyles.memberChipTextActive]}>Family</Text>
-            </Pressable>
-            {members.map((m) => (
-              <Pressable accessibilityRole="button" key={m.id} onPress={() => setNewMemberId(m.id)} style={[dynStyles.memberChip, newMemberId === m.id && dynStyles.memberChipActive]}>
-                <View style={[dynStyles.memberDot, { backgroundColor: m.avatarColor }]} />
-                <Text style={[dynStyles.memberChipText, newMemberId === m.id && dynStyles.memberChipTextActive]}>{m.name.split(' ')[0]}</Text>
-              </Pressable>
-            ))}
+            <Button title="Save Memory" onPress={handleAddMemory} />
+            <Button title="Cancel" onPress={() => setShowModal(false)} variant="ghost" style={{ marginTop: 8 }} />
           </ScrollView>
-
-          <Text style={dynStyles.modalLabel}>Sentiment</Text>
-          <View style={dynStyles.sentimentRow}>
-            {(['positive', 'neutral', 'negative'] as const).map((s) => (
-              <Pressable accessibilityRole="button" key={s} onPress={() => setNewSentiment(s)} style={[dynStyles.sentimentChip, newSentiment === s && dynStyles.sentimentChipActive]}>
-                <Text style={[dynStyles.sentimentText, newSentiment === s && dynStyles.sentimentTextActive]}>
-                  {s === 'positive' ? '😊 Positive' : s === 'neutral' ? '😐 Neutral' : '😔 Negative'}
-                </Text>
-              </Pressable>
-            ))}
-          </View>
-
-          <Text style={dynStyles.modalLabel}>Tags (comma-separated)</Text>
-          <TextInput accessibilityLabel="family, milestone, finance..." style={dynStyles.modalInput} value={newTags} onChangeText={setNewTags} placeholder="family, milestone, finance..." placeholderTextColor={colors.textMuted} />
-
-          <Button title="Save Memory" onPress={handleAddMemory} />
-          <Button title="Cancel" onPress={() => setShowModal(false)} variant="ghost" style={{ marginTop: 8 }} />
-        </ScrollView>
+        </KeyboardSafeView>
       </Modal>
 
       {/* AI Chat Modal */}
       <Modal visible={showAIChat} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setShowAIChat(false)}>
-        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={dynStyles.aiModal}>
+        <KeyboardAvoidingView behavior="padding" style={dynStyles.aiModal}>
           <View style={dynStyles.aiModalHeader}>
             <Text style={dynStyles.aiModalTitle}>✨ Ask AI about your memories</Text>
             <Pressable accessibilityRole="button" onPress={() => setShowAIChat(false)} style={dynStyles.aiModalClose}>

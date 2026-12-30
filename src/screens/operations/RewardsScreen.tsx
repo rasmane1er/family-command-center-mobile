@@ -21,6 +21,7 @@ import { useTranslation } from 'react-i18next';
 import type { RewardCatalogItem } from '../../types';
 
 import { generateId } from '../../utils/generateId';
+import { KeyboardSafeView } from '../../components/common/KeyboardSafeView';
 
 const REWARD_COLORS = ['#8E44AD', '#F5A623', '#2C3E50', '#E74C3C', '#E91E63', '#27AE60', '#2980B9', '#9B59B6'];
 const DATE_LOCALES: Record<string, typeof enUS> = { ar, de, en: enUS, es, fr, it, ja, ko, pt: ptBR, zh: zhCN };
@@ -515,84 +516,88 @@ export function RewardsScreen({ navigation, route }: any) {
       </CollapsibleHeader>
 
       <Modal visible={showRewardForm} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setShowRewardForm(false)}>
-        <ScrollView style={styles.modal} contentContainerStyle={{ paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
-          <View style={styles.modalHandle} />
-          <Text style={styles.modalTitle}>{t(editingReward ? 'rewards.editReward' : 'rewards.addReward')}</Text>
+        <KeyboardSafeView>
+          <ScrollView style={styles.modal} contentContainerStyle={{ paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
+            <View style={styles.modalHandle} />
+            <Text style={styles.modalTitle}>{t(editingReward ? 'rewards.editReward' : 'rewards.addReward')}</Text>
 
-          <Text style={styles.modalLabel}>{t('rewards.nameLabel')}</Text>
-          <TextInput accessibilityLabel={t('rewards.nameLabel')}
-            style={styles.modalInput}
-            placeholder={t('rewards.namePlaceholder')}
-            value={rewardName}
-            onChangeText={setRewardName}
-            placeholderTextColor={colors.textMuted}
-            autoFocus={!editingReward}
-          />
+            <Text style={styles.modalLabel}>{t('rewards.nameLabel')}</Text>
+            <TextInput accessibilityLabel={t('rewards.nameLabel')}
+              style={styles.modalInput}
+              placeholder={t('rewards.namePlaceholder')}
+              value={rewardName}
+              onChangeText={setRewardName}
+              placeholderTextColor={colors.textMuted}
+              autoFocus={!editingReward}
+            />
 
-          <Text style={styles.modalLabel}>{t('rewards.descLabel')}</Text>
-          <TextInput accessibilityLabel={t('rewards.descLabel')}
-            style={styles.modalInput}
-            placeholder={t('rewards.descPlaceholder')}
-            value={rewardDesc}
-            onChangeText={setRewardDesc}
-            placeholderTextColor={colors.textMuted}
-          />
+            <Text style={styles.modalLabel}>{t('rewards.descLabel')}</Text>
+            <TextInput accessibilityLabel={t('rewards.descLabel')}
+              style={styles.modalInput}
+              placeholder={t('rewards.descPlaceholder')}
+              value={rewardDesc}
+              onChangeText={setRewardDesc}
+              placeholderTextColor={colors.textMuted}
+            />
 
-          <Text style={styles.modalLabel}>{t('rewards.costLabel')}</Text>
-          <TextInput accessibilityLabel={t('rewards.costLabel')}
-            style={styles.modalInput}
-            placeholder={t('rewards.costPlaceholder')}
-            value={rewardCost}
-            onChangeText={setRewardCost}
-            keyboardType="number-pad"
-            placeholderTextColor={colors.textMuted}
-          />
+            <Text style={styles.modalLabel}>{t('rewards.costLabel')}</Text>
+            <TextInput accessibilityLabel={t('rewards.costLabel')}
+              style={styles.modalInput}
+              placeholder={t('rewards.costPlaceholder')}
+              value={rewardCost}
+              onChangeText={setRewardCost}
+              keyboardType="number-pad"
+              placeholderTextColor={colors.textMuted}
+            />
 
-          <Text style={styles.modalLabel}>{t('rewards.minutesLabel')}</Text>
-          <TextInput accessibilityLabel={t('rewards.minutesLabel')}
-            style={[styles.modalInput, { marginBottom: 24 }]}
-            placeholder="30"
-            value={rewardMinutes}
-            onChangeText={setRewardMinutes}
-            keyboardType="number-pad"
-            placeholderTextColor={colors.textMuted}
-          />
+            <Text style={styles.modalLabel}>{t('rewards.minutesLabel')}</Text>
+            <TextInput accessibilityLabel={t('rewards.minutesLabel')}
+              style={[styles.modalInput, { marginBottom: 24 }]}
+              placeholder="30"
+              value={rewardMinutes}
+              onChangeText={setRewardMinutes}
+              keyboardType="number-pad"
+              placeholderTextColor={colors.textMuted}
+            />
 
-          <Button
-            title={t(editingReward ? 'rewards.saveChanges' : 'rewards.addReward')}
-            onPress={handleSaveReward}
-            fullWidth
-            size="lg"
-            disabled={!rewardName.trim() || !rewardCost.trim()}
-          />
-          {editingReward && (
-            <Pressable accessibilityRole="button" style={styles.removeBtn} onPress={() => handleRemoveReward(editingReward)}>
-              <Ionicons name="trash-outline" size={16} color={colors.danger} />
-              <Text style={styles.removeText}>{t('rewards.removeReward')}</Text>
-            </Pressable>
-          )}
-          <Button title={t('common.cancel')} onPress={() => setShowRewardForm(false)} variant="ghost" fullWidth style={{ marginTop: 8 }} />
-        </ScrollView>
+            <Button
+              title={t(editingReward ? 'rewards.saveChanges' : 'rewards.addReward')}
+              onPress={handleSaveReward}
+              fullWidth
+              size="lg"
+              disabled={!rewardName.trim() || !rewardCost.trim()}
+            />
+            {editingReward && (
+              <Pressable accessibilityRole="button" style={styles.removeBtn} onPress={() => handleRemoveReward(editingReward)}>
+                <Ionicons name="trash-outline" size={16} color={colors.danger} />
+                <Text style={styles.removeText}>{t('rewards.removeReward')}</Text>
+              </Pressable>
+            )}
+            <Button title={t('common.cancel')} onPress={() => setShowRewardForm(false)} variant="ghost" fullWidth style={{ marginTop: 8 }} />
+          </ScrollView>
+        </KeyboardSafeView>
       </Modal>
 
       <Modal visible={showAdjust} animationType="slide" presentationStyle="pageSheet" onRequestClose={closeAdjust}>
-        <ScrollView style={styles.modal} contentContainerStyle={{ paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
-          <View style={styles.modalHandle} />
-          <Text style={styles.modalTitle}>{t('rewards.adjustTitle', { name: activeChild?.name ?? '' })}</Text>
+        <KeyboardSafeView>
+          <ScrollView style={styles.modal} contentContainerStyle={{ paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
+            <View style={styles.modalHandle} />
+            <Text style={styles.modalTitle}>{t('rewards.adjustTitle', { name: activeChild?.name ?? '' })}</Text>
 
-          <Text style={styles.modalLabel}>{t('rewards.adjustAmount')}</Text>
-          <TextInput accessibilityLabel={t('rewards.adjustAmount')}
-            style={[styles.modalInput, { marginBottom: 24 }]}
-            value={adjustAmount}
-            onChangeText={setAdjustAmount}
-            keyboardType="number-pad"
-            autoFocus
-          />
+            <Text style={styles.modalLabel}>{t('rewards.adjustAmount')}</Text>
+            <TextInput accessibilityLabel={t('rewards.adjustAmount')}
+              style={[styles.modalInput, { marginBottom: 24 }]}
+              value={adjustAmount}
+              onChangeText={setAdjustAmount}
+              keyboardType="number-pad"
+              autoFocus
+            />
 
-          <Button title={t('rewards.addPoints')} onPress={() => handleAdjust(1)} fullWidth size="lg" disabled={!adjustAmount.trim()} />
-          <Button title={t('rewards.takePoints')} onPress={() => handleAdjust(-1)} variant="outline" fullWidth style={{ marginTop: 8 }} disabled={!adjustAmount.trim()} />
-          <Button title={t('common.cancel')} onPress={closeAdjust} variant="ghost" fullWidth style={{ marginTop: 8 }} />
-        </ScrollView>
+            <Button title={t('rewards.addPoints')} onPress={() => handleAdjust(1)} fullWidth size="lg" disabled={!adjustAmount.trim()} />
+            <Button title={t('rewards.takePoints')} onPress={() => handleAdjust(-1)} variant="outline" fullWidth style={{ marginTop: 8 }} disabled={!adjustAmount.trim()} />
+            <Button title={t('common.cancel')} onPress={closeAdjust} variant="ghost" fullWidth style={{ marginTop: 8 }} />
+          </ScrollView>
+        </KeyboardSafeView>
       </Modal>
     </View>
   );

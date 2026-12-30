@@ -25,6 +25,7 @@ import { useFamilyStore } from '../../store/useFamilyStore';
 import { useAuthStore } from '../../store/useAuthStore';
 import { CollapsibleHeader } from '../../components/common/CollapsibleHeader';
 import { useTranslation } from 'react-i18next';
+import { KeyboardSafeView } from '../../components/common/KeyboardSafeView';
 
 const CATEGORY_CONFIG: Record<BucketCategory, { color: string; icon: string; labelKey: string }> = {
   travel:      { color: '#2980B9', icon: 'airplane',             labelKey: 'family.screens.bucketList.categoryTravel' },
@@ -441,148 +442,150 @@ export function BucketListScreen({ navigation }: any) {
 
       {/* Add Item Modal */}
       <Modal visible={showModal} animationType="slide" presentationStyle="pageSheet">
-        <View style={styles.modalContainer}>
-          <View style={styles.modalHeader}>
-            <Text style={styles.modalTitle}>{t('bucketList.addDream')}</Text>
-            <Pressable accessibilityRole="button" onPress={() => setShowModal(false)}>
-              <Ionicons name="close" size={24} color={colors.text} />
-            </Pressable>
-          </View>
-          <ScrollView contentContainerStyle={styles.modalContent}>
-            <Text style={styles.fieldLabel}>Choose an Emoji</Text>
-            <View style={styles.emojiGrid}>
-              {EMOJI_OPTIONS.map((e) => (
-                <Pressable accessibilityRole="button"
-                  key={e}
-                  onPress={() => setModalEmoji(e)}
-                  style={[
-                    styles.emojiBtn,
-                    modalEmoji === e && styles.emojiBtnActive,
-                  ]}
+        <KeyboardSafeView>
+          <View style={styles.modalContainer}>
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalTitle}>{t('bucketList.addDream')}</Text>
+              <Pressable accessibilityRole="button" onPress={() => setShowModal(false)}>
+                <Ionicons name="close" size={24} color={colors.text} />
+              </Pressable>
+            </View>
+            <ScrollView contentContainerStyle={styles.modalContent}>
+              <Text style={styles.fieldLabel}>Choose an Emoji</Text>
+              <View style={styles.emojiGrid}>
+                {EMOJI_OPTIONS.map((e) => (
+                  <Pressable accessibilityRole="button"
+                    key={e}
+                    onPress={() => setModalEmoji(e)}
+                    style={[
+                      styles.emojiBtn,
+                      modalEmoji === e && styles.emojiBtnActive,
+                    ]}
+                  >
+                    <Text style={styles.emojiText}>{e}</Text>
+                  </Pressable>
+                ))}
+              </View>
+
+              <Text style={styles.fieldLabel}>Title *</Text>
+              <TextInput accessibilityLabel="What's the dream?"
+                style={styles.textInput}
+                value={modalTitle}
+                onChangeText={setModalTitle}
+                placeholder="What's the dream?"
+                placeholderTextColor={colors.textMuted}
+              />
+
+              <Text style={styles.fieldLabel}>Description</Text>
+              <TextInput accessibilityLabel="Tell us more about this dream..."
+                style={[styles.textInput, styles.textInputMultiline]}
+                value={modalDesc}
+                onChangeText={setModalDesc}
+                placeholder="Tell us more about this dream..."
+                placeholderTextColor={colors.textMuted}
+                multiline
+                numberOfLines={3}
+              />
+
+              <Text style={styles.fieldLabel}>Category</Text>
+              <View style={styles.chipGrid}>
+                {CATEGORIES.map((cat) => {
+                  const cc = CATEGORY_CONFIG[cat];
+                  const isActive = modalCategory === cat;
+                  return (
+                    <Pressable accessibilityRole="button"
+                      key={cat}
+                      onPress={() => setModalCategory(cat)}
+                      style={[
+                        styles.chip,
+                        isActive && { backgroundColor: cc.color + '20', borderColor: cc.color },
+                      ]}
+                    >
+                      <Ionicons name={cc.icon as any} size={14} color={isActive ? cc.color : colors.textMuted} />
+                      <Text style={[styles.chipText, isActive && { color: cc.color }]}>{t(cc.labelKey)}</Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+
+              <Text style={styles.fieldLabel}>Target Year (optional)</Text>
+              <TextInput accessibilityLabel="e.g. 2026"
+                style={styles.textInput}
+                value={modalYear}
+                onChangeText={setModalYear}
+                placeholder="e.g. 2026"
+                placeholderTextColor={colors.textMuted}
+                keyboardType="numeric"
+              />
+
+              <Text style={styles.fieldLabel}>Estimated Cost ($)</Text>
+              <TextInput accessibilityLabel="e.g. 5000"
+                style={styles.textInput}
+                value={modalCost}
+                onChangeText={setModalCost}
+                placeholder="e.g. 5000"
+                placeholderTextColor={colors.textMuted}
+                keyboardType="numeric"
+              />
+
+              <Text style={styles.fieldLabel}>Priority</Text>
+              <View style={styles.chipRow}>
+                {(['low', 'medium', 'high'] as const).map((p) => {
+                  const pc = PRIORITY_CONFIG[p];
+                  return (
+                    <Pressable accessibilityRole="button"
+                      key={p}
+                      onPress={() => setModalPriority(p)}
+                      style={[
+                        styles.chip,
+                        modalPriority === p && { backgroundColor: pc.color + '20', borderColor: pc.color },
+                      ]}
+                    >
+                      <Text style={[styles.chipText, modalPriority === p && { color: pc.color }]}>
+                        {t(pc.labelKey)}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+
+              <Text style={styles.fieldLabel}>Who's Interested?</Text>
+              <View style={styles.memberSelectRow}>
+                {members.map((m) => {
+                  const isSelected = modalMembers.includes(m.id);
+                  return (
+                    <Pressable accessibilityRole="button"
+                      key={m.id}
+                      onPress={() => toggleModalMember(m.id)}
+                      style={[
+                        styles.memberSelectChip,
+                        isSelected && { backgroundColor: m.avatarColor + '30', borderColor: m.avatarColor },
+                      ]}
+                    >
+                      <View style={[styles.memberSelectDot, { backgroundColor: m.avatarColor }]} />
+                      <Text style={[styles.memberSelectName, isSelected && { color: m.avatarColor }]}>
+                        {m.name.split(' ')[0]}
+                      </Text>
+                      {isSelected && (
+                        <Ionicons name="checkmark" size={12} color={m.avatarColor} />
+                      )}
+                    </Pressable>
+                  );
+                })}
+              </View>
+
+              <Pressable accessibilityRole="button" style={styles.saveBtn} onPress={handleAddItem}>
+                <LinearGradient
+                  colors={['#4A148C', '#7B1FA2']}
+                  style={styles.saveBtnGradient}
                 >
-                  <Text style={styles.emojiText}>{e}</Text>
-                </Pressable>
-              ))}
-            </View>
-
-            <Text style={styles.fieldLabel}>Title *</Text>
-            <TextInput accessibilityLabel="What's the dream?"
-              style={styles.textInput}
-              value={modalTitle}
-              onChangeText={setModalTitle}
-              placeholder="What's the dream?"
-              placeholderTextColor={colors.textMuted}
-            />
-
-            <Text style={styles.fieldLabel}>Description</Text>
-            <TextInput accessibilityLabel="Tell us more about this dream..."
-              style={[styles.textInput, styles.textInputMultiline]}
-              value={modalDesc}
-              onChangeText={setModalDesc}
-              placeholder="Tell us more about this dream..."
-              placeholderTextColor={colors.textMuted}
-              multiline
-              numberOfLines={3}
-            />
-
-            <Text style={styles.fieldLabel}>Category</Text>
-            <View style={styles.chipGrid}>
-              {CATEGORIES.map((cat) => {
-                const cc = CATEGORY_CONFIG[cat];
-                const isActive = modalCategory === cat;
-                return (
-                  <Pressable accessibilityRole="button"
-                    key={cat}
-                    onPress={() => setModalCategory(cat)}
-                    style={[
-                      styles.chip,
-                      isActive && { backgroundColor: cc.color + '20', borderColor: cc.color },
-                    ]}
-                  >
-                    <Ionicons name={cc.icon as any} size={14} color={isActive ? cc.color : colors.textMuted} />
-                    <Text style={[styles.chipText, isActive && { color: cc.color }]}>{t(cc.labelKey)}</Text>
-                  </Pressable>
-                );
-              })}
-            </View>
-
-            <Text style={styles.fieldLabel}>Target Year (optional)</Text>
-            <TextInput accessibilityLabel="e.g. 2026"
-              style={styles.textInput}
-              value={modalYear}
-              onChangeText={setModalYear}
-              placeholder="e.g. 2026"
-              placeholderTextColor={colors.textMuted}
-              keyboardType="numeric"
-            />
-
-            <Text style={styles.fieldLabel}>Estimated Cost ($)</Text>
-            <TextInput accessibilityLabel="e.g. 5000"
-              style={styles.textInput}
-              value={modalCost}
-              onChangeText={setModalCost}
-              placeholder="e.g. 5000"
-              placeholderTextColor={colors.textMuted}
-              keyboardType="numeric"
-            />
-
-            <Text style={styles.fieldLabel}>Priority</Text>
-            <View style={styles.chipRow}>
-              {(['low', 'medium', 'high'] as const).map((p) => {
-                const pc = PRIORITY_CONFIG[p];
-                return (
-                  <Pressable accessibilityRole="button"
-                    key={p}
-                    onPress={() => setModalPriority(p)}
-                    style={[
-                      styles.chip,
-                      modalPriority === p && { backgroundColor: pc.color + '20', borderColor: pc.color },
-                    ]}
-                  >
-                    <Text style={[styles.chipText, modalPriority === p && { color: pc.color }]}>
-                      {t(pc.labelKey)}
-                    </Text>
-                  </Pressable>
-                );
-              })}
-            </View>
-
-            <Text style={styles.fieldLabel}>Who's Interested?</Text>
-            <View style={styles.memberSelectRow}>
-              {members.map((m) => {
-                const isSelected = modalMembers.includes(m.id);
-                return (
-                  <Pressable accessibilityRole="button"
-                    key={m.id}
-                    onPress={() => toggleModalMember(m.id)}
-                    style={[
-                      styles.memberSelectChip,
-                      isSelected && { backgroundColor: m.avatarColor + '30', borderColor: m.avatarColor },
-                    ]}
-                  >
-                    <View style={[styles.memberSelectDot, { backgroundColor: m.avatarColor }]} />
-                    <Text style={[styles.memberSelectName, isSelected && { color: m.avatarColor }]}>
-                      {m.name.split(' ')[0]}
-                    </Text>
-                    {isSelected && (
-                      <Ionicons name="checkmark" size={12} color={m.avatarColor} />
-                    )}
-                  </Pressable>
-                );
-              })}
-            </View>
-
-            <Pressable accessibilityRole="button" style={styles.saveBtn} onPress={handleAddItem}>
-              <LinearGradient
-                colors={['#4A148C', '#7B1FA2']}
-                style={styles.saveBtnGradient}
-              >
-                <Text style={styles.saveBtnEmoji}>{modalEmoji}</Text>
-                <Text style={styles.saveBtnText}>Add to Bucket List</Text>
-              </LinearGradient>
-            </Pressable>
-          </ScrollView>
-        </View>
+                  <Text style={styles.saveBtnEmoji}>{modalEmoji}</Text>
+                  <Text style={styles.saveBtnText}>Add to Bucket List</Text>
+                </LinearGradient>
+              </Pressable>
+            </ScrollView>
+          </View>
+        </KeyboardSafeView>
       </Modal>
     </View>
   );

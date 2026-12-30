@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import {
   View, Text, StyleSheet, ScrollView, Pressable, Modal,
-  TextInput, Alert, KeyboardAvoidingView, Platform,
+  TextInput, Alert, Platform,
 } from 'react-native';
+import { KeyboardAvoidingView } from '../../components/common/KeyboardAvoidingView';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
@@ -469,7 +470,7 @@ export function VehiclesScreen({ navigation }: any) {
 
       {/* ── Add Vehicle Modal ──────────────────────────────────────────────── */}
       <Modal visible={showAdd} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setShowAdd(false)}>
-        <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+        <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
           <ScrollView style={s.modal} contentContainerStyle={{ paddingBottom: 48 }}>
             <View style={s.modalHandle} />
             <Text style={s.modalTitle}>Add Vehicle</Text>
@@ -549,7 +550,7 @@ export function VehiclesScreen({ navigation }: any) {
 
       {/* ── Log Service Modal ──────────────────────────────────────────────── */}
       <Modal visible={!!serviceVehicle} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setServiceVehicle(null)}>
-        <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+        <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
           <ScrollView style={s.modal} contentContainerStyle={{ paddingBottom: 48 }}>
             <View style={s.modalHandle} />
             <Text style={s.modalTitle}>Log Service</Text>

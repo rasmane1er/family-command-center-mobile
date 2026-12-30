@@ -21,6 +21,7 @@ import { useTranslation } from 'react-i18next';
 import type { FamilyMember } from '../../types';
 
 import { generateId } from '../../utils/generateId';
+import { KeyboardSafeView } from '../../components/common/KeyboardSafeView';
 
 const CATEGORY_COLORS: Record<GoalCategory, string> = {
   health: '#E74C3C',
@@ -455,146 +456,148 @@ export function FamilyGoalsScreen({ navigation }: any) {
 
       {/* Add Goal Modal */}
       <Modal visible={showAddModal} animationType="slide" presentationStyle="pageSheet">
-        <View style={styles.modalContainer}>
-          <View style={styles.modalHeader}>
-            <Text style={styles.modalTitle}>{t('family.screens.familyGoals.addFamilyGoal')}</Text>
-            <Pressable accessibilityRole="button" onPress={() => { resetModal(); setShowAddModal(false); }}>
-              <Ionicons name="close" size={24} color={colors.text} />
-            </Pressable>
-          </View>
-
-          <ScrollView style={styles.modalScroll} showsVerticalScrollIndicator={false}>
-            <Text style={styles.modalLabel}>{t('family.screens.familyGoals.titleLabel')}</Text>
-            <TextInput accessibilityLabel={t('family.screens.familyGoals.titlePlaceholder')}
-              style={styles.modalInput}
-              value={newTitle}
-              onChangeText={setNewTitle}
-              placeholder={t('family.screens.familyGoals.titlePlaceholder')}
-              placeholderTextColor={colors.textMuted}
-            />
-
-            <Text style={styles.modalLabel}>{t('family.screens.familyGoals.descriptionLabel')}</Text>
-            <TextInput accessibilityLabel={t('family.screens.familyGoals.descriptionPlaceholder')}
-              style={[styles.modalInput, { height: 70 }]}
-              value={newDescription}
-              onChangeText={setNewDescription}
-              placeholder={t('family.screens.familyGoals.descriptionPlaceholder')}
-              placeholderTextColor={colors.textMuted}
-              multiline
-            />
-
-            <Text style={styles.modalLabel}>{t('family.screens.familyGoals.categoryLabel')}</Text>
-            <View style={styles.categoryGrid}>
-              {ALL_CATEGORIES.map((cat) => (
-                <Pressable accessibilityRole="button"
-                  key={cat}
-                  onPress={() => { setNewCategory(cat); setNewColor(CATEGORY_COLORS[cat]); }}
-                  style={[styles.categoryGridItem, newCategory === cat && { borderColor: CATEGORY_COLORS[cat], backgroundColor: CATEGORY_COLORS[cat] + '15' }]}
-                >
-                  <Ionicons name={CATEGORY_ICONS[cat] as any} size={20} color={newCategory === cat ? CATEGORY_COLORS[cat] : colors.textMuted} />
-                  <Text style={[styles.categoryGridLabel, newCategory === cat && { color: CATEGORY_COLORS[cat] }]}>
-                    {t(`family.screens.familyGoals.categoryLabels.${cat}`)}
-                  </Text>
-                </Pressable>
-              ))}
-            </View>
-
-            <Text style={styles.modalLabel}>{t('family.screens.familyGoals.iconLabel')}</Text>
-            <View style={styles.iconRow}>
-              {ICON_OPTIONS.map((icon) => (
-                <Pressable accessibilityRole="button"
-                  key={icon}
-                  onPress={() => setNewIcon(icon)}
-                  style={[styles.iconOption, newIcon === icon && { backgroundColor: newColor + '20', borderColor: newColor }]}
-                >
-                  <Ionicons name={icon as any} size={22} color={newIcon === icon ? newColor : colors.textMuted} />
-                </Pressable>
-              ))}
-            </View>
-
-            <Text style={styles.modalLabel}>{t('family.screens.familyGoals.colorLabel')}</Text>
-            <View style={styles.colorPicker}>
-              {COLOR_PALETTE.map((c) => (
-                <Pressable accessibilityRole="button"
-                  key={c}
-                  onPress={() => setNewColor(c)}
-                  style={[styles.colorSwatch, { backgroundColor: c }, newColor === c && styles.colorSwatchActive]}
-                />
-              ))}
-            </View>
-
-            <Text style={styles.modalLabel}>{t('family.screens.familyGoals.targetDateLabel')}</Text>
-            <TextInput accessibilityLabel={t('family.screens.familyGoals.targetDatePlaceholder')}
-              style={styles.modalInput}
-              value={newTargetDate}
-              onChangeText={setNewTargetDate}
-              placeholder={t('family.screens.familyGoals.targetDatePlaceholder')}
-              placeholderTextColor={colors.textMuted}
-            />
-
-            <Text style={styles.modalLabel}>{t('family.screens.familyGoals.priorityLabel')}</Text>
-            <View style={styles.chipRow}>
-              {(['low', 'medium', 'high'] as const).map((p) => (
-                <Pressable accessibilityRole="button"
-                  key={p}
-                  onPress={() => setNewPriority(p)}
-                  style={[styles.chip, newPriority === p && { backgroundColor: PRIORITY_COLORS[p], borderColor: PRIORITY_COLORS[p] }]}
-                >
-                  <Text style={[styles.chipText, newPriority === p && { color: '#fff' }]}>
-                    {t(`family.screens.familyGoals.priorityLabels.${p}`)}
-                  </Text>
-                </Pressable>
-              ))}
-            </View>
-
-            <Text style={styles.modalLabel}>{t('family.screens.familyGoals.membersInvolvedLabel')}</Text>
-            {members.map((m) => (
-              <Pressable accessibilityRole="button" key={m.id} onPress={() => toggleMember(m.id)} style={styles.memberRow}>
-                <View style={[styles.memberAvatar, { backgroundColor: m.avatarColor }]}>
-                  <Text style={styles.memberAvatarText}>{m.name[0]}</Text>
-                </View>
-                <Text style={styles.memberName}>{m.name}</Text>
-                <View style={[styles.checkbox, newMembersInvolved.includes(m.id) && { backgroundColor: newColor, borderColor: newColor }]}>
-                  {newMembersInvolved.includes(m.id) && <Ionicons name="checkmark" size={14} color="#fff" />}
-                </View>
+        <KeyboardSafeView>
+          <View style={styles.modalContainer}>
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalTitle}>{t('family.screens.familyGoals.addFamilyGoal')}</Text>
+              <Pressable accessibilityRole="button" onPress={() => { resetModal(); setShowAddModal(false); }}>
+                <Ionicons name="close" size={24} color={colors.text} />
               </Pressable>
-            ))}
+            </View>
 
-            <Text style={styles.modalLabel}>{t('family.screens.familyGoals.milestonesLabel')}</Text>
-            <View style={styles.milestoneInputRow}>
-              <TextInput accessibilityLabel={t('family.screens.familyGoals.milestonePlaceholder')}
-                style={[styles.modalInput, { flex: 1, marginBottom: 0 }]}
-                value={milestoneInput}
-                onChangeText={setMilestoneInput}
-                placeholder={t('family.screens.familyGoals.milestonePlaceholder')}
+            <ScrollView style={styles.modalScroll} showsVerticalScrollIndicator={false}>
+              <Text style={styles.modalLabel}>{t('family.screens.familyGoals.titleLabel')}</Text>
+              <TextInput accessibilityLabel={t('family.screens.familyGoals.titlePlaceholder')}
+                style={styles.modalInput}
+                value={newTitle}
+                onChangeText={setNewTitle}
+                placeholder={t('family.screens.familyGoals.titlePlaceholder')}
                 placeholderTextColor={colors.textMuted}
-                onSubmitEditing={addMilestone}
               />
-              <Pressable accessibilityRole="button" onPress={addMilestone} style={[styles.milestoneAddBtn, { backgroundColor: newColor }]}>
-                <Ionicons name="add" size={20} color="#fff" />
-              </Pressable>
-            </View>
-            {newMilestones.map((m) => (
-              <View key={m.id} style={styles.milestoneListRow}>
-                <Ionicons name="remove-circle-outline" size={18} color={colors.textMuted} />
-                <Text style={styles.milestoneListText}>{m.text}</Text>
-                <Pressable accessibilityRole="button" onPress={() => removeMilestone(m.id)}>
-                  <Ionicons name="close" size={16} color={colors.danger} />
+
+              <Text style={styles.modalLabel}>{t('family.screens.familyGoals.descriptionLabel')}</Text>
+              <TextInput accessibilityLabel={t('family.screens.familyGoals.descriptionPlaceholder')}
+                style={[styles.modalInput, { height: 70 }]}
+                value={newDescription}
+                onChangeText={setNewDescription}
+                placeholder={t('family.screens.familyGoals.descriptionPlaceholder')}
+                placeholderTextColor={colors.textMuted}
+                multiline
+              />
+
+              <Text style={styles.modalLabel}>{t('family.screens.familyGoals.categoryLabel')}</Text>
+              <View style={styles.categoryGrid}>
+                {ALL_CATEGORIES.map((cat) => (
+                  <Pressable accessibilityRole="button"
+                    key={cat}
+                    onPress={() => { setNewCategory(cat); setNewColor(CATEGORY_COLORS[cat]); }}
+                    style={[styles.categoryGridItem, newCategory === cat && { borderColor: CATEGORY_COLORS[cat], backgroundColor: CATEGORY_COLORS[cat] + '15' }]}
+                  >
+                    <Ionicons name={CATEGORY_ICONS[cat] as any} size={20} color={newCategory === cat ? CATEGORY_COLORS[cat] : colors.textMuted} />
+                    <Text style={[styles.categoryGridLabel, newCategory === cat && { color: CATEGORY_COLORS[cat] }]}>
+                      {t(`family.screens.familyGoals.categoryLabels.${cat}`)}
+                    </Text>
+                  </Pressable>
+                ))}
+              </View>
+
+              <Text style={styles.modalLabel}>{t('family.screens.familyGoals.iconLabel')}</Text>
+              <View style={styles.iconRow}>
+                {ICON_OPTIONS.map((icon) => (
+                  <Pressable accessibilityRole="button"
+                    key={icon}
+                    onPress={() => setNewIcon(icon)}
+                    style={[styles.iconOption, newIcon === icon && { backgroundColor: newColor + '20', borderColor: newColor }]}
+                  >
+                    <Ionicons name={icon as any} size={22} color={newIcon === icon ? newColor : colors.textMuted} />
+                  </Pressable>
+                ))}
+              </View>
+
+              <Text style={styles.modalLabel}>{t('family.screens.familyGoals.colorLabel')}</Text>
+              <View style={styles.colorPicker}>
+                {COLOR_PALETTE.map((c) => (
+                  <Pressable accessibilityRole="button"
+                    key={c}
+                    onPress={() => setNewColor(c)}
+                    style={[styles.colorSwatch, { backgroundColor: c }, newColor === c && styles.colorSwatchActive]}
+                  />
+                ))}
+              </View>
+
+              <Text style={styles.modalLabel}>{t('family.screens.familyGoals.targetDateLabel')}</Text>
+              <TextInput accessibilityLabel={t('family.screens.familyGoals.targetDatePlaceholder')}
+                style={styles.modalInput}
+                value={newTargetDate}
+                onChangeText={setNewTargetDate}
+                placeholder={t('family.screens.familyGoals.targetDatePlaceholder')}
+                placeholderTextColor={colors.textMuted}
+              />
+
+              <Text style={styles.modalLabel}>{t('family.screens.familyGoals.priorityLabel')}</Text>
+              <View style={styles.chipRow}>
+                {(['low', 'medium', 'high'] as const).map((p) => (
+                  <Pressable accessibilityRole="button"
+                    key={p}
+                    onPress={() => setNewPriority(p)}
+                    style={[styles.chip, newPriority === p && { backgroundColor: PRIORITY_COLORS[p], borderColor: PRIORITY_COLORS[p] }]}
+                  >
+                    <Text style={[styles.chipText, newPriority === p && { color: '#fff' }]}>
+                      {t(`family.screens.familyGoals.priorityLabels.${p}`)}
+                    </Text>
+                  </Pressable>
+                ))}
+              </View>
+
+              <Text style={styles.modalLabel}>{t('family.screens.familyGoals.membersInvolvedLabel')}</Text>
+              {members.map((m) => (
+                <Pressable accessibilityRole="button" key={m.id} onPress={() => toggleMember(m.id)} style={styles.memberRow}>
+                  <View style={[styles.memberAvatar, { backgroundColor: m.avatarColor }]}>
+                    <Text style={styles.memberAvatarText}>{m.name[0]}</Text>
+                  </View>
+                  <Text style={styles.memberName}>{m.name}</Text>
+                  <View style={[styles.checkbox, newMembersInvolved.includes(m.id) && { backgroundColor: newColor, borderColor: newColor }]}>
+                    {newMembersInvolved.includes(m.id) && <Ionicons name="checkmark" size={14} color="#fff" />}
+                  </View>
+                </Pressable>
+              ))}
+
+              <Text style={styles.modalLabel}>{t('family.screens.familyGoals.milestonesLabel')}</Text>
+              <View style={styles.milestoneInputRow}>
+                <TextInput accessibilityLabel={t('family.screens.familyGoals.milestonePlaceholder')}
+                  style={[styles.modalInput, { flex: 1, marginBottom: 0 }]}
+                  value={milestoneInput}
+                  onChangeText={setMilestoneInput}
+                  placeholder={t('family.screens.familyGoals.milestonePlaceholder')}
+                  placeholderTextColor={colors.textMuted}
+                  onSubmitEditing={addMilestone}
+                />
+                <Pressable accessibilityRole="button" onPress={addMilestone} style={[styles.milestoneAddBtn, { backgroundColor: newColor }]}>
+                  <Ionicons name="add" size={20} color="#fff" />
                 </Pressable>
               </View>
-            ))}
+              {newMilestones.map((m) => (
+                <View key={m.id} style={styles.milestoneListRow}>
+                  <Ionicons name="remove-circle-outline" size={18} color={colors.textMuted} />
+                  <Text style={styles.milestoneListText}>{m.text}</Text>
+                  <Pressable accessibilityRole="button" onPress={() => removeMilestone(m.id)}>
+                    <Ionicons name="close" size={16} color={colors.danger} />
+                  </Pressable>
+                </View>
+              ))}
 
-            <Pressable accessibilityRole="button"
-              onPress={handleAdd}
-              style={[styles.submitBtn, { backgroundColor: newColor }, !newTitle.trim() && styles.submitBtnDisabled]}
-            >
-              <Ionicons name="flag" size={18} color="#fff" />
-              <Text style={styles.submitBtnText}>{t('family.screens.familyGoals.addGoalButton')}</Text>
-            </Pressable>
+              <Pressable accessibilityRole="button"
+                onPress={handleAdd}
+                style={[styles.submitBtn, { backgroundColor: newColor }, !newTitle.trim() && styles.submitBtnDisabled]}
+              >
+                <Ionicons name="flag" size={18} color="#fff" />
+                <Text style={styles.submitBtnText}>{t('family.screens.familyGoals.addGoalButton')}</Text>
+              </Pressable>
 
-            <View style={{ height: 40 }} />
-          </ScrollView>
-        </View>
+              <View style={{ height: 40 }} />
+            </ScrollView>
+          </View>
+        </KeyboardSafeView>
       </Modal>
     </View>
   );

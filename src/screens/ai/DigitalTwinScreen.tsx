@@ -2,7 +2,8 @@ import React, { useState, useRef, useEffect } from 'react';
 import { ChatInputBar } from '../../components/ai/ChatInputBar';
 import { useVoiceInput } from '../../hooks/useVoiceInput';
 import { AIResetMenu } from '../../components/ai/AIResetMenu';
-import { View, Text, StyleSheet, ScrollView, Pressable, Dimensions, Alert, ActivityIndicator, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Pressable, Dimensions, Alert, ActivityIndicator, Platform } from 'react-native';
+import { KeyboardAvoidingView } from '../../components/common/KeyboardAvoidingView';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
@@ -566,7 +567,7 @@ export function DigitalTwinScreen({ navigation }: { navigation: { goBack: () => 
 
         <KeyboardAvoidingView
           style={styles.flex}
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+          behavior="padding"
           keyboardVerticalOffset={Platform.OS === 'ios' ? 8 : 0}
         >
           <CollapsibleHeader fullHeader={screenHeader} compactHeader={screenCompact}>

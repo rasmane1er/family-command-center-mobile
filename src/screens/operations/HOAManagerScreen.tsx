@@ -24,6 +24,7 @@ import {
   DuesStatus,
   HOARule,
 } from '../../store/useHOAStore';
+import { KeyboardSafeView } from '../../components/common/KeyboardSafeView';
 
 function getDuesStatusColor(status: DuesStatus): string {
   switch (status) {
@@ -496,159 +497,165 @@ export function HOAManagerScreen({ navigation }: any) {
 
       {/* Add Dues Modal */}
       <Modal visible={showAddDuesModal} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setShowAddDuesModal(false)}>
-        <View style={styles.modalContainer}>
-          <View style={{ width: 40, height: 4, backgroundColor: '#ccc', borderRadius: 2, alignSelf: 'center', marginBottom: 16 }} />
-          <Text style={styles.modalTitle}>Add Dues Record</Text>
-          <ScrollView showsVerticalScrollIndicator={false}>
-            <Text style={styles.fieldLabel}>Period *</Text>
-            <TextInput accessibilityLabel="e.g. August 2026, Q3 2026"
-              style={styles.input}
-              value={dPeriod}
-              onChangeText={setDPeriod}
-              placeholder="e.g. August 2026, Q3 2026"
-            />
+        <KeyboardSafeView>
+          <View style={styles.modalContainer}>
+            <View style={{ width: 40, height: 4, backgroundColor: '#ccc', borderRadius: 2, alignSelf: 'center', marginBottom: 16 }} />
+            <Text style={styles.modalTitle}>Add Dues Record</Text>
+            <ScrollView showsVerticalScrollIndicator={false}>
+              <Text style={styles.fieldLabel}>Period *</Text>
+              <TextInput accessibilityLabel="e.g. August 2026, Q3 2026"
+                style={styles.input}
+                value={dPeriod}
+                onChangeText={setDPeriod}
+                placeholder="e.g. August 2026, Q3 2026"
+              />
 
-            <Text style={styles.fieldLabel}>Amount *</Text>
-            <TextInput accessibilityLabel="250"
-              style={styles.input}
-              value={dAmount}
-              onChangeText={setDAmount}
-              placeholder="250"
-              keyboardType="decimal-pad"
-            />
+              <Text style={styles.fieldLabel}>Amount *</Text>
+              <TextInput accessibilityLabel="250"
+                style={styles.input}
+                value={dAmount}
+                onChangeText={setDAmount}
+                placeholder="250"
+                keyboardType="decimal-pad"
+              />
 
-            <Text style={styles.fieldLabel}>Due Date *</Text>
-            <TextInput accessibilityLabel="YYYY-MM-DD"
-              style={styles.input}
-              value={dDueDate}
-              onChangeText={setDDueDate}
-              placeholder="YYYY-MM-DD"
-            />
+              <Text style={styles.fieldLabel}>Due Date *</Text>
+              <TextInput accessibilityLabel="YYYY-MM-DD"
+                style={styles.input}
+                value={dDueDate}
+                onChangeText={setDDueDate}
+                placeholder="YYYY-MM-DD"
+              />
 
-            <Text style={styles.fieldLabel}>Notes</Text>
-            <TextInput accessibilityLabel="Optional notes..."
-              style={[styles.input, { height: 80 }]}
-              value={dNotes}
-              onChangeText={setDNotes}
-              placeholder="Optional notes..."
-              multiline
-            />
+              <Text style={styles.fieldLabel}>Notes</Text>
+              <TextInput accessibilityLabel="Optional notes..."
+                style={[styles.input, { height: 80 }]}
+                value={dNotes}
+                onChangeText={setDNotes}
+                placeholder="Optional notes..."
+                multiline
+              />
 
-            <Pressable accessibilityRole="button" style={styles.saveBtn} onPress={handleAddDues}>
-              <Text style={styles.saveBtnText}>Add Dues Record</Text>
-            </Pressable>
-            <Pressable accessibilityRole="button" style={styles.cancelBtn} onPress={() => { resetDuesForm(); setShowAddDuesModal(false); }}>
-              <Text style={styles.cancelBtnText}>Cancel</Text>
-            </Pressable>
-          </ScrollView>
-        </View>
+              <Pressable accessibilityRole="button" style={styles.saveBtn} onPress={handleAddDues}>
+                <Text style={styles.saveBtnText}>Add Dues Record</Text>
+              </Pressable>
+              <Pressable accessibilityRole="button" style={styles.cancelBtn} onPress={() => { resetDuesForm(); setShowAddDuesModal(false); }}>
+                <Text style={styles.cancelBtnText}>Cancel</Text>
+              </Pressable>
+            </ScrollView>
+          </View>
+        </KeyboardSafeView>
       </Modal>
 
       {/* Add Meeting Modal */}
       <Modal visible={showAddMeetingModal} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setShowAddMeetingModal(false)}>
-        <View style={styles.modalContainer}>
-          <View style={{ width: 40, height: 4, backgroundColor: '#ccc', borderRadius: 2, alignSelf: 'center', marginBottom: 16 }} />
-          <Text style={styles.modalTitle}>Add Meeting</Text>
-          <ScrollView showsVerticalScrollIndicator={false}>
-            <Text style={styles.fieldLabel}>Title *</Text>
-            <TextInput accessibilityLabel="e.g. Annual Board Meeting"
-              style={styles.input}
-              value={mTitle}
-              onChangeText={setMTitle}
-              placeholder="e.g. Annual Board Meeting"
-            />
-
-            <Text style={styles.fieldLabel}>Date *</Text>
-            <TextInput accessibilityLabel="YYYY-MM-DD"
-              style={styles.input}
-              value={mDate}
-              onChangeText={setMDate}
-              placeholder="YYYY-MM-DD"
-            />
-
-            <Text style={styles.fieldLabel}>Location</Text>
-            <TextInput accessibilityLabel="e.g. Clubhouse, Main Hall"
-              style={styles.input}
-              value={mLocation}
-              onChangeText={setMLocation}
-              placeholder="e.g. Clubhouse, Main Hall"
-            />
-
-            <Text style={styles.fieldLabel}>Notes</Text>
-            <TextInput accessibilityLabel="Agenda, topics..."
-              style={[styles.input, { height: 80 }]}
-              value={mNotes}
-              onChangeText={setMNotes}
-              placeholder="Agenda, topics..."
-              multiline
-            />
-
-            <View style={styles.switchRow}>
-              <Text style={styles.switchLabel}>I attended this meeting</Text>
-              <Switch
-                value={mAttended}
-                onValueChange={setMAttended}
-                trackColor={{ true: '#455A64' }}
+        <KeyboardSafeView>
+          <View style={styles.modalContainer}>
+            <View style={{ width: 40, height: 4, backgroundColor: '#ccc', borderRadius: 2, alignSelf: 'center', marginBottom: 16 }} />
+            <Text style={styles.modalTitle}>Add Meeting</Text>
+            <ScrollView showsVerticalScrollIndicator={false}>
+              <Text style={styles.fieldLabel}>Title *</Text>
+              <TextInput accessibilityLabel="e.g. Annual Board Meeting"
+                style={styles.input}
+                value={mTitle}
+                onChangeText={setMTitle}
+                placeholder="e.g. Annual Board Meeting"
               />
-            </View>
 
-            <Pressable accessibilityRole="button" style={styles.saveBtn} onPress={handleAddMeeting}>
-              <Text style={styles.saveBtnText}>Add Meeting</Text>
-            </Pressable>
-            <Pressable accessibilityRole="button" style={styles.cancelBtn} onPress={() => { resetMeetingForm(); setShowAddMeetingModal(false); }}>
-              <Text style={styles.cancelBtnText}>Cancel</Text>
-            </Pressable>
-          </ScrollView>
-        </View>
+              <Text style={styles.fieldLabel}>Date *</Text>
+              <TextInput accessibilityLabel="YYYY-MM-DD"
+                style={styles.input}
+                value={mDate}
+                onChangeText={setMDate}
+                placeholder="YYYY-MM-DD"
+              />
+
+              <Text style={styles.fieldLabel}>Location</Text>
+              <TextInput accessibilityLabel="e.g. Clubhouse, Main Hall"
+                style={styles.input}
+                value={mLocation}
+                onChangeText={setMLocation}
+                placeholder="e.g. Clubhouse, Main Hall"
+              />
+
+              <Text style={styles.fieldLabel}>Notes</Text>
+              <TextInput accessibilityLabel="Agenda, topics..."
+                style={[styles.input, { height: 80 }]}
+                value={mNotes}
+                onChangeText={setMNotes}
+                placeholder="Agenda, topics..."
+                multiline
+              />
+
+              <View style={styles.switchRow}>
+                <Text style={styles.switchLabel}>I attended this meeting</Text>
+                <Switch
+                  value={mAttended}
+                  onValueChange={setMAttended}
+                  trackColor={{ true: '#455A64' }}
+                />
+              </View>
+
+              <Pressable accessibilityRole="button" style={styles.saveBtn} onPress={handleAddMeeting}>
+                <Text style={styles.saveBtnText}>Add Meeting</Text>
+              </Pressable>
+              <Pressable accessibilityRole="button" style={styles.cancelBtn} onPress={() => { resetMeetingForm(); setShowAddMeetingModal(false); }}>
+                <Text style={styles.cancelBtnText}>Cancel</Text>
+              </Pressable>
+            </ScrollView>
+          </View>
+        </KeyboardSafeView>
       </Modal>
 
       <Modal visible={showSettingsModal} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setShowSettingsModal(false)}>
-        <View style={styles.modalContainer}>
-          <View style={{ width: 40, height: 4, backgroundColor: '#ccc', borderRadius: 2, alignSelf: 'center', marginBottom: 16 }} />
-          <Text style={styles.modalTitle}>HOA Info</Text>
-          <ScrollView showsVerticalScrollIndicator={false}>
-            <Text style={styles.fieldLabel}>HOA Name</Text>
-            <TextInput accessibilityLabel="e.g. Maple Grove HOA"
-              style={styles.input}
-              value={sHoaName}
-              onChangeText={setSHoaName}
-              placeholder="e.g. Maple Grove HOA"
-            />
+        <KeyboardSafeView>
+          <View style={styles.modalContainer}>
+            <View style={{ width: 40, height: 4, backgroundColor: '#ccc', borderRadius: 2, alignSelf: 'center', marginBottom: 16 }} />
+            <Text style={styles.modalTitle}>HOA Info</Text>
+            <ScrollView showsVerticalScrollIndicator={false}>
+              <Text style={styles.fieldLabel}>HOA Name</Text>
+              <TextInput accessibilityLabel="e.g. Maple Grove HOA"
+                style={styles.input}
+                value={sHoaName}
+                onChangeText={setSHoaName}
+                placeholder="e.g. Maple Grove HOA"
+              />
 
-            <Text style={styles.fieldLabel}>Management Company</Text>
-            <TextInput accessibilityLabel="e.g. ABC Community Management"
-              style={styles.input}
-              value={sCompany}
-              onChangeText={setSCompany}
-              placeholder="e.g. ABC Community Management"
-            />
+              <Text style={styles.fieldLabel}>Management Company</Text>
+              <TextInput accessibilityLabel="e.g. ABC Community Management"
+                style={styles.input}
+                value={sCompany}
+                onChangeText={setSCompany}
+                placeholder="e.g. ABC Community Management"
+              />
 
-            <Text style={styles.fieldLabel}>Management Phone</Text>
-            <TextInput accessibilityLabel="e.g. (555) 123-4567"
-              style={styles.input}
-              value={sPhone}
-              onChangeText={setSPhone}
-              placeholder="e.g. (555) 123-4567"
-              keyboardType="phone-pad"
-            />
+              <Text style={styles.fieldLabel}>Management Phone</Text>
+              <TextInput accessibilityLabel="e.g. (555) 123-4567"
+                style={styles.input}
+                value={sPhone}
+                onChangeText={setSPhone}
+                placeholder="e.g. (555) 123-4567"
+                keyboardType="phone-pad"
+              />
 
-            <Text style={styles.fieldLabel}>Monthly Dues Amount</Text>
-            <TextInput accessibilityLabel="e.g. 250"
-              style={styles.input}
-              value={sDueAmount}
-              onChangeText={setSDueAmount}
-              placeholder="e.g. 250"
-              keyboardType="decimal-pad"
-            />
+              <Text style={styles.fieldLabel}>Monthly Dues Amount</Text>
+              <TextInput accessibilityLabel="e.g. 250"
+                style={styles.input}
+                value={sDueAmount}
+                onChangeText={setSDueAmount}
+                placeholder="e.g. 250"
+                keyboardType="decimal-pad"
+              />
 
-            <Pressable accessibilityRole="button" style={styles.saveBtn} onPress={handleSaveSettings}>
-              <Text style={styles.saveBtnText}>Save</Text>
-            </Pressable>
-            <Pressable accessibilityRole="button" style={styles.cancelBtn} onPress={() => setShowSettingsModal(false)}>
-              <Text style={styles.cancelBtnText}>Cancel</Text>
-            </Pressable>
-          </ScrollView>
-        </View>
+              <Pressable accessibilityRole="button" style={styles.saveBtn} onPress={handleSaveSettings}>
+                <Text style={styles.saveBtnText}>Save</Text>
+              </Pressable>
+              <Pressable accessibilityRole="button" style={styles.cancelBtn} onPress={() => setShowSettingsModal(false)}>
+                <Text style={styles.cancelBtnText}>Cancel</Text>
+              </Pressable>
+            </ScrollView>
+          </View>
+        </KeyboardSafeView>
       </Modal>
     </View>
   );

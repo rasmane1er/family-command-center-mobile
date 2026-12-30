@@ -19,6 +19,7 @@ import type { WealthCategory } from '../../types';
 import { CollapsibleHeader } from '../../components/common/CollapsibleHeader';
 import { useTranslation } from 'react-i18next';
 import { usePlaidAutoData } from '../../hooks/usePlaidAutoData';
+import { KeyboardSafeView } from '../../components/common/KeyboardSafeView';
 
 const WEALTH_CATEGORIES: WealthCategory[] = ['stocks', 'bonds', 'real_estate', 'crypto', 'savings', 'retirement', 'business', 'other'];
 
@@ -380,41 +381,43 @@ export function WealthBuilderScreen({ navigation }: any) {
 
       {/* Add/Edit Holding Modal */}
       <Modal visible={showModal} animationType="slide" presentationStyle="pageSheet" onDismiss={() => { setEditingEntry(null); }}>
-        <ScrollView style={styles.modal} contentContainerStyle={{ paddingBottom: 40 }}>
-          <View style={styles.modalHandle} />
-          <Text style={styles.modalTitle}>{editingEntry ? 'Edit Holding' : 'Add Holding'}</Text>
+        <KeyboardSafeView>
+          <ScrollView style={styles.modal} contentContainerStyle={{ paddingBottom: 40 }}>
+            <View style={styles.modalHandle} />
+            <Text style={styles.modalTitle}>{editingEntry ? 'Edit Holding' : 'Add Holding'}</Text>
 
-          {/* Import from Plaid button */}
-          {!editingEntry && <Pressable accessibilityRole="button" style={styles.plaidImportBtn} onPress={openPlaidSubSheet}>
-            <Ionicons name="link" size={18} color="#2E7D32" />
-            <Text style={styles.plaidImportBtnText}>Import from Plaid Accounts</Text>
-            <Ionicons name="chevron-forward" size={16} color="#2E7D32" />
-          </Pressable>}
+            {/* Import from Plaid button */}
+            {!editingEntry && <Pressable accessibilityRole="button" style={styles.plaidImportBtn} onPress={openPlaidSubSheet}>
+              <Ionicons name="link" size={18} color="#2E7D32" />
+              <Text style={styles.plaidImportBtnText}>Import from Plaid Accounts</Text>
+              <Ionicons name="chevron-forward" size={16} color="#2E7D32" />
+            </Pressable>}
 
-          <Text style={styles.modalLabel}>Category</Text>
-          <View style={styles.catGrid}>
-            {WEALTH_CATEGORIES.map((cat) => (
-              <Pressable accessibilityRole="button" key={cat} onPress={() => setNewCategory(cat)} style={[styles.catChip, newCategory === cat && { backgroundColor: CATEGORY_COLORS[cat] ?? '#95A5A6', borderColor: CATEGORY_COLORS[cat] ?? '#95A5A6' }]}>
-                <Text style={[styles.catChipText, newCategory === cat && { color: '#fff' }]}>{CATEGORY_LABELS[cat] ?? cat}</Text>
-              </Pressable>
-            ))}
-          </View>
+            <Text style={styles.modalLabel}>Category</Text>
+            <View style={styles.catGrid}>
+              {WEALTH_CATEGORIES.map((cat) => (
+                <Pressable accessibilityRole="button" key={cat} onPress={() => setNewCategory(cat)} style={[styles.catChip, newCategory === cat && { backgroundColor: CATEGORY_COLORS[cat] ?? '#95A5A6', borderColor: CATEGORY_COLORS[cat] ?? '#95A5A6' }]}>
+                  <Text style={[styles.catChipText, newCategory === cat && { color: '#fff' }]}>{CATEGORY_LABELS[cat] ?? cat}</Text>
+                </Pressable>
+              ))}
+            </View>
 
-          <Text style={styles.modalLabel}>Name</Text>
-          <TextInput accessibilityLabel="e.g. Vanguard S&P 500, Primary Home..." style={styles.modalInput} value={newName} onChangeText={setNewName} placeholder="e.g. Vanguard S&P 500, Primary Home..." placeholderTextColor={colors.textMuted} />
+            <Text style={styles.modalLabel}>Name</Text>
+            <TextInput accessibilityLabel="e.g. Vanguard S&P 500, Primary Home..." style={styles.modalInput} value={newName} onChangeText={setNewName} placeholder="e.g. Vanguard S&P 500, Primary Home..." placeholderTextColor={colors.textMuted} />
 
-          <Text style={styles.modalLabel}>Current Value ($)</Text>
-          <TextInput accessibilityLabel="0" style={styles.modalInput} value={newCurrentValue} onChangeText={setNewCurrentValue} placeholder="0" placeholderTextColor={colors.textMuted} keyboardType="numeric" />
+            <Text style={styles.modalLabel}>Current Value ($)</Text>
+            <TextInput accessibilityLabel="0" style={styles.modalInput} value={newCurrentValue} onChangeText={setNewCurrentValue} placeholder="0" placeholderTextColor={colors.textMuted} keyboardType="numeric" />
 
-          <Text style={styles.modalLabel}>Cost Basis ($)</Text>
-          <TextInput accessibilityLabel="What you originally paid" style={styles.modalInput} value={newCostBasis} onChangeText={setNewCostBasis} placeholder="What you originally paid" placeholderTextColor={colors.textMuted} keyboardType="numeric" />
+            <Text style={styles.modalLabel}>Cost Basis ($)</Text>
+            <TextInput accessibilityLabel="What you originally paid" style={styles.modalInput} value={newCostBasis} onChangeText={setNewCostBasis} placeholder="What you originally paid" placeholderTextColor={colors.textMuted} keyboardType="numeric" />
 
-          <Text style={styles.modalLabel}>Institution (Optional)</Text>
-          <TextInput accessibilityLabel="Fidelity, Chase, Coinbase..." style={styles.modalInput} value={newInstitution} onChangeText={setNewInstitution} placeholder="Fidelity, Chase, Coinbase..." placeholderTextColor={colors.textMuted} />
+            <Text style={styles.modalLabel}>Institution (Optional)</Text>
+            <TextInput accessibilityLabel="Fidelity, Chase, Coinbase..." style={styles.modalInput} value={newInstitution} onChangeText={setNewInstitution} placeholder="Fidelity, Chase, Coinbase..." placeholderTextColor={colors.textMuted} />
 
-          <Button title={editingEntry ? 'Save Changes' : 'Add Holding'} onPress={handleAddEntry} />
-          <Button title="Cancel" onPress={() => { setShowModal(false); setEditingEntry(null); setNewName(''); setNewCategory('savings'); setNewCurrentValue(''); setNewCostBasis(''); setNewInstitution(''); }} variant="ghost" style={{ marginTop: 8 }} />
-        </ScrollView>
+            <Button title={editingEntry ? 'Save Changes' : 'Add Holding'} onPress={handleAddEntry} />
+            <Button title="Cancel" onPress={() => { setShowModal(false); setEditingEntry(null); setNewName(''); setNewCategory('savings'); setNewCurrentValue(''); setNewCostBasis(''); setNewInstitution(''); }} variant="ghost" style={{ marginTop: 8 }} />
+          </ScrollView>
+        </KeyboardSafeView>
       </Modal>
 
       {/* Plaid Sub-Sheet */}

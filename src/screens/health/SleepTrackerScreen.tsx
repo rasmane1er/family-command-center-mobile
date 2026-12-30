@@ -25,6 +25,7 @@ import { useFamilyStore } from '../../store/useFamilyStore';
 import { useAuthStore } from '../../store/useAuthStore';
 import { useNavigation } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
+import { KeyboardSafeView } from '../../components/common/KeyboardSafeView';
 
 const QUALITY_CONFIG: Record<SleepQuality, { emoji: string; labelKey: string; color: string }> = {
   1: { emoji: '😩', labelKey: 'qualityTerrible', color: '#E74C3C' },
@@ -389,115 +390,117 @@ export function SleepTrackerScreen({ navigation: navProp }: any) {
 
       {/* Add Sleep Log Modal */}
       <Modal visible={showModal} animationType="slide" presentationStyle="pageSheet">
-        <View style={s.modalContainer}>
-          <View style={s.modalHeader}>
-            <Text style={s.modalTitle}>{t('health.screens.sleepTracker.logSleepTitle')}</Text>
-            <Pressable accessibilityRole="button" onPress={() => setShowModal(false)}>
-              <Ionicons name="close" size={24} color={colors.text} />
-            </Pressable>
-          </View>
-          <ScrollView contentContainerStyle={s.modalContent}>
-            <Text style={s.fieldLabel}>{t('health.screens.sleepTracker.familyMemberLabel')}</Text>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.modalMemberScroll}>
-              {members.map((m) => (
-                <Pressable accessibilityRole="button"
-                  key={m.id}
-                  onPress={() => setModalMemberId(m.id)}
-                  style={[
-                    s.modalMemberChip,
-                    modalMemberId === m.id && { backgroundColor: m.avatarColor + '30', borderColor: m.avatarColor },
-                  ]}
-                >
-                  <View style={[s.memberDot, { backgroundColor: m.avatarColor }]} />
-                  <Text style={[s.modalMemberName, modalMemberId === m.id && { color: m.avatarColor }]}>
-                    {m.name.split(' ')[0]}
-                  </Text>
-                </Pressable>
-              ))}
-            </ScrollView>
-
-            <Text style={s.fieldLabel}>{t('health.screens.sleepTracker.dateLabel')}</Text>
-            <TextInput accessibilityLabel={t('health.screens.sleepTracker.datePlaceholder')}
-              style={s.textInput}
-              value={modalDate}
-              onChangeText={setModalDate}
-              placeholder={t('health.screens.sleepTracker.datePlaceholder')}
-              placeholderTextColor={colors.textMuted}
-            />
-
-            <Text style={s.fieldLabel}>{t('health.screens.sleepTracker.bedtimeLabel')}</Text>
-            <TextInput accessibilityLabel={t('health.screens.sleepTracker.bedtimePlaceholder')}
-              style={s.textInput}
-              value={modalBedtime}
-              onChangeText={setModalBedtime}
-              placeholder={t('health.screens.sleepTracker.bedtimePlaceholder')}
-              placeholderTextColor={colors.textMuted}
-              keyboardType="numbers-and-punctuation"
-            />
-
-            <Text style={s.fieldLabel}>{t('health.screens.sleepTracker.wakeTimeLabel')}</Text>
-            <TextInput accessibilityLabel={t('health.screens.sleepTracker.wakeTimePlaceholder')}
-              style={s.textInput}
-              value={modalWakeTime}
-              onChangeText={setModalWakeTime}
-              placeholder={t('health.screens.sleepTracker.wakeTimePlaceholder')}
-              placeholderTextColor={colors.textMuted}
-              keyboardType="numbers-and-punctuation"
-            />
-
-            {calcDuration(modalBedtime, modalWakeTime) > 0 && (
-              <View style={s.durationPreview}>
-                <Ionicons name="time-outline" size={16} color="#7B8FD4" />
-                <Text style={s.durationPreviewText}>
-                  {t('health.screens.sleepTracker.durationPreview', { hours: calcDuration(modalBedtime, modalWakeTime).toFixed(1) })}
-                </Text>
-              </View>
-            )}
-
-            <Text style={s.fieldLabel}>{t('health.screens.sleepTracker.sleepQualityLabel')}</Text>
-            <View style={s.qualityRow}>
-              {([1, 2, 3, 4, 5] as SleepQuality[]).map((q) => {
-                const qc = QUALITY_CONFIG[q];
-                return (
+        <KeyboardSafeView>
+          <View style={s.modalContainer}>
+            <View style={s.modalHeader}>
+              <Text style={s.modalTitle}>{t('health.screens.sleepTracker.logSleepTitle')}</Text>
+              <Pressable accessibilityRole="button" onPress={() => setShowModal(false)}>
+                <Ionicons name="close" size={24} color={colors.text} />
+              </Pressable>
+            </View>
+            <ScrollView contentContainerStyle={s.modalContent}>
+              <Text style={s.fieldLabel}>{t('health.screens.sleepTracker.familyMemberLabel')}</Text>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.modalMemberScroll}>
+                {members.map((m) => (
                   <Pressable accessibilityRole="button"
-                    key={q}
-                    onPress={() => setModalQuality(q)}
+                    key={m.id}
+                    onPress={() => setModalMemberId(m.id)}
                     style={[
-                      s.qualityBtn,
-                      modalQuality === q && { backgroundColor: qc.color + '20', borderColor: qc.color },
+                      s.modalMemberChip,
+                      modalMemberId === m.id && { backgroundColor: m.avatarColor + '30', borderColor: m.avatarColor },
                     ]}
                   >
-                    <Text style={s.qualityEmoji}>{qc.emoji}</Text>
-                    <Text style={[s.qualityLabel, modalQuality === q && { color: qc.color }]}>
-                      {t(`health.screens.sleepTracker.${qc.labelKey}`)}
+                    <View style={[s.memberDot, { backgroundColor: m.avatarColor }]} />
+                    <Text style={[s.modalMemberName, modalMemberId === m.id && { color: m.avatarColor }]}>
+                      {m.name.split(' ')[0]}
                     </Text>
                   </Pressable>
-                );
-              })}
-            </View>
+                ))}
+              </ScrollView>
 
-            <Text style={s.fieldLabel}>{t('health.screens.sleepTracker.notesLabel')}</Text>
-            <TextInput accessibilityLabel={t('health.screens.sleepTracker.notesPlaceholder')}
-              style={[s.textInput, s.textInputMultiline]}
-              value={modalNotes}
-              onChangeText={setModalNotes}
-              placeholder={t('health.screens.sleepTracker.notesPlaceholder')}
-              placeholderTextColor={colors.textMuted}
-              multiline
-              numberOfLines={3}
-            />
+              <Text style={s.fieldLabel}>{t('health.screens.sleepTracker.dateLabel')}</Text>
+              <TextInput accessibilityLabel={t('health.screens.sleepTracker.datePlaceholder')}
+                style={s.textInput}
+                value={modalDate}
+                onChangeText={setModalDate}
+                placeholder={t('health.screens.sleepTracker.datePlaceholder')}
+                placeholderTextColor={colors.textMuted}
+              />
 
-            <Pressable accessibilityRole="button" style={s.saveBtn} onPress={handleAddLog}>
-              <LinearGradient
-                colors={['#1A1A2E', '#0F3460']}
-                style={s.saveBtnGradient}
-              >
-                <Ionicons name="moon" size={18} color="#fff" />
-                <Text style={s.saveBtnText}>{t('health.screens.sleepTracker.saveSleepLog')}</Text>
-              </LinearGradient>
-            </Pressable>
-          </ScrollView>
-        </View>
+              <Text style={s.fieldLabel}>{t('health.screens.sleepTracker.bedtimeLabel')}</Text>
+              <TextInput accessibilityLabel={t('health.screens.sleepTracker.bedtimePlaceholder')}
+                style={s.textInput}
+                value={modalBedtime}
+                onChangeText={setModalBedtime}
+                placeholder={t('health.screens.sleepTracker.bedtimePlaceholder')}
+                placeholderTextColor={colors.textMuted}
+                keyboardType="numbers-and-punctuation"
+              />
+
+              <Text style={s.fieldLabel}>{t('health.screens.sleepTracker.wakeTimeLabel')}</Text>
+              <TextInput accessibilityLabel={t('health.screens.sleepTracker.wakeTimePlaceholder')}
+                style={s.textInput}
+                value={modalWakeTime}
+                onChangeText={setModalWakeTime}
+                placeholder={t('health.screens.sleepTracker.wakeTimePlaceholder')}
+                placeholderTextColor={colors.textMuted}
+                keyboardType="numbers-and-punctuation"
+              />
+
+              {calcDuration(modalBedtime, modalWakeTime) > 0 && (
+                <View style={s.durationPreview}>
+                  <Ionicons name="time-outline" size={16} color="#7B8FD4" />
+                  <Text style={s.durationPreviewText}>
+                    {t('health.screens.sleepTracker.durationPreview', { hours: calcDuration(modalBedtime, modalWakeTime).toFixed(1) })}
+                  </Text>
+                </View>
+              )}
+
+              <Text style={s.fieldLabel}>{t('health.screens.sleepTracker.sleepQualityLabel')}</Text>
+              <View style={s.qualityRow}>
+                {([1, 2, 3, 4, 5] as SleepQuality[]).map((q) => {
+                  const qc = QUALITY_CONFIG[q];
+                  return (
+                    <Pressable accessibilityRole="button"
+                      key={q}
+                      onPress={() => setModalQuality(q)}
+                      style={[
+                        s.qualityBtn,
+                        modalQuality === q && { backgroundColor: qc.color + '20', borderColor: qc.color },
+                      ]}
+                    >
+                      <Text style={s.qualityEmoji}>{qc.emoji}</Text>
+                      <Text style={[s.qualityLabel, modalQuality === q && { color: qc.color }]}>
+                        {t(`health.screens.sleepTracker.${qc.labelKey}`)}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+
+              <Text style={s.fieldLabel}>{t('health.screens.sleepTracker.notesLabel')}</Text>
+              <TextInput accessibilityLabel={t('health.screens.sleepTracker.notesPlaceholder')}
+                style={[s.textInput, s.textInputMultiline]}
+                value={modalNotes}
+                onChangeText={setModalNotes}
+                placeholder={t('health.screens.sleepTracker.notesPlaceholder')}
+                placeholderTextColor={colors.textMuted}
+                multiline
+                numberOfLines={3}
+              />
+
+              <Pressable accessibilityRole="button" style={s.saveBtn} onPress={handleAddLog}>
+                <LinearGradient
+                  colors={['#1A1A2E', '#0F3460']}
+                  style={s.saveBtnGradient}
+                >
+                  <Ionicons name="moon" size={18} color="#fff" />
+                  <Text style={s.saveBtnText}>{t('health.screens.sleepTracker.saveSleepLog')}</Text>
+                </LinearGradient>
+              </Pressable>
+            </ScrollView>
+          </View>
+        </KeyboardSafeView>
       </Modal>
     </View>
   );

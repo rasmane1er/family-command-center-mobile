@@ -14,13 +14,15 @@ import { NegotiatorScreen } from '../screens/ai/NegotiatorScreen';
 import { DigitalTwinScreen } from '../screens/ai/DigitalTwinScreen';
 import { FamilySafetyAssistantScreen } from '../screens/ai/FamilySafetyAssistantScreen';
 import { withScreenErrorBoundary } from './withScreenErrorBoundary';
+import { useTabScreenOptions } from './useTabScreenOptions';
 
 const Stack = createNativeStackNavigator();
 
 export function AINavigator() {
+  const screenOptions = useTabScreenOptions();
   const { t } = useTranslation('ai');
   return (
-    <Stack.Navigator screenOptions={{ headerShown: false }}>
+    <Stack.Navigator screenOptions={screenOptions}>
       <Stack.Screen name="AIAssistant" component={withScreenErrorBoundary(AIAssistantScreen)} />
 
       <Stack.Screen name="AIMemory">

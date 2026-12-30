@@ -16,6 +16,7 @@ import { useAuthStore } from '../../store/useAuthStore';
 import { useFamilyStore } from '../../store/useFamilyStore';
 import { CollapsibleHeader } from '../../components/common/CollapsibleHeader';
 import { useTranslation } from 'react-i18next';
+import { KeyboardSafeView } from '../../components/common/KeyboardSafeView';
 
 const TX_CONFIG: Record<AllowanceTransactionType, { icon: string; color: string; label: string }> = {
   weekly: { icon: 'calendar', color: '#2980B9', label: 'Weekly' },
@@ -294,119 +295,125 @@ export function AllowanceScreen({ navigation }: any) {
       </CollapsibleHeader>
 
       <Modal visible={showBonusModal} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setShowBonusModal(false)}>
-        <View style={styles.modal}>
-          <View style={styles.modalHeader}>
-            <Text style={styles.modalTitle}>{t('allowance.bonusTitle')}</Text>
-            <Pressable accessibilityRole="button" onPress={() => setShowBonusModal(false)}>
-              <Ionicons name="close" size={24} color={colors.text} />
-            </Pressable>
+        <KeyboardSafeView>
+          <View style={styles.modal}>
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalTitle}>{t('allowance.bonusTitle')}</Text>
+              <Pressable accessibilityRole="button" onPress={() => setShowBonusModal(false)}>
+                <Ionicons name="close" size={24} color={colors.text} />
+              </Pressable>
+            </View>
+            <View style={styles.modalContent}>
+              <Text style={styles.modalLabel}>{t('allowance.bonusAmount')}</Text>
+              <TextInput accessibilityLabel="5.00"
+                style={styles.modalInput}
+                value={bonusAmount}
+                onChangeText={setBonusAmount}
+                keyboardType="decimal-pad"
+                placeholder="5.00"
+                placeholderTextColor={colors.textMuted}
+              />
+              <Text style={styles.modalLabel}>{t('allowance.bonusReason')}</Text>
+              <TextInput accessibilityLabel="e.g. Helped clean the garage"
+                style={[styles.modalInput, { height: 80, textAlignVertical: 'top' }]}
+                value={bonusReason}
+                onChangeText={setBonusReason}
+                placeholder="e.g. Helped clean the garage"
+                placeholderTextColor={colors.textMuted}
+                multiline
+              />
+              <Pressable accessibilityRole="button" style={[styles.saveBtn, { backgroundColor: colors.success }]} onPress={handleAddBonus}>
+                <Text style={styles.saveBtnText}>{t('allowance.bonusButton')}</Text>
+              </Pressable>
+            </View>
           </View>
-          <View style={styles.modalContent}>
-            <Text style={styles.modalLabel}>{t('allowance.bonusAmount')}</Text>
-            <TextInput accessibilityLabel="5.00"
-              style={styles.modalInput}
-              value={bonusAmount}
-              onChangeText={setBonusAmount}
-              keyboardType="decimal-pad"
-              placeholder="5.00"
-              placeholderTextColor={colors.textMuted}
-            />
-            <Text style={styles.modalLabel}>{t('allowance.bonusReason')}</Text>
-            <TextInput accessibilityLabel="e.g. Helped clean the garage"
-              style={[styles.modalInput, { height: 80, textAlignVertical: 'top' }]}
-              value={bonusReason}
-              onChangeText={setBonusReason}
-              placeholder="e.g. Helped clean the garage"
-              placeholderTextColor={colors.textMuted}
-              multiline
-            />
-            <Pressable accessibilityRole="button" style={[styles.saveBtn, { backgroundColor: colors.success }]} onPress={handleAddBonus}>
-              <Text style={styles.saveBtnText}>{t('allowance.bonusButton')}</Text>
-            </Pressable>
-          </View>
-        </View>
+        </KeyboardSafeView>
       </Modal>
 
       <Modal visible={showDeductModal} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setShowDeductModal(false)}>
-        <View style={styles.modal}>
-          <View style={styles.modalHeader}>
-            <Text style={styles.modalTitle}>{t('allowance.deductTitle')}</Text>
-            <Pressable accessibilityRole="button" onPress={() => setShowDeductModal(false)}>
-              <Ionicons name="close" size={24} color={colors.text} />
-            </Pressable>
+        <KeyboardSafeView>
+          <View style={styles.modal}>
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalTitle}>{t('allowance.deductTitle')}</Text>
+              <Pressable accessibilityRole="button" onPress={() => setShowDeductModal(false)}>
+                <Ionicons name="close" size={24} color={colors.text} />
+              </Pressable>
+            </View>
+            <View style={styles.modalContent}>
+              <Text style={styles.modalLabel}>{t('allowance.deductAmount')}</Text>
+              <TextInput accessibilityLabel="2.00"
+                style={styles.modalInput}
+                value={deductAmount}
+                onChangeText={setDeductAmount}
+                keyboardType="decimal-pad"
+                placeholder="2.00"
+                placeholderTextColor={colors.textMuted}
+              />
+              <Text style={styles.modalLabel}>{t('allowance.deductReason')}</Text>
+              <TextInput accessibilityLabel="e.g. Missed trash duty"
+                style={[styles.modalInput, { height: 80, textAlignVertical: 'top' }]}
+                value={deductReason}
+                onChangeText={setDeductReason}
+                placeholder="e.g. Missed trash duty"
+                placeholderTextColor={colors.textMuted}
+                multiline
+              />
+              <Pressable accessibilityRole="button" style={[styles.saveBtn, { backgroundColor: colors.danger }]} onPress={handleAddDeduction}>
+                <Text style={styles.saveBtnText}>{t('allowance.deductButton')}</Text>
+              </Pressable>
+            </View>
           </View>
-          <View style={styles.modalContent}>
-            <Text style={styles.modalLabel}>{t('allowance.deductAmount')}</Text>
-            <TextInput accessibilityLabel="2.00"
-              style={styles.modalInput}
-              value={deductAmount}
-              onChangeText={setDeductAmount}
-              keyboardType="decimal-pad"
-              placeholder="2.00"
-              placeholderTextColor={colors.textMuted}
-            />
-            <Text style={styles.modalLabel}>{t('allowance.deductReason')}</Text>
-            <TextInput accessibilityLabel="e.g. Missed trash duty"
-              style={[styles.modalInput, { height: 80, textAlignVertical: 'top' }]}
-              value={deductReason}
-              onChangeText={setDeductReason}
-              placeholder="e.g. Missed trash duty"
-              placeholderTextColor={colors.textMuted}
-              multiline
-            />
-            <Pressable accessibilityRole="button" style={[styles.saveBtn, { backgroundColor: colors.danger }]} onPress={handleAddDeduction}>
-              <Text style={styles.saveBtnText}>{t('allowance.deductButton')}</Text>
-            </Pressable>
-          </View>
-        </View>
+        </KeyboardSafeView>
       </Modal>
 
       <Modal visible={showAddModal} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setShowAddModal(false)}>
-        <View style={styles.modal}>
-          <View style={styles.modalHeader}>
-            <Text style={styles.modalTitle}>{t('allowance.setupTitle')}</Text>
-            <Pressable accessibilityRole="button" onPress={() => setShowAddModal(false)}>
-              <Ionicons name="close" size={24} color={colors.text} />
-            </Pressable>
-          </View>
-          <View style={styles.modalContent}>
-            <Text style={styles.modalLabel}>{t('allowance.setupMember')}</Text>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 20 }}>
-              {members.filter((m) => !configs.some((c) => c.memberId === m.id) || m.id === newMemberId).map((m) => (
-                <Pressable accessibilityRole="button"
-                  key={m.id}
-                  onPress={() => setNewMemberId(m.id)}
-                  style={[styles.memberPickChip, newMemberId === m.id && { borderColor: m.avatarColor, backgroundColor: m.avatarColor + '15' }]}
-                >
-                  <View style={[styles.memberAvatar, { width: 32, height: 32, borderRadius: 16, backgroundColor: m.avatarColor + '20' }]}>
-                    <Text style={[styles.memberInitial, { fontSize: 14, color: m.avatarColor }]}>{m.name.charAt(0)}</Text>
-                  </View>
-                  <Text style={styles.unconfiguredName}>{m.name.split(' ')[0]}</Text>
-                </Pressable>
-              ))}
-            </ScrollView>
-            {members.every((m) => configs.some((c) => c.memberId === m.id)) && (
-              <Text style={{ fontSize: 13, color: colors.textMuted, marginBottom: 20 }}>{t('allowance.allSetUp')}</Text>
-            )}
+        <KeyboardSafeView>
+          <View style={styles.modal}>
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalTitle}>{t('allowance.setupTitle')}</Text>
+              <Pressable accessibilityRole="button" onPress={() => setShowAddModal(false)}>
+                <Ionicons name="close" size={24} color={colors.text} />
+              </Pressable>
+            </View>
+            <View style={styles.modalContent}>
+              <Text style={styles.modalLabel}>{t('allowance.setupMember')}</Text>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 20 }}>
+                {members.filter((m) => !configs.some((c) => c.memberId === m.id) || m.id === newMemberId).map((m) => (
+                  <Pressable accessibilityRole="button"
+                    key={m.id}
+                    onPress={() => setNewMemberId(m.id)}
+                    style={[styles.memberPickChip, newMemberId === m.id && { borderColor: m.avatarColor, backgroundColor: m.avatarColor + '15' }]}
+                  >
+                    <View style={[styles.memberAvatar, { width: 32, height: 32, borderRadius: 16, backgroundColor: m.avatarColor + '20' }]}>
+                      <Text style={[styles.memberInitial, { fontSize: 14, color: m.avatarColor }]}>{m.name.charAt(0)}</Text>
+                    </View>
+                    <Text style={styles.unconfiguredName}>{m.name.split(' ')[0]}</Text>
+                  </Pressable>
+                ))}
+              </ScrollView>
+              {members.every((m) => configs.some((c) => c.memberId === m.id)) && (
+                <Text style={{ fontSize: 13, color: colors.textMuted, marginBottom: 20 }}>{t('allowance.allSetUp')}</Text>
+              )}
 
-            <Text style={styles.modalLabel}>{t('allowance.setupWeeklyAmount')}</Text>
-            <TextInput accessibilityLabel="10.00"
-              style={styles.modalInput}
-              value={newWeeklyAmount}
-              onChangeText={setNewWeeklyAmount}
-              keyboardType="decimal-pad"
-              placeholder="10.00"
-              placeholderTextColor={colors.textMuted}
-            />
-            <Pressable accessibilityRole="button"
-              style={[styles.saveBtn, { backgroundColor: colors.primary }, (!newMemberId || !newWeeklyAmount) && { opacity: 0.4 }]}
-              onPress={handleAddConfig}
-              disabled={!newMemberId || !newWeeklyAmount}
-            >
-              <Text style={styles.saveBtnText}>{t('allowance.setupButton')}</Text>
-            </Pressable>
+              <Text style={styles.modalLabel}>{t('allowance.setupWeeklyAmount')}</Text>
+              <TextInput accessibilityLabel="10.00"
+                style={styles.modalInput}
+                value={newWeeklyAmount}
+                onChangeText={setNewWeeklyAmount}
+                keyboardType="decimal-pad"
+                placeholder="10.00"
+                placeholderTextColor={colors.textMuted}
+              />
+              <Pressable accessibilityRole="button"
+                style={[styles.saveBtn, { backgroundColor: colors.primary }, (!newMemberId || !newWeeklyAmount) && { opacity: 0.4 }]}
+                onPress={handleAddConfig}
+                disabled={!newMemberId || !newWeeklyAmount}
+              >
+                <Text style={styles.saveBtnText}>{t('allowance.setupButton')}</Text>
+              </Pressable>
+            </View>
           </View>
-        </View>
+        </KeyboardSafeView>
       </Modal>
     </View>
   );

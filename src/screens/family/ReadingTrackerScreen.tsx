@@ -8,11 +8,11 @@ import {
   Modal,
   TextInput,
   Alert,
-  KeyboardAvoidingView,
   Platform,
   Image,
   ActivityIndicator,
 } from 'react-native';
+import { KeyboardAvoidingView } from '../../components/common/KeyboardAvoidingView';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
@@ -24,6 +24,7 @@ import { useTabBarInset } from '../../hooks/useTabBarInset';
 import { useReadingStore, ReadingStatus, Book } from '../../store/useReadingStore';
 import { useFamilyStore } from '../../store/useFamilyStore';
 import { searchBooks, BookSearchResult } from '../../services/bookSearchService';
+import { KeyboardSafeView } from '../../components/common/KeyboardSafeView';
 
 const STATUS_CONFIG: Record<ReadingStatus, { color: string; label: string; icon: string }> = {
   'want-to-read': { color: '#95A5A6', label: 'Want to Read', icon: 'bookmark-outline' },
@@ -542,7 +543,7 @@ export function ReadingTrackerScreen({ navigation }: any) {
 
       {/* Add Book Modal */}
       <Modal visible={showAddBook} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setShowAddBook(false)}>
-        <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
           <View style={styles.modalContainer}>
             <View style={{ width: 40, height: 4, backgroundColor: '#ccc', borderRadius: 2, alignSelf: 'center', marginBottom: 16 }} />
             <View style={styles.modalHeader}>
@@ -672,33 +673,35 @@ export function ReadingTrackerScreen({ navigation }: any) {
 
       {/* Update Pages Modal */}
       <Modal visible={showUpdatePages} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setShowUpdatePages(false)}>
-        <View style={styles.modalContainer}>
-          <View style={{ width: 40, height: 4, backgroundColor: '#ccc', borderRadius: 2, alignSelf: 'center', marginBottom: 16 }} />
-          <View style={styles.modalHeader}>
-            <Text style={styles.modalTitle}>Update Progress</Text>
-            <Pressable accessibilityRole="button" onPress={() => setShowUpdatePages(false)}>
-              <Ionicons name={'close' as any} size={24} color={colors.text} />
-            </Pressable>
+        <KeyboardSafeView>
+          <View style={styles.modalContainer}>
+            <View style={{ width: 40, height: 4, backgroundColor: '#ccc', borderRadius: 2, alignSelf: 'center', marginBottom: 16 }} />
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalTitle}>Update Progress</Text>
+              <Pressable accessibilityRole="button" onPress={() => setShowUpdatePages(false)}>
+                <Ionicons name={'close' as any} size={24} color={colors.text} />
+              </Pressable>
+            </View>
+            <View style={styles.modalContent}>
+              <Text style={styles.fieldLabel}>Current Page</Text>
+              <TextInput accessibilityLabel="0"
+                style={styles.textInput}
+                value={newPage}
+                onChangeText={setNewPage}
+                placeholder="0"
+                placeholderTextColor={colors.textMuted}
+                keyboardType="numeric"
+                autoFocus
+              />
+              <Pressable accessibilityRole="button" style={[styles.saveBtn, { marginTop: 24 }]} onPress={handleUpdatePages}>
+                <LinearGradient colors={['#6A1B9A', '#4A148C']} style={styles.saveBtnGradient}>
+                  <Ionicons name={'checkmark-circle' as any} size={20} color="#fff" />
+                  <Text style={styles.saveBtnText}>Update Pages</Text>
+                </LinearGradient>
+              </Pressable>
+            </View>
           </View>
-          <View style={styles.modalContent}>
-            <Text style={styles.fieldLabel}>Current Page</Text>
-            <TextInput accessibilityLabel="0"
-              style={styles.textInput}
-              value={newPage}
-              onChangeText={setNewPage}
-              placeholder="0"
-              placeholderTextColor={colors.textMuted}
-              keyboardType="numeric"
-              autoFocus
-            />
-            <Pressable accessibilityRole="button" style={[styles.saveBtn, { marginTop: 24 }]} onPress={handleUpdatePages}>
-              <LinearGradient colors={['#6A1B9A', '#4A148C']} style={styles.saveBtnGradient}>
-                <Ionicons name={'checkmark-circle' as any} size={20} color="#fff" />
-                <Text style={styles.saveBtnText}>Update Pages</Text>
-              </LinearGradient>
-            </Pressable>
-          </View>
-        </View>
+        </KeyboardSafeView>
       </Modal>
 
       {/* Mark Complete Modal */}
@@ -731,33 +734,35 @@ export function ReadingTrackerScreen({ navigation }: any) {
 
       {/* Set Challenge Modal */}
       <Modal visible={showSetChallenge} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setShowSetChallenge(false)}>
-        <View style={styles.modalContainer}>
-          <View style={{ width: 40, height: 4, backgroundColor: '#ccc', borderRadius: 2, alignSelf: 'center', marginBottom: 16 }} />
-          <View style={styles.modalHeader}>
-            <Text style={styles.modalTitle}>Set Reading Challenge</Text>
-            <Pressable accessibilityRole="button" onPress={() => setShowSetChallenge(false)}>
-              <Ionicons name={'close' as any} size={24} color={colors.text} />
-            </Pressable>
-          </View>
-          <View style={styles.modalContent}>
-            <Text style={styles.fieldLabel}>Family Member</Text>
-            <View style={styles.chipRow}>
-              {MEMBERS.map((m) => (
-                <Pressable accessibilityRole="button" key={m.id} onPress={() => { setChMemberId(m.id); setChMemberName(m.name); }} style={[styles.chipBtn, chMemberId === m.id && { backgroundColor: m.color, borderColor: m.color }]}>
-                  <Text style={[styles.chipBtnText, chMemberId === m.id && { color: '#fff' }]}>{m.name}</Text>
-                </Pressable>
-              ))}
+        <KeyboardSafeView>
+          <View style={styles.modalContainer}>
+            <View style={{ width: 40, height: 4, backgroundColor: '#ccc', borderRadius: 2, alignSelf: 'center', marginBottom: 16 }} />
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalTitle}>Set Reading Challenge</Text>
+              <Pressable accessibilityRole="button" onPress={() => setShowSetChallenge(false)}>
+                <Ionicons name={'close' as any} size={24} color={colors.text} />
+              </Pressable>
             </View>
-            <Text style={styles.fieldLabel}>Books to Read in {currentYear}</Text>
-            <TextInput accessibilityLabel="24" style={styles.textInput} value={chTarget} onChangeText={setChTarget} placeholder="24" placeholderTextColor={colors.textMuted} keyboardType="number-pad" />
-            <Pressable accessibilityRole="button" style={[styles.saveBtn, { marginTop: 24 }]} onPress={handleSetChallenge}>
-              <LinearGradient colors={['#6A1B9A', '#4A148C']} style={styles.saveBtnGradient}>
-                <Ionicons name={'flag' as any} size={20} color="#fff" />
-                <Text style={styles.saveBtnText}>Save Goal</Text>
-              </LinearGradient>
-            </Pressable>
+            <View style={styles.modalContent}>
+              <Text style={styles.fieldLabel}>Family Member</Text>
+              <View style={styles.chipRow}>
+                {MEMBERS.map((m) => (
+                  <Pressable accessibilityRole="button" key={m.id} onPress={() => { setChMemberId(m.id); setChMemberName(m.name); }} style={[styles.chipBtn, chMemberId === m.id && { backgroundColor: m.color, borderColor: m.color }]}>
+                    <Text style={[styles.chipBtnText, chMemberId === m.id && { color: '#fff' }]}>{m.name}</Text>
+                  </Pressable>
+                ))}
+              </View>
+              <Text style={styles.fieldLabel}>Books to Read in {currentYear}</Text>
+              <TextInput accessibilityLabel="24" style={styles.textInput} value={chTarget} onChangeText={setChTarget} placeholder="24" placeholderTextColor={colors.textMuted} keyboardType="number-pad" />
+              <Pressable accessibilityRole="button" style={[styles.saveBtn, { marginTop: 24 }]} onPress={handleSetChallenge}>
+                <LinearGradient colors={['#6A1B9A', '#4A148C']} style={styles.saveBtnGradient}>
+                  <Ionicons name={'flag' as any} size={20} color="#fff" />
+                  <Text style={styles.saveBtnText}>Save Goal</Text>
+                </LinearGradient>
+              </Pressable>
+            </View>
           </View>
-        </View>
+        </KeyboardSafeView>
       </Modal>
     </View>
   );

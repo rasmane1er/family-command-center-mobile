@@ -19,6 +19,7 @@ import type { ShopCategory } from '../../store/useShoppingStore';
 import { CollapsibleHeader } from '../../components/common/CollapsibleHeader';
 import { useTabBarInset } from '../../hooks/useTabBarInset';
 import { useTranslation } from 'react-i18next';
+import { KeyboardSafeView } from '../../components/common/KeyboardSafeView';
 
 interface PlannedMeal {
   name: string;
@@ -406,44 +407,46 @@ export function MealPlanningScreen({ navigation }: any) {
       </CollapsibleHeader>
 
       <Modal visible={!!addingMeal} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setAddingMeal(null)}>
-        <ScrollView style={styles.modal} contentContainerStyle={{ paddingBottom: 40 }}>
-          <View style={styles.modalHandle} />
-          <Text style={styles.modalTitle}>Plan {addingMeal?.type}</Text>
-          <Text style={styles.modalSubtitle}>{addingMeal?.day}</Text>
+        <KeyboardSafeView>
+          <ScrollView style={styles.modal} contentContainerStyle={{ paddingBottom: 40 }}>
+            <View style={styles.modalHandle} />
+            <Text style={styles.modalTitle}>Plan {addingMeal?.type}</Text>
+            <Text style={styles.modalSubtitle}>{addingMeal?.day}</Text>
 
-          <Text style={styles.modalLabel}>Meal Name *</Text>
-          <TextInput accessibilityLabel="e.g. Grilled Chicken Salad"
-            style={styles.modalInput}
-            placeholder="e.g. Grilled Chicken Salad"
-            value={newMealName}
-            onChangeText={setNewMealName}
-            placeholderTextColor={colors.textMuted}
-            autoFocus
-          />
+            <Text style={styles.modalLabel}>Meal Name *</Text>
+            <TextInput accessibilityLabel="e.g. Grilled Chicken Salad"
+              style={styles.modalInput}
+              placeholder="e.g. Grilled Chicken Salad"
+              value={newMealName}
+              onChangeText={setNewMealName}
+              placeholderTextColor={colors.textMuted}
+              autoFocus
+            />
 
-          <View style={styles.rowInputs}>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.modalLabel}>Calories</Text>
-              <TextInput accessibilityLabel="e.g. 450" style={styles.modalInput} placeholder="e.g. 450" value={newMealCals} onChangeText={setNewMealCals} keyboardType="numeric" placeholderTextColor={colors.textMuted} />
+            <View style={styles.rowInputs}>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.modalLabel}>Calories</Text>
+                <TextInput accessibilityLabel="e.g. 450" style={styles.modalInput} placeholder="e.g. 450" value={newMealCals} onChangeText={setNewMealCals} keyboardType="numeric" placeholderTextColor={colors.textMuted} />
+              </View>
+              <View style={{ flex: 1, marginLeft: 10 }}>
+                <Text style={styles.modalLabel}>Prep (min)</Text>
+                <TextInput accessibilityLabel="e.g. 20" style={styles.modalInput} placeholder="e.g. 20" value={newMealPrep} onChangeText={setNewMealPrep} keyboardType="numeric" placeholderTextColor={colors.textMuted} />
+              </View>
             </View>
-            <View style={{ flex: 1, marginLeft: 10 }}>
-              <Text style={styles.modalLabel}>Prep (min)</Text>
-              <TextInput accessibilityLabel="e.g. 20" style={styles.modalInput} placeholder="e.g. 20" value={newMealPrep} onChangeText={setNewMealPrep} keyboardType="numeric" placeholderTextColor={colors.textMuted} />
+
+            <Text style={styles.modalLabel}>Tags</Text>
+            <View style={styles.tagsGrid}>
+              {MEAL_TAGS.map((tag) => (
+                <Pressable accessibilityRole="button" key={tag} onPress={() => toggleTag(tag)} style={[styles.tagChip, selectedTags.includes(tag) && styles.tagChipActive]}>
+                  <Text style={[styles.tagChipText, selectedTags.includes(tag) && styles.tagChipTextActive]}>{tag}</Text>
+                </Pressable>
+              ))}
             </View>
-          </View>
 
-          <Text style={styles.modalLabel}>Tags</Text>
-          <View style={styles.tagsGrid}>
-            {MEAL_TAGS.map((tag) => (
-              <Pressable accessibilityRole="button" key={tag} onPress={() => toggleTag(tag)} style={[styles.tagChip, selectedTags.includes(tag) && styles.tagChipActive]}>
-                <Text style={[styles.tagChipText, selectedTags.includes(tag) && styles.tagChipTextActive]}>{tag}</Text>
-              </Pressable>
-            ))}
-          </View>
-
-          <Button title="Save Meal" onPress={handleSaveMeal} fullWidth size="lg" disabled={!newMealName.trim()} style={{ marginTop: 8 }} />
-          <Button title="Cancel" onPress={() => setAddingMeal(null)} variant="ghost" fullWidth style={{ marginTop: 8 }} />
-        </ScrollView>
+            <Button title="Save Meal" onPress={handleSaveMeal} fullWidth size="lg" disabled={!newMealName.trim()} style={{ marginTop: 8 }} />
+            <Button title="Cancel" onPress={() => setAddingMeal(null)} variant="ghost" fullWidth style={{ marginTop: 8 }} />
+          </ScrollView>
+        </KeyboardSafeView>
       </Modal>
     </View>
   );

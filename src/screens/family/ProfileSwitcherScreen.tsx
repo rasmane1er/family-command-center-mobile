@@ -22,6 +22,7 @@ import { colors } from '../../theme/colors';
 import type { FamilyMember } from '../../types';
 import { CollapsibleHeader } from '../../components/common/CollapsibleHeader';
 import { useTranslation } from 'react-i18next';
+import { KeyboardSafeView } from '../../components/common/KeyboardSafeView';
 
 const PIN_LENGTH = 4;
 
@@ -299,29 +300,31 @@ export function ProfileSwitcherScreen({ navigation, route }: any) {
 
       {/* Unlock device modal */}
       <Modal visible={showUnlockModal} transparent animationType="fade" onRequestClose={() => setShowUnlockModal(false)}>
-        <View style={styles.modalOverlay}>
-          <View style={styles.unlockModal}>
-            <Text style={styles.pinTitle}>Enter Your Password</Text>
-            <Text style={styles.pinSubtitle}>Unlocking this device for this visit only</Text>
-            <TextInput accessibilityLabel="Password"
-              style={styles.unlockInput}
-              placeholder="Password"
-              placeholderTextColor={colors.textMuted}
-              secureTextEntry
-              autoFocus
-              value={unlockPassword}
-              onChangeText={(t) => { setUnlockPassword(t); setUnlockError(''); }}
-              onSubmitEditing={handleUnlockSubmit}
-            />
-            {unlockError ? <Text style={styles.pinErrorText}>{unlockError}</Text> : null}
-            <Pressable accessibilityRole="button" style={styles.unlockSubmitBtn} onPress={handleUnlockSubmit} disabled={isVerifying}>
-              <Text style={styles.unlockSubmitBtnText}>{isVerifying ? 'Checking…' : 'Unlock'}</Text>
-            </Pressable>
-            <Pressable accessibilityRole="button" style={styles.cancelBtn} onPress={() => { setShowUnlockModal(false); setUnlockPassword(''); setUnlockError(''); }}>
-              <Text style={styles.cancelBtnText}>Cancel</Text>
-            </Pressable>
+        <KeyboardSafeView>
+          <View style={styles.modalOverlay}>
+            <View style={styles.unlockModal}>
+              <Text style={styles.pinTitle}>Enter Your Password</Text>
+              <Text style={styles.pinSubtitle}>Unlocking this device for this visit only</Text>
+              <TextInput accessibilityLabel="Password"
+                style={styles.unlockInput}
+                placeholder="Password"
+                placeholderTextColor={colors.textMuted}
+                secureTextEntry
+                autoFocus
+                value={unlockPassword}
+                onChangeText={(t) => { setUnlockPassword(t); setUnlockError(''); }}
+                onSubmitEditing={handleUnlockSubmit}
+              />
+              {unlockError ? <Text style={styles.pinErrorText}>{unlockError}</Text> : null}
+              <Pressable accessibilityRole="button" style={styles.unlockSubmitBtn} onPress={handleUnlockSubmit} disabled={isVerifying}>
+                <Text style={styles.unlockSubmitBtnText}>{isVerifying ? 'Checking…' : 'Unlock'}</Text>
+              </Pressable>
+              <Pressable accessibilityRole="button" style={styles.cancelBtn} onPress={() => { setShowUnlockModal(false); setUnlockPassword(''); setUnlockError(''); }}>
+                <Text style={styles.cancelBtnText}>Cancel</Text>
+              </Pressable>
+            </View>
           </View>
-        </View>
+        </KeyboardSafeView>
       </Modal>
 
       {/* PIN Modal */}

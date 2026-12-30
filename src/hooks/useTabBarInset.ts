@@ -1,4 +1,4 @@
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useKeyboardOpen } from './useKeyboardOpen';
 
 // Mirrors the floating CustomTabBar's own layout math exactly (see
 // src/navigation/CustomTabBar.tsx) so bottom-anchored screen content — chat
@@ -9,10 +9,13 @@ const TAB_BAR_GAP = 10;            // container's extra offset above insets.bott
 const TAB_BAR_SURFACE_HEIGHT = 82; // tabs paddingTop(12) + tallest tab content(~58) + paddingBottom(12)
 const BREATHING_ROOM = 24;         // generous safety margin — better a visible gap than a dead-tap zone
 
+// Neither value includes the room for the phone's own buttons: the tab stacks
+// already reserve that under every screen (see useTabScreenOptions).
+
 /** Total space bottom-anchored content should reserve to clear the floating tab bar. */
 export function useTabBarInset(): number {
-  const insets = useSafeAreaInsets();
-  return (insets.bottom || 12) + TAB_BAR_GAP + TAB_BAR_SURFACE_HEIGHT + BREATHING_ROOM;
+  const keyboardOpen = useKeyboardOpen();
+  return keyboardOpen ? 0 : TAB_BAR_GAP + TAB_BAR_SURFACE_HEIGHT + BREATHING_ROOM;
 }
 
 /**
@@ -24,6 +27,6 @@ export function useTabBarInset(): number {
  * for a docked input.
  */
 export function useTabBarDockOffset(): number {
-  const insets = useSafeAreaInsets();
-  return (insets.bottom || 12) + TAB_BAR_GAP + TAB_BAR_SURFACE_HEIGHT;
+  const keyboardOpen = useKeyboardOpen();
+  return keyboardOpen ? 0 : TAB_BAR_GAP + TAB_BAR_SURFACE_HEIGHT;
 }

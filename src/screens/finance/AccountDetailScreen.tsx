@@ -1,8 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   View, Text, StyleSheet, ScrollView, Pressable, TextInput,
-  Alert, Modal, KeyboardAvoidingView, Platform,
+  Alert, Modal, Platform,
 } from 'react-native';
+import { KeyboardAvoidingView } from '../../components/common/KeyboardAvoidingView';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
@@ -367,7 +368,7 @@ export function AccountDetailScreen({ navigation, route }: Props) {
 
       {/* Add Transaction modal */}
       <Modal visible={showAddTx} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setShowAddTx(false)}>
-        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
+        <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
           <ScrollView style={styles.modal} contentContainerStyle={{ padding: 20 }}>
             <Text style={styles.modalTitle}>Add Transaction</Text>
             <View style={styles.typeRow}>
@@ -395,7 +396,7 @@ export function AccountDetailScreen({ navigation, route }: Props) {
 
       {/* Add Recurring modal */}
       <Modal visible={showAddRecurring} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setShowAddRecurring(false)}>
-        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
+        <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
           <ScrollView style={styles.modal} contentContainerStyle={{ padding: 20 }}>
             <Text style={styles.modalTitle}>Add Recurring Transaction</Text>
             <Text style={styles.modalLabel}>Name</Text>

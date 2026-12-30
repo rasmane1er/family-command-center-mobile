@@ -9,9 +9,9 @@ import {
   TextInput,
   Alert,
   Switch,
-  KeyboardAvoidingView,
   Platform,
 } from 'react-native';
+import { KeyboardAvoidingView } from '../../components/common/KeyboardAvoidingView';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
@@ -428,7 +428,7 @@ export function EventPlannerScreen({ navigation: _navigation }: any) {
 
         {/* Add Guest Modal */}
         <Modal visible={showAddGuest} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setShowAddGuest(false)}>
-          <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
+          <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
             <ScrollView style={styles.modal} contentContainerStyle={{ padding: 20, paddingBottom: 40 }}>
               <View style={{ width: 40, height: 4, backgroundColor: '#ccc', borderRadius: 2, alignSelf: 'center', marginBottom: 16 }} />
               <Text style={styles.modalTitle}>Add Guest</Text>
@@ -462,7 +462,7 @@ export function EventPlannerScreen({ navigation: _navigation }: any) {
 
         {/* Add Task Modal */}
         <Modal visible={showAddTask} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setShowAddTask(false)}>
-          <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
+          <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
             <ScrollView style={styles.modal} contentContainerStyle={{ padding: 20, paddingBottom: 40 }}>
               <View style={{ width: 40, height: 4, backgroundColor: '#ccc', borderRadius: 2, alignSelf: 'center', marginBottom: 16 }} />
               <Text style={styles.modalTitle}>Add Task</Text>
@@ -490,7 +490,7 @@ export function EventPlannerScreen({ navigation: _navigation }: any) {
 
         {/* Add Expense Modal */}
         <Modal visible={showAddExpense} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setShowAddExpense(false)}>
-          <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
+          <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
             <ScrollView style={styles.modal} contentContainerStyle={{ padding: 20, paddingBottom: 40 }}>
               <View style={{ width: 40, height: 4, backgroundColor: '#ccc', borderRadius: 2, alignSelf: 'center', marginBottom: 16 }} />
               <Text style={styles.modalTitle}>Add Expense</Text>
@@ -587,7 +587,7 @@ export function EventPlannerScreen({ navigation: _navigation }: any) {
 
       {/* Add Event Modal */}
       <Modal visible={showAddEvent} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setShowAddEvent(false)}>
-        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
+        <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
           <ScrollView style={styles.modal} contentContainerStyle={{ padding: 20, paddingBottom: 40 }}>
             <View style={{ width: 40, height: 4, backgroundColor: '#ccc', borderRadius: 2, alignSelf: 'center', marginBottom: 16 }} />
             <Text style={styles.modalTitle}>New Event</Text>

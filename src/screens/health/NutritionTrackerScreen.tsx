@@ -8,9 +8,9 @@ import {
   Modal,
   TextInput,
   Alert,
-  KeyboardAvoidingView,
   Platform,
 } from 'react-native';
+import { KeyboardAvoidingView } from '../../components/common/KeyboardAvoidingView';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
@@ -21,6 +21,7 @@ import { shadows } from '../../theme/spacing';
 import { useTabBarInset } from '../../hooks/useTabBarInset';
 import { useNutritionStore, MealType, NutritionGoal } from '../../store/useNutritionStore';
 import { useFamilyStore } from '../../store/useFamilyStore';
+import { KeyboardSafeView } from '../../components/common/KeyboardSafeView';
 
 const MEAL_CONFIG: Record<MealType, { icon: string; color: string; label: string }> = {
   breakfast: { icon: 'sunny', color: '#F5A623', label: 'Breakfast' },
@@ -408,7 +409,7 @@ export function NutritionTrackerScreen({ navigation }: any) {
 
       {/* Add Food Modal */}
       <Modal visible={showAddModal} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setShowAddModal(false)}>
-        <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
           <View style={styles.modalContainer}>
             <View style={{ width: 40, height: 4, backgroundColor: '#ccc', borderRadius: 2, alignSelf: 'center', marginBottom: 16 }} />
             <View style={styles.modalHeader}>
@@ -514,43 +515,45 @@ export function NutritionTrackerScreen({ navigation }: any) {
 
       {/* Goal Modal */}
       <Modal visible={showGoalModal} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setShowGoalModal(false)}>
-        <View style={styles.modalContainer}>
-          <View style={{ width: 40, height: 4, backgroundColor: '#ccc', borderRadius: 2, alignSelf: 'center', marginBottom: 16 }} />
-          <View style={styles.modalHeader}>
-            <Text style={styles.modalTitle}>Set Daily Goals</Text>
-            <Pressable accessibilityRole="button" onPress={() => setShowGoalModal(false)}>
-              <Ionicons name={'close' as any} size={24} color={colors.text} />
-            </Pressable>
-          </View>
-          <ScrollView style={styles.modalScroll} contentContainerStyle={styles.modalContent} keyboardShouldPersistTaps="handled">
-            <Text style={styles.fieldLabel}>Member</Text>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-              {members.map((m) => (
-                <Pressable accessibilityRole="button"
-                  key={m.id}
-                  style={[styles.chipBtn, gMemberId === m.id && { backgroundColor: m.avatarColor, borderColor: m.avatarColor }]}
-                  onPress={() => setGMemberId(m.id)}
-                >
-                  <Text style={[styles.chipBtnText, gMemberId === m.id && { color: '#fff' }]}>{m.name}</Text>
-                </Pressable>
-              ))}
+        <KeyboardSafeView>
+          <View style={styles.modalContainer}>
+            <View style={{ width: 40, height: 4, backgroundColor: '#ccc', borderRadius: 2, alignSelf: 'center', marginBottom: 16 }} />
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalTitle}>Set Daily Goals</Text>
+              <Pressable accessibilityRole="button" onPress={() => setShowGoalModal(false)}>
+                <Ionicons name={'close' as any} size={24} color={colors.text} />
+              </Pressable>
+            </View>
+            <ScrollView style={styles.modalScroll} contentContainerStyle={styles.modalContent} keyboardShouldPersistTaps="handled">
+              <Text style={styles.fieldLabel}>Member</Text>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+                {members.map((m) => (
+                  <Pressable accessibilityRole="button"
+                    key={m.id}
+                    style={[styles.chipBtn, gMemberId === m.id && { backgroundColor: m.avatarColor, borderColor: m.avatarColor }]}
+                    onPress={() => setGMemberId(m.id)}
+                  >
+                    <Text style={[styles.chipBtnText, gMemberId === m.id && { color: '#fff' }]}>{m.name}</Text>
+                  </Pressable>
+                ))}
+              </ScrollView>
+              <Text style={[styles.fieldLabel, { color: MACRO_COLORS.calories }]}>Daily Calories (kcal)</Text>
+              <TextInput accessibilityLabel="2000" style={styles.textInput} value={gCalories} onChangeText={setGCalories} placeholder="2000" placeholderTextColor={colors.textMuted} keyboardType="numeric" />
+              <Text style={[styles.fieldLabel, { color: MACRO_COLORS.protein }]}>Daily Protein (g)</Text>
+              <TextInput accessibilityLabel="150" style={styles.textInput} value={gProtein} onChangeText={setGProtein} placeholder="150" placeholderTextColor={colors.textMuted} keyboardType="numeric" />
+              <Text style={[styles.fieldLabel, { color: MACRO_COLORS.carbs }]}>Daily Carbs (g)</Text>
+              <TextInput accessibilityLabel="200" style={styles.textInput} value={gCarbs} onChangeText={setGCarbs} placeholder="200" placeholderTextColor={colors.textMuted} keyboardType="numeric" />
+              <Text style={[styles.fieldLabel, { color: MACRO_COLORS.fat }]}>Daily Fat (g)</Text>
+              <TextInput accessibilityLabel="65" style={styles.textInput} value={gFat} onChangeText={setGFat} placeholder="65" placeholderTextColor={colors.textMuted} keyboardType="numeric" />
+              <Pressable accessibilityRole="button" style={styles.saveBtn} onPress={handleSaveGoal}>
+                <LinearGradient colors={['#2E7D32', '#1B5E20']} style={styles.saveBtnGradient}>
+                  <Ionicons name={'checkmark-circle' as any} size={20} color="#fff" />
+                  <Text style={styles.saveBtnText}>Save Goals</Text>
+                </LinearGradient>
+              </Pressable>
             </ScrollView>
-            <Text style={[styles.fieldLabel, { color: MACRO_COLORS.calories }]}>Daily Calories (kcal)</Text>
-            <TextInput accessibilityLabel="2000" style={styles.textInput} value={gCalories} onChangeText={setGCalories} placeholder="2000" placeholderTextColor={colors.textMuted} keyboardType="numeric" />
-            <Text style={[styles.fieldLabel, { color: MACRO_COLORS.protein }]}>Daily Protein (g)</Text>
-            <TextInput accessibilityLabel="150" style={styles.textInput} value={gProtein} onChangeText={setGProtein} placeholder="150" placeholderTextColor={colors.textMuted} keyboardType="numeric" />
-            <Text style={[styles.fieldLabel, { color: MACRO_COLORS.carbs }]}>Daily Carbs (g)</Text>
-            <TextInput accessibilityLabel="200" style={styles.textInput} value={gCarbs} onChangeText={setGCarbs} placeholder="200" placeholderTextColor={colors.textMuted} keyboardType="numeric" />
-            <Text style={[styles.fieldLabel, { color: MACRO_COLORS.fat }]}>Daily Fat (g)</Text>
-            <TextInput accessibilityLabel="65" style={styles.textInput} value={gFat} onChangeText={setGFat} placeholder="65" placeholderTextColor={colors.textMuted} keyboardType="numeric" />
-            <Pressable accessibilityRole="button" style={styles.saveBtn} onPress={handleSaveGoal}>
-              <LinearGradient colors={['#2E7D32', '#1B5E20']} style={styles.saveBtnGradient}>
-                <Ionicons name={'checkmark-circle' as any} size={20} color="#fff" />
-                <Text style={styles.saveBtnText}>Save Goals</Text>
-              </LinearGradient>
-            </Pressable>
-          </ScrollView>
-        </View>
+          </View>
+        </KeyboardSafeView>
       </Modal>
     </View>
   );

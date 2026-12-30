@@ -17,6 +17,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { pickTaskCompletionPhoto } from '../../utils/pickTaskPhoto';
 import { SignedImage } from '../../components/common/SignedImage';
 import { useTranslation } from 'react-i18next';
+import { KeyboardSafeView } from '../../components/common/KeyboardSafeView';
 
 const FILTERS = ['All', 'Pending', 'Needs Review', 'Completed', 'Overdue'];
 const PRIORITIES: TaskPriority[] = ['urgent', 'high', 'medium', 'low'];
@@ -371,55 +372,57 @@ const filteredTasks = visibleTasks
       </CollapsibleHeader>
 
       <Modal visible={showAddModal} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setShowAddModal(false)}>
-        <ScrollView
-          style={styles.modal}
-          contentContainerStyle={styles.modalContent}
-          keyboardShouldPersistTaps="handled"
-          automaticallyAdjustKeyboardInsets
-        >
-          <View style={styles.modalHandle} />
-          <Text style={styles.modalTitle}>Add New Task</Text>
+        <KeyboardSafeView>
+          <ScrollView
+            style={styles.modal}
+            contentContainerStyle={styles.modalContent}
+            keyboardShouldPersistTaps="handled"
+            automaticallyAdjustKeyboardInsets
+          >
+            <View style={styles.modalHandle} />
+            <Text style={styles.modalTitle}>Add New Task</Text>
 
-          <TextInput accessibilityLabel="Task title..."
-            style={styles.taskInput}
-            placeholder="Task title..."
-            value={newTaskTitle}
-            onChangeText={setNewTaskTitle}
-            placeholderTextColor={colors.textMuted}
-            autoFocus
-          />
+            <TextInput accessibilityLabel="Task title..."
+              style={styles.taskInput}
+              placeholder="Task title..."
+              value={newTaskTitle}
+              onChangeText={setNewTaskTitle}
+              placeholderTextColor={colors.textMuted}
+              autoFocus
+            />
 
-          <Text style={styles.modalLabel}>Priority</Text>
-          <View style={styles.priorityRow}>
-            {PRIORITIES.map((p) => (
-              <Pressable accessibilityRole="button" key={p} onPress={() => setNewTaskPriority(p)} style={[styles.priorityChip, newTaskPriority === p && { backgroundColor: priorityColors[p], borderColor: priorityColors[p] }]}>
-                <View style={[styles.priorityDot, { backgroundColor: newTaskPriority === p ? '#fff' : priorityColors[p] }]} />
-                <Text style={[styles.priorityText, newTaskPriority === p && { color: '#fff' }]}>{p}</Text>
-              </Pressable>
-            ))}
-          </View>
-
-          <Text style={styles.modalLabel}>Assign To</Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.assignScroll} contentContainerStyle={styles.assignScrollContent}>
-            {members.map((m) => (
-              <Pressable accessibilityRole="button" key={m.id} onPress={() => setSelectedMember(selectedMember === m.id ? null : m.id)} style={[styles.assignChip, selectedMember === m.id && styles.assignChipActive]}>
-                <Avatar name={m.name} color={m.avatarColor} size={32} />
-                <Text style={styles.assignName}>{m.name.split(' ')[0]}</Text>
-              </Pressable>
-            ))}
-          </ScrollView>
-
-          <Pressable accessibilityRole="button" onPress={() => setNewTaskRequiresApproval((v) => !v)} style={styles.approveToggleRow}>
-            <Ionicons name={newTaskRequiresApproval ? 'checkbox' : 'square-outline'} size={22} color={newTaskRequiresApproval ? colors.primary : colors.textMuted} />
-            <View style={{ flex: 1, marginLeft: 10 }}>
-              <Text style={styles.approveToggleTitle}>Require approval before points</Text>
-              <Text style={styles.approveToggleDesc}>Task moves to a review queue instead of completing instantly — good for chores you want to check.</Text>
+            <Text style={styles.modalLabel}>Priority</Text>
+            <View style={styles.priorityRow}>
+              {PRIORITIES.map((p) => (
+                <Pressable accessibilityRole="button" key={p} onPress={() => setNewTaskPriority(p)} style={[styles.priorityChip, newTaskPriority === p && { backgroundColor: priorityColors[p], borderColor: priorityColors[p] }]}>
+                  <View style={[styles.priorityDot, { backgroundColor: newTaskPriority === p ? '#fff' : priorityColors[p] }]} />
+                  <Text style={[styles.priorityText, newTaskPriority === p && { color: '#fff' }]}>{p}</Text>
+                </Pressable>
+              ))}
             </View>
-          </Pressable>
 
-          <Button title="Add Task" onPress={handleAddTask} fullWidth size="lg" disabled={!newTaskTitle.trim()} style={{ marginTop: 8 }} />
-          <Button title="Cancel" onPress={() => setShowAddModal(false)} variant="ghost" fullWidth style={{ marginTop: 8 }} />
-        </ScrollView>
+            <Text style={styles.modalLabel}>Assign To</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.assignScroll} contentContainerStyle={styles.assignScrollContent}>
+              {members.map((m) => (
+                <Pressable accessibilityRole="button" key={m.id} onPress={() => setSelectedMember(selectedMember === m.id ? null : m.id)} style={[styles.assignChip, selectedMember === m.id && styles.assignChipActive]}>
+                  <Avatar name={m.name} color={m.avatarColor} size={32} />
+                  <Text style={styles.assignName}>{m.name.split(' ')[0]}</Text>
+                </Pressable>
+              ))}
+            </ScrollView>
+
+            <Pressable accessibilityRole="button" onPress={() => setNewTaskRequiresApproval((v) => !v)} style={styles.approveToggleRow}>
+              <Ionicons name={newTaskRequiresApproval ? 'checkbox' : 'square-outline'} size={22} color={newTaskRequiresApproval ? colors.primary : colors.textMuted} />
+              <View style={{ flex: 1, marginLeft: 10 }}>
+                <Text style={styles.approveToggleTitle}>Require approval before points</Text>
+                <Text style={styles.approveToggleDesc}>Task moves to a review queue instead of completing instantly — good for chores you want to check.</Text>
+              </View>
+            </Pressable>
+
+            <Button title="Add Task" onPress={handleAddTask} fullWidth size="lg" disabled={!newTaskTitle.trim()} style={{ marginTop: 8 }} />
+            <Button title="Cancel" onPress={() => setShowAddModal(false)} variant="ghost" fullWidth style={{ marginTop: 8 }} />
+          </ScrollView>
+        </KeyboardSafeView>
       </Modal>
 
       <Modal visible={!!previewPhotoUrl} transparent animationType="fade" onRequestClose={() => setPreviewPhotoUrl(null)}>

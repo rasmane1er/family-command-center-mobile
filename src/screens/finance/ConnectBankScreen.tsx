@@ -248,7 +248,7 @@ const styles = StyleSheet.create({
   },
   headerTitle: { flex: 1, fontSize: 18, fontWeight: '800', color: colors.text, marginLeft: 12 },
   syncBtn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-  content: { padding: 16, paddingBottom: 80, gap: 20 },
+  content: { padding: 16, paddingBottom: 100, gap: 20 },
 
   infoCard: {
     flexDirection: 'row',

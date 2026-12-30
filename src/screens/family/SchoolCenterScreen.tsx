@@ -21,6 +21,7 @@ import {
   type SchoolAssignment, type AssignmentStatus, type SchoolSubject, type GradeType,
 } from '../../store/useSchoolStore';
 import { useAuthStore } from '../../store/useAuthStore';
+import { KeyboardSafeView } from '../../components/common/KeyboardSafeView';
 
 const SUBJECT_ICONS = ['calculator', 'flask', 'book', 'time', 'laptop', 'fitness', 'book-outline', 'color-palette', 'leaf', 'globe', 'language', 'musical-notes'];
 const SUBJECT_COLORS = ['#2980B9', '#27AE60', '#8E44AD', '#E67E22', '#16A085', '#E74C3C', '#E91E63', '#F5A623', '#7F8C8D', '#1E4A8A'];
@@ -449,212 +450,218 @@ export function SchoolCenterScreen({ navigation }: any) {
 
       {/* Add Assignment Modal */}
       <Modal visible={showAddModal} transparent animationType="slide">
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalSheet}>
-            <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Add Assignment</Text>
-              <Pressable accessibilityRole="button" onPress={() => setShowAddModal(false)}>
-                <Ionicons name="close" size={24} color={colors.text} />
-              </Pressable>
-            </View>
-
-            <Text style={styles.modalLabel}>Title</Text>
-            <TextInput accessibilityLabel="e.g. Math Chapter 10 Problems"
-              style={styles.modalInput}
-              value={newTitle}
-              onChangeText={setNewTitle}
-              placeholder="e.g. Math Chapter 10 Problems"
-              placeholderTextColor={colors.textMuted}
-            />
-
-            <Text style={styles.modalLabel}>Subject</Text>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 14 }}>
-              {memberSubjects.map((s) => (
-                <Pressable accessibilityRole="button"
-                  key={s.id}
-                  onPress={() => setNewSubject(s.name)}
-                  style={[styles.subjectChip, newSubject === s.name && { backgroundColor: s.color, borderColor: s.color }]}
-                >
-                  <Text style={[styles.subjectChipText, newSubject === s.name && { color: '#fff' }]}>{s.name}</Text>
+        <KeyboardSafeView>
+          <View style={styles.modalOverlay}>
+            <View style={styles.modalSheet}>
+              <View style={styles.modalHeader}>
+                <Text style={styles.modalTitle}>Add Assignment</Text>
+                <Pressable accessibilityRole="button" onPress={() => setShowAddModal(false)}>
+                  <Ionicons name="close" size={24} color={colors.text} />
                 </Pressable>
-              ))}
-            </ScrollView>
-            {newSubject === '' && (
-              <TextInput accessibilityLabel="Or type subject name"
-                style={[styles.modalInput, { marginTop: 0 }]}
-                value={newSubject}
-                onChangeText={setNewSubject}
-                placeholder="Or type subject name"
+              </View>
+
+              <Text style={styles.modalLabel}>Title</Text>
+              <TextInput accessibilityLabel="e.g. Math Chapter 10 Problems"
+                style={styles.modalInput}
+                value={newTitle}
+                onChangeText={setNewTitle}
+                placeholder="e.g. Math Chapter 10 Problems"
                 placeholderTextColor={colors.textMuted}
               />
-            )}
 
-            <Text style={styles.modalLabel}>Due in (days)</Text>
-            <TextInput accessibilityLabel="7"
-              style={styles.modalInput}
-              value={newDays}
-              onChangeText={setNewDays}
-              keyboardType="numeric"
-              placeholder="7"
-              placeholderTextColor={colors.textMuted}
-            />
+              <Text style={styles.modalLabel}>Subject</Text>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 14 }}>
+                {memberSubjects.map((s) => (
+                  <Pressable accessibilityRole="button"
+                    key={s.id}
+                    onPress={() => setNewSubject(s.name)}
+                    style={[styles.subjectChip, newSubject === s.name && { backgroundColor: s.color, borderColor: s.color }]}
+                  >
+                    <Text style={[styles.subjectChipText, newSubject === s.name && { color: '#fff' }]}>{s.name}</Text>
+                  </Pressable>
+                ))}
+              </ScrollView>
+              {newSubject === '' && (
+                <TextInput accessibilityLabel="Or type subject name"
+                  style={[styles.modalInput, { marginTop: 0 }]}
+                  value={newSubject}
+                  onChangeText={setNewSubject}
+                  placeholder="Or type subject name"
+                  placeholderTextColor={colors.textMuted}
+                />
+              )}
 
-            <Text style={styles.modalLabel}>Priority</Text>
-            <View style={styles.priorityRow}>
-              {(['low', 'medium', 'high'] as const).map((p) => (
-                <Pressable accessibilityRole="button"
-                  key={p}
-                  onPress={() => setNewPriority(p)}
-                  style={[styles.priorityBtn, newPriority === p && { backgroundColor: PRIORITY_CONFIG[p].color }]}
-                >
-                  <Text style={[styles.priorityBtnText, newPriority === p && { color: '#fff' }]}>
-                    {PRIORITY_CONFIG[p].label}
-                  </Text>
-                </Pressable>
-              ))}
+              <Text style={styles.modalLabel}>Due in (days)</Text>
+              <TextInput accessibilityLabel="7"
+                style={styles.modalInput}
+                value={newDays}
+                onChangeText={setNewDays}
+                keyboardType="numeric"
+                placeholder="7"
+                placeholderTextColor={colors.textMuted}
+              />
+
+              <Text style={styles.modalLabel}>Priority</Text>
+              <View style={styles.priorityRow}>
+                {(['low', 'medium', 'high'] as const).map((p) => (
+                  <Pressable accessibilityRole="button"
+                    key={p}
+                    onPress={() => setNewPriority(p)}
+                    style={[styles.priorityBtn, newPriority === p && { backgroundColor: PRIORITY_CONFIG[p].color }]}
+                  >
+                    <Text style={[styles.priorityBtnText, newPriority === p && { color: '#fff' }]}>
+                      {PRIORITY_CONFIG[p].label}
+                    </Text>
+                  </Pressable>
+                ))}
+              </View>
+
+              <Pressable accessibilityRole="button"
+                onPress={handleAddAssignment}
+                style={[styles.modalSubmit, (!newTitle.trim() || !newSubject.trim()) && styles.modalSubmitDisabled]}
+              >
+                <Ionicons name="add-circle" size={18} color="#fff" />
+                <Text style={styles.modalSubmitText}>Add Assignment</Text>
+              </Pressable>
             </View>
-
-            <Pressable accessibilityRole="button"
-              onPress={handleAddAssignment}
-              style={[styles.modalSubmit, (!newTitle.trim() || !newSubject.trim()) && styles.modalSubmitDisabled]}
-            >
-              <Ionicons name="add-circle" size={18} color="#fff" />
-              <Text style={styles.modalSubmitText}>Add Assignment</Text>
-            </Pressable>
           </View>
-        </View>
+        </KeyboardSafeView>
       </Modal>
 
       {/* Add Subject Modal */}
       <Modal visible={showAddSubject} transparent animationType="slide">
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalSheet}>
-            <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Add Subject</Text>
-              <Pressable accessibilityRole="button" onPress={() => setShowAddSubject(false)}>
-                <Ionicons name="close" size={24} color={colors.text} />
+        <KeyboardSafeView>
+          <View style={styles.modalOverlay}>
+            <View style={styles.modalSheet}>
+              <View style={styles.modalHeader}>
+                <Text style={styles.modalTitle}>Add Subject</Text>
+                <Pressable accessibilityRole="button" onPress={() => setShowAddSubject(false)}>
+                  <Ionicons name="close" size={24} color={colors.text} />
+                </Pressable>
+              </View>
+
+              <Text style={styles.modalLabel}>Subject Name</Text>
+              <TextInput accessibilityLabel="e.g. Mathematics"
+                style={styles.modalInput}
+                value={newSubjectName}
+                onChangeText={setNewSubjectName}
+                placeholder="e.g. Mathematics"
+                placeholderTextColor={colors.textMuted}
+                autoFocus
+              />
+
+              <Text style={styles.modalLabel}>Teacher (optional)</Text>
+              <TextInput accessibilityLabel="e.g. Ms. Rodriguez"
+                style={styles.modalInput}
+                value={newTeacherName}
+                onChangeText={setNewTeacherName}
+                placeholder="e.g. Ms. Rodriguez"
+                placeholderTextColor={colors.textMuted}
+              />
+
+              <Text style={styles.modalLabel}>Icon</Text>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 14 }}>
+                {SUBJECT_ICONS.map((icon) => (
+                  <Pressable accessibilityRole="button"
+                    key={icon}
+                    onPress={() => setNewSubjectIcon(icon)}
+                    style={[styles.iconChip, newSubjectIcon === icon && { backgroundColor: newSubjectColor, borderColor: newSubjectColor }]}
+                  >
+                    <Ionicons name={icon as any} size={18} color={newSubjectIcon === icon ? '#fff' : colors.textSecondary} />
+                  </Pressable>
+                ))}
+              </ScrollView>
+
+              <Text style={styles.modalLabel}>Color</Text>
+              <View style={styles.colorRow}>
+                {SUBJECT_COLORS.map((c) => (
+                  <Pressable accessibilityRole="button" key={c} onPress={() => setNewSubjectColor(c)} style={[styles.colorSwatch, { backgroundColor: c }, newSubjectColor === c && styles.colorSwatchSelected]} />
+                ))}
+              </View>
+
+              <Pressable accessibilityRole="button"
+                onPress={handleAddSubject}
+                style={[styles.modalSubmit, !newSubjectName.trim() && styles.modalSubmitDisabled]}
+              >
+                <Ionicons name="add-circle" size={18} color="#fff" />
+                <Text style={styles.modalSubmitText}>Add Subject</Text>
               </Pressable>
             </View>
-
-            <Text style={styles.modalLabel}>Subject Name</Text>
-            <TextInput accessibilityLabel="e.g. Mathematics"
-              style={styles.modalInput}
-              value={newSubjectName}
-              onChangeText={setNewSubjectName}
-              placeholder="e.g. Mathematics"
-              placeholderTextColor={colors.textMuted}
-              autoFocus
-            />
-
-            <Text style={styles.modalLabel}>Teacher (optional)</Text>
-            <TextInput accessibilityLabel="e.g. Ms. Rodriguez"
-              style={styles.modalInput}
-              value={newTeacherName}
-              onChangeText={setNewTeacherName}
-              placeholder="e.g. Ms. Rodriguez"
-              placeholderTextColor={colors.textMuted}
-            />
-
-            <Text style={styles.modalLabel}>Icon</Text>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 14 }}>
-              {SUBJECT_ICONS.map((icon) => (
-                <Pressable accessibilityRole="button"
-                  key={icon}
-                  onPress={() => setNewSubjectIcon(icon)}
-                  style={[styles.iconChip, newSubjectIcon === icon && { backgroundColor: newSubjectColor, borderColor: newSubjectColor }]}
-                >
-                  <Ionicons name={icon as any} size={18} color={newSubjectIcon === icon ? '#fff' : colors.textSecondary} />
-                </Pressable>
-              ))}
-            </ScrollView>
-
-            <Text style={styles.modalLabel}>Color</Text>
-            <View style={styles.colorRow}>
-              {SUBJECT_COLORS.map((c) => (
-                <Pressable accessibilityRole="button" key={c} onPress={() => setNewSubjectColor(c)} style={[styles.colorSwatch, { backgroundColor: c }, newSubjectColor === c && styles.colorSwatchSelected]} />
-              ))}
-            </View>
-
-            <Pressable accessibilityRole="button"
-              onPress={handleAddSubject}
-              style={[styles.modalSubmit, !newSubjectName.trim() && styles.modalSubmitDisabled]}
-            >
-              <Ionicons name="add-circle" size={18} color="#fff" />
-              <Text style={styles.modalSubmitText}>Add Subject</Text>
-            </Pressable>
           </View>
-        </View>
+        </KeyboardSafeView>
       </Modal>
 
       {/* Add Grade Modal */}
       <Modal visible={!!gradeModalSubject} transparent animationType="slide">
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalSheet}>
-            <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Add Grade{gradeModalSubject ? ` — ${gradeModalSubject.name}` : ''}</Text>
-              <Pressable accessibilityRole="button" onPress={() => setGradeModalSubject(null)}>
-                <Ionicons name="close" size={24} color={colors.text} />
+        <KeyboardSafeView>
+          <View style={styles.modalOverlay}>
+            <View style={styles.modalSheet}>
+              <View style={styles.modalHeader}>
+                <Text style={styles.modalTitle}>Add Grade{gradeModalSubject ? ` — ${gradeModalSubject.name}` : ''}</Text>
+                <Pressable accessibilityRole="button" onPress={() => setGradeModalSubject(null)}>
+                  <Ionicons name="close" size={24} color={colors.text} />
+                </Pressable>
+              </View>
+
+              <Text style={styles.modalLabel}>Type</Text>
+              <View style={styles.priorityRow}>
+                {GRADE_TYPES.map((t) => (
+                  <Pressable accessibilityRole="button"
+                    key={t}
+                    onPress={() => setNewGradeType(t)}
+                    style={[styles.priorityBtn, newGradeType === t && { backgroundColor: gradeModalSubject?.color ?? colors.primary }]}
+                  >
+                    <Text style={[styles.priorityBtnText, newGradeType === t && { color: '#fff' }]}>
+                      {t.charAt(0).toUpperCase() + t.slice(1)}
+                    </Text>
+                  </Pressable>
+                ))}
+              </View>
+
+              <View style={{ flexDirection: 'row', gap: 12 }}>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.modalLabel}>Score</Text>
+                  <TextInput accessibilityLabel="92"
+                    style={styles.modalInput}
+                    value={newGradeScore}
+                    onChangeText={setNewGradeScore}
+                    keyboardType="numeric"
+                    placeholder="92"
+                    placeholderTextColor={colors.textMuted}
+                  />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.modalLabel}>Out of</Text>
+                  <TextInput accessibilityLabel="100"
+                    style={styles.modalInput}
+                    value={newGradeMax}
+                    onChangeText={setNewGradeMax}
+                    keyboardType="numeric"
+                    placeholder="100"
+                    placeholderTextColor={colors.textMuted}
+                  />
+                </View>
+              </View>
+
+              <Text style={styles.modalLabel}>Notes (optional)</Text>
+              <TextInput accessibilityLabel="e.g. Chapter 5 test"
+                style={styles.modalInput}
+                value={newGradeNotes}
+                onChangeText={setNewGradeNotes}
+                placeholder="e.g. Chapter 5 test"
+                placeholderTextColor={colors.textMuted}
+              />
+
+              <Pressable accessibilityRole="button"
+                onPress={handleAddGrade}
+                style={[styles.modalSubmit, !newGradeScore.trim() && styles.modalSubmitDisabled]}
+              >
+                <Ionicons name="add-circle" size={18} color="#fff" />
+                <Text style={styles.modalSubmitText}>Add Grade</Text>
               </Pressable>
             </View>
-
-            <Text style={styles.modalLabel}>Type</Text>
-            <View style={styles.priorityRow}>
-              {GRADE_TYPES.map((t) => (
-                <Pressable accessibilityRole="button"
-                  key={t}
-                  onPress={() => setNewGradeType(t)}
-                  style={[styles.priorityBtn, newGradeType === t && { backgroundColor: gradeModalSubject?.color ?? colors.primary }]}
-                >
-                  <Text style={[styles.priorityBtnText, newGradeType === t && { color: '#fff' }]}>
-                    {t.charAt(0).toUpperCase() + t.slice(1)}
-                  </Text>
-                </Pressable>
-              ))}
-            </View>
-
-            <View style={{ flexDirection: 'row', gap: 12 }}>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.modalLabel}>Score</Text>
-                <TextInput accessibilityLabel="92"
-                  style={styles.modalInput}
-                  value={newGradeScore}
-                  onChangeText={setNewGradeScore}
-                  keyboardType="numeric"
-                  placeholder="92"
-                  placeholderTextColor={colors.textMuted}
-                />
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.modalLabel}>Out of</Text>
-                <TextInput accessibilityLabel="100"
-                  style={styles.modalInput}
-                  value={newGradeMax}
-                  onChangeText={setNewGradeMax}
-                  keyboardType="numeric"
-                  placeholder="100"
-                  placeholderTextColor={colors.textMuted}
-                />
-              </View>
-            </View>
-
-            <Text style={styles.modalLabel}>Notes (optional)</Text>
-            <TextInput accessibilityLabel="e.g. Chapter 5 test"
-              style={styles.modalInput}
-              value={newGradeNotes}
-              onChangeText={setNewGradeNotes}
-              placeholder="e.g. Chapter 5 test"
-              placeholderTextColor={colors.textMuted}
-            />
-
-            <Pressable accessibilityRole="button"
-              onPress={handleAddGrade}
-              style={[styles.modalSubmit, !newGradeScore.trim() && styles.modalSubmitDisabled]}
-            >
-              <Ionicons name="add-circle" size={18} color="#fff" />
-              <Text style={styles.modalSubmitText}>Add Grade</Text>
-            </Pressable>
           </View>
-        </View>
+        </KeyboardSafeView>
       </Modal>
     </View>
   );

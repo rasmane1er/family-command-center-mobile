@@ -3,7 +3,6 @@ import {
   ActivityIndicator,
   Alert,
   FlatList,
-  KeyboardAvoidingView,
   Platform,
   Pressable,
   StyleSheet,
@@ -11,6 +10,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { KeyboardAvoidingView } from '../../../components/common/KeyboardAvoidingView';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -21,6 +21,7 @@ import {
   type GuardianMessage,
 } from '../../../services/guardianService';
 import { useGuardianStore } from '../../../store/useGuardianStore';
+import { useKeyboardOpen } from '../../../hooks/useKeyboardOpen';
 import { useFamilyStore } from '../../../store/useFamilyStore';
 import { colors } from '../../../theme/colors';
 import { captureError } from '../../../config/sentry';
@@ -33,6 +34,7 @@ const POLL_INTERVAL = 10_000;
 
 export function GuardianChatScreen({ navigation, route }: any) {
   const insets = useSafeAreaInsets();
+  const keyboardOpen = useKeyboardOpen();
   const { deviceId } = route.params ?? {};
 
   const devices = useGuardianStore((s) => s.devices);
@@ -248,7 +250,9 @@ export function GuardianChatScreen({ navigation, route }: any) {
           data={rows}
           keyExtractor={(row) => row.type === 'sep' ? row.key : row.item.id}
           renderItem={renderRow}
-          contentContainerStyle={[styles.list, { paddingBottom: insets.bottom + 90 }]}
+          contentContainerStyle={[styles.list, { paddingBottom: keyboardOpen ? 16 : insets.bottom + 90 }]}
+          // The list gets shorter when the keyboard opens; keep the newest message in view.
+          onLayout={() => flatListRef.current?.scrollToEnd({ animated: false })}
           ListEmptyComponent={
             <View style={styles.emptyWrap}>
               <View style={styles.emptyIcon}>
@@ -263,10 +267,10 @@ export function GuardianChatScreen({ navigation, route }: any) {
 
       {/* Input */}
       <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        keyboardVerticalOffset={insets.top}
+        behavior="padding"
+        keyboardVerticalOffset={Platform.OS === 'ios' ? insets.top : 0}
       >
-        <View style={[styles.inputBar, { paddingBottom: insets.bottom + 8 }]}>
+        <View style={[styles.inputBar, { paddingBottom: keyboardOpen ? 8 : insets.bottom + 8 }]}>
           <TextInput accessibilityLabel={`Message ${childName}…`}
             style={styles.input}
             value={inputText}

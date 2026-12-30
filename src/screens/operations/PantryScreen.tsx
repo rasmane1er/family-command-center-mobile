@@ -21,6 +21,7 @@ import { useTranslation } from 'react-i18next';
 import { PANTRY_CATEGORIES, PANTRY_CATEGORY_ICONS } from '../../constants/pantry';
 
 import { generateId } from '../../utils/generateId';
+import { KeyboardSafeView } from '../../components/common/KeyboardSafeView';
 
 const CATEGORIES = ['All', ...PANTRY_CATEGORIES];
 
@@ -266,45 +267,47 @@ export function PantryScreen({ navigation }: any) {
       </CollapsibleHeader>
 
       <Modal visible={showModal} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setShowModal(false)}>
-        <ScrollView style={s.modal} contentContainerStyle={{ paddingBottom: 40 }}>
-          <View style={s.modalHandle} />
-          <Text style={s.modalTitle}>Add Pantry Item</Text>
+        <KeyboardSafeView>
+          <ScrollView style={s.modal} contentContainerStyle={{ paddingBottom: 40 }}>
+            <View style={s.modalHandle} />
+            <Text style={s.modalTitle}>Add Pantry Item</Text>
 
-          <Text style={s.modalLabel}>Item Name *</Text>
-          <TextInput accessibilityLabel="e.g. Olive Oil" style={s.modalInput} placeholder="e.g. Olive Oil" value={newName} onChangeText={setNewName} placeholderTextColor={colors.textMuted} autoFocus />
+            <Text style={s.modalLabel}>Item Name *</Text>
+            <TextInput accessibilityLabel="e.g. Olive Oil" style={s.modalInput} placeholder="e.g. Olive Oil" value={newName} onChangeText={setNewName} placeholderTextColor={colors.textMuted} autoFocus />
 
-          <View style={s.rowInputs}>
-            <View style={{ flex: 1 }}>
-              <Text style={s.modalLabel}>Quantity</Text>
-              <TextInput accessibilityLabel="1" style={s.modalInput} placeholder="1" value={newQuantity} onChangeText={setNewQuantity} keyboardType="numeric" placeholderTextColor={colors.textMuted} />
+            <View style={s.rowInputs}>
+              <View style={{ flex: 1 }}>
+                <Text style={s.modalLabel}>Quantity</Text>
+                <TextInput accessibilityLabel="1" style={s.modalInput} placeholder="1" value={newQuantity} onChangeText={setNewQuantity} keyboardType="numeric" placeholderTextColor={colors.textMuted} />
+              </View>
+              <View style={{ flex: 1, marginLeft: 10 }}>
+                <Text style={s.modalLabel}>Unit</Text>
+                <TextInput accessibilityLabel="pcs / lbs / oz" style={s.modalInput} placeholder="pcs / lbs / oz" value={newUnit} onChangeText={setNewUnit} placeholderTextColor={colors.textMuted} />
+              </View>
             </View>
-            <View style={{ flex: 1, marginLeft: 10 }}>
-              <Text style={s.modalLabel}>Unit</Text>
-              <TextInput accessibilityLabel="pcs / lbs / oz" style={s.modalInput} placeholder="pcs / lbs / oz" value={newUnit} onChangeText={setNewUnit} placeholderTextColor={colors.textMuted} />
-            </View>
-          </View>
 
-          <Text style={s.modalLabel}>Category</Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 16 }}>
-            {CATEGORIES.filter((c) => c !== 'All').map((cat) => (
-              <Pressable accessibilityRole="button" key={cat} onPress={() => setNewCategory(cat)} style={[s.catChip, newCategory === cat && s.catChipActive]}>
-                <Text style={[s.catText, newCategory === cat && s.catTextActive]}>{cat}</Text>
-              </Pressable>
-            ))}
+            <Text style={s.modalLabel}>Category</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 16 }}>
+              {CATEGORIES.filter((c) => c !== 'All').map((cat) => (
+                <Pressable accessibilityRole="button" key={cat} onPress={() => setNewCategory(cat)} style={[s.catChip, newCategory === cat && s.catChipActive]}>
+                  <Text style={[s.catText, newCategory === cat && s.catTextActive]}>{cat}</Text>
+                </Pressable>
+              ))}
+            </ScrollView>
+
+            <Text style={s.modalLabel}>Storage Location</Text>
+            <TextInput accessibilityLabel="e.g. Pantry, Fridge, Freezer" style={s.modalInput} placeholder="e.g. Pantry, Fridge, Freezer" value={newLocation} onChangeText={setNewLocation} placeholderTextColor={colors.textMuted} />
+
+            <Text style={s.modalLabel}>Expiry Date (YYYY-MM-DD)</Text>
+            <TextInput accessibilityLabel="e.g. 2026-08-01" style={s.modalInput} placeholder="e.g. 2026-08-01" value={newExpiryDate} onChangeText={setNewExpiryDate} placeholderTextColor={colors.textMuted} />
+
+            <Text style={s.modalLabel}>Min Quantity (for restock alert)</Text>
+            <TextInput accessibilityLabel="e.g. 1" style={[s.modalInput, { marginBottom: 24 }]} placeholder="e.g. 1" value={newMinQuantity} onChangeText={setNewMinQuantity} keyboardType="numeric" placeholderTextColor={colors.textMuted} />
+
+            <Button title="Add Item" onPress={handleAdd} fullWidth size="lg" disabled={!newName.trim()} />
+            <Button title="Cancel" onPress={() => setShowModal(false)} variant="ghost" fullWidth style={{ marginTop: 8 }} />
           </ScrollView>
-
-          <Text style={s.modalLabel}>Storage Location</Text>
-          <TextInput accessibilityLabel="e.g. Pantry, Fridge, Freezer" style={s.modalInput} placeholder="e.g. Pantry, Fridge, Freezer" value={newLocation} onChangeText={setNewLocation} placeholderTextColor={colors.textMuted} />
-
-          <Text style={s.modalLabel}>Expiry Date (YYYY-MM-DD)</Text>
-          <TextInput accessibilityLabel="e.g. 2026-08-01" style={s.modalInput} placeholder="e.g. 2026-08-01" value={newExpiryDate} onChangeText={setNewExpiryDate} placeholderTextColor={colors.textMuted} />
-
-          <Text style={s.modalLabel}>Min Quantity (for restock alert)</Text>
-          <TextInput accessibilityLabel="e.g. 1" style={[s.modalInput, { marginBottom: 24 }]} placeholder="e.g. 1" value={newMinQuantity} onChangeText={setNewMinQuantity} keyboardType="numeric" placeholderTextColor={colors.textMuted} />
-
-          <Button title="Add Item" onPress={handleAdd} fullWidth size="lg" disabled={!newName.trim()} />
-          <Button title="Cancel" onPress={() => setShowModal(false)} variant="ghost" fullWidth style={{ marginTop: 8 }} />
-        </ScrollView>
+        </KeyboardSafeView>
       </Modal>
     </View>
   );

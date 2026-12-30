@@ -17,6 +17,7 @@ import { useTranslation } from 'react-i18next';
 
 const MILITARY_GREEN = '#4A7C59';
 import { generateId } from '../../../utils/generateId';
+import { KeyboardSafeView } from '../../../components/common/KeyboardSafeView';
 
 const TYPE_LABELS: Record<DeploymentType, string> = {
   deployment: 'Deployment',
@@ -236,52 +237,54 @@ export function DeploymentTrackerScreen({ navigation }: any) {
       </ScrollView>
 
       <Modal visible={showModal} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setShowModal(false)}>
-        <ScrollView style={styles.modal} contentContainerStyle={{ paddingBottom: 40 }}>
-          <View style={styles.modalHandle} />
-          <Text style={styles.modalTitle}>{editingId ? 'Edit Entry' : 'New Deployment / TDY'}</Text>
+        <KeyboardSafeView>
+          <ScrollView style={styles.modal} contentContainerStyle={{ paddingBottom: 40 }}>
+            <View style={styles.modalHandle} />
+            <Text style={styles.modalTitle}>{editingId ? 'Edit Entry' : 'New Deployment / TDY'}</Text>
 
-          <Text style={styles.fieldLabel}>Service Member</Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 16 }}>
-            {members.map((m) => (
-              <Pressable accessibilityRole="button" key={m.id} onPress={() => setMemberId(m.id)} style={[styles.memberChip, memberId === m.id && styles.memberChipActive]}>
-                <Avatar name={m.name} color={m.avatarColor} size={28} />
-                <Text style={styles.memberChipText}>{m.name.split(' ')[0]}</Text>
+            <Text style={styles.fieldLabel}>Service Member</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 16 }}>
+              {members.map((m) => (
+                <Pressable accessibilityRole="button" key={m.id} onPress={() => setMemberId(m.id)} style={[styles.memberChip, memberId === m.id && styles.memberChipActive]}>
+                  <Avatar name={m.name} color={m.avatarColor} size={28} />
+                  <Text style={styles.memberChipText}>{m.name.split(' ')[0]}</Text>
+                </Pressable>
+              ))}
+            </ScrollView>
+
+            <Text style={styles.fieldLabel}>Type</Text>
+            <View style={styles.typeRow}>
+              {(['deployment', 'tdy', 'training'] as DeploymentType[]).map((t) => (
+                <Pressable accessibilityRole="button" key={t} onPress={() => setType(t)} style={[styles.typeChip, type === t && styles.typeChipActive]}>
+                  <Text style={[styles.typeChipText, type === t && styles.typeChipTextActive]}>{TYPE_LABELS[t]}</Text>
+                </Pressable>
+              ))}
+            </View>
+
+            <Text style={styles.fieldLabel}>Location</Text>
+            <TextInput accessibilityLabel="e.g. Ramstein AB, Germany" style={styles.input} placeholder="e.g. Ramstein AB, Germany" value={location} onChangeText={setLocation} placeholderTextColor={colors.textMuted} />
+
+            <Text style={styles.fieldLabel}>Start Date (YYYY-MM-DD)</Text>
+            <TextInput accessibilityLabel="2026-08-01" style={styles.input} placeholder="2026-08-01" value={startDate} onChangeText={setStartDate} placeholderTextColor={colors.textMuted} />
+
+            <Text style={styles.fieldLabel}>End Date (optional)</Text>
+            <TextInput accessibilityLabel="Leave blank if unknown" style={styles.input} placeholder="Leave blank if unknown" value={endDate} onChangeText={setEndDate} placeholderTextColor={colors.textMuted} />
+
+            <Text style={styles.fieldLabel}>R&amp;R / Leave Date (optional)</Text>
+            <TextInput accessibilityLabel="2026-11-15" style={styles.input} placeholder="2026-11-15" value={rrDate} onChangeText={setRrDate} placeholderTextColor={colors.textMuted} />
+
+            <Text style={styles.fieldLabel}>Notes</Text>
+            <TextInput accessibilityLabel="Optional notes" style={[styles.input, styles.textArea]} placeholder="Optional notes" value={notes} onChangeText={setNotes} placeholderTextColor={colors.textMuted} multiline />
+
+            <Button title={editingId ? 'Save Changes' : 'Add Entry'} onPress={handleSave} fullWidth size="lg" style={{ marginTop: 8 }} />
+            {editingId && (
+              <Pressable accessibilityRole="button" style={styles.deleteBtn} onPress={handleDelete}>
+                <Text style={styles.deleteBtnText}>Delete Entry</Text>
               </Pressable>
-            ))}
+            )}
+            <Button title="Cancel" onPress={() => { setShowModal(false); resetForm(); }} variant="ghost" fullWidth style={{ marginTop: 8 }} />
           </ScrollView>
-
-          <Text style={styles.fieldLabel}>Type</Text>
-          <View style={styles.typeRow}>
-            {(['deployment', 'tdy', 'training'] as DeploymentType[]).map((t) => (
-              <Pressable accessibilityRole="button" key={t} onPress={() => setType(t)} style={[styles.typeChip, type === t && styles.typeChipActive]}>
-                <Text style={[styles.typeChipText, type === t && styles.typeChipTextActive]}>{TYPE_LABELS[t]}</Text>
-              </Pressable>
-            ))}
-          </View>
-
-          <Text style={styles.fieldLabel}>Location</Text>
-          <TextInput accessibilityLabel="e.g. Ramstein AB, Germany" style={styles.input} placeholder="e.g. Ramstein AB, Germany" value={location} onChangeText={setLocation} placeholderTextColor={colors.textMuted} />
-
-          <Text style={styles.fieldLabel}>Start Date (YYYY-MM-DD)</Text>
-          <TextInput accessibilityLabel="2026-08-01" style={styles.input} placeholder="2026-08-01" value={startDate} onChangeText={setStartDate} placeholderTextColor={colors.textMuted} />
-
-          <Text style={styles.fieldLabel}>End Date (optional)</Text>
-          <TextInput accessibilityLabel="Leave blank if unknown" style={styles.input} placeholder="Leave blank if unknown" value={endDate} onChangeText={setEndDate} placeholderTextColor={colors.textMuted} />
-
-          <Text style={styles.fieldLabel}>R&amp;R / Leave Date (optional)</Text>
-          <TextInput accessibilityLabel="2026-11-15" style={styles.input} placeholder="2026-11-15" value={rrDate} onChangeText={setRrDate} placeholderTextColor={colors.textMuted} />
-
-          <Text style={styles.fieldLabel}>Notes</Text>
-          <TextInput accessibilityLabel="Optional notes" style={[styles.input, styles.textArea]} placeholder="Optional notes" value={notes} onChangeText={setNotes} placeholderTextColor={colors.textMuted} multiline />
-
-          <Button title={editingId ? 'Save Changes' : 'Add Entry'} onPress={handleSave} fullWidth size="lg" style={{ marginTop: 8 }} />
-          {editingId && (
-            <Pressable accessibilityRole="button" style={styles.deleteBtn} onPress={handleDelete}>
-              <Text style={styles.deleteBtnText}>Delete Entry</Text>
-            </Pressable>
-          )}
-          <Button title="Cancel" onPress={() => { setShowModal(false); resetForm(); }} variant="ghost" fullWidth style={{ marginTop: 8 }} />
-        </ScrollView>
+        </KeyboardSafeView>
       </Modal>
     </View>
   );

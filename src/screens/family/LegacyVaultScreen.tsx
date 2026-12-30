@@ -17,6 +17,7 @@ import { useFamilyStore } from '../../store/useFamilyStore';
 import type { LegacyItemType, LegacyItem } from '../../types';
 import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '../../store/useAuthStore';
+import { KeyboardSafeView } from '../../components/common/KeyboardSafeView';
 
 const ADD_TYPES: LegacyItemType[] = ['story', 'milestone', 'tradition', 'letter', 'recipe'];
 
@@ -251,54 +252,56 @@ export function LegacyVaultScreen({ navigation }: any) {
       </CollapsibleHeader>
 
       <Modal visible={showModal} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setShowModal(false)}>
-        <ScrollView style={styles.modal} contentContainerStyle={{ paddingBottom: 40 }}>
-          <View style={styles.modalHandle} />
-          <Text style={styles.modalTitle}>Add to Legacy Vault</Text>
+        <KeyboardSafeView>
+          <ScrollView style={styles.modal} contentContainerStyle={{ paddingBottom: 40 }}>
+            <View style={styles.modalHandle} />
+            <Text style={styles.modalTitle}>Add to Legacy Vault</Text>
 
-          <Text style={styles.modalLabel}>Type</Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 16 }}>
-            {ADD_TYPES.map((t) => {
-              const cfg = TYPE_CONFIG[t];
-              return (
-                <Pressable accessibilityRole="button" key={t} onPress={() => setNewType(t)} style={[styles.typeChip, newType === t && { backgroundColor: cfg.color + '20', borderColor: cfg.color }]}>
-                  <Ionicons name={cfg.icon as any} size={16} color={newType === t ? cfg.color : colors.textSecondary} />
-                  <Text style={[styles.typeChipText, newType === t && { color: cfg.color }]}>{cfg.label}</Text>
-                </Pressable>
-              );
-            })}
-          </ScrollView>
+            <Text style={styles.modalLabel}>Type</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 16 }}>
+              {ADD_TYPES.map((t) => {
+                const cfg = TYPE_CONFIG[t];
+                return (
+                  <Pressable accessibilityRole="button" key={t} onPress={() => setNewType(t)} style={[styles.typeChip, newType === t && { backgroundColor: cfg.color + '20', borderColor: cfg.color }]}>
+                    <Ionicons name={cfg.icon as any} size={16} color={newType === t ? cfg.color : colors.textSecondary} />
+                    <Text style={[styles.typeChipText, newType === t && { color: cfg.color }]}>{cfg.label}</Text>
+                  </Pressable>
+                );
+              })}
+            </ScrollView>
 
-          <Text style={styles.modalLabel}>Title *</Text>
-          <TextInput accessibilityLabel="e.g. Grandma's Apple Pie Recipe" style={styles.modalInput} placeholder="e.g. Grandma's Apple Pie Recipe" value={newTitle} onChangeText={setNewTitle} placeholderTextColor={colors.textMuted} autoFocus />
+            <Text style={styles.modalLabel}>Title *</Text>
+            <TextInput accessibilityLabel="e.g. Grandma's Apple Pie Recipe" style={styles.modalInput} placeholder="e.g. Grandma's Apple Pie Recipe" value={newTitle} onChangeText={setNewTitle} placeholderTextColor={colors.textMuted} autoFocus />
 
-          <Text style={styles.modalLabel}>Story / Content</Text>
-          <TextInput accessibilityLabel="Write the story, memory, or tradition here..."
-            style={[styles.modalInput, styles.modalTextarea]}
-            placeholder="Write the story, memory, or tradition here..."
-            value={newContent}
-            onChangeText={setNewContent}
-            multiline
-            numberOfLines={5}
-            placeholderTextColor={colors.textMuted}
-            textAlignVertical="top"
-          />
+            <Text style={styles.modalLabel}>Story / Content</Text>
+            <TextInput accessibilityLabel="Write the story, memory, or tradition here..."
+              style={[styles.modalInput, styles.modalTextarea]}
+              placeholder="Write the story, memory, or tradition here..."
+              value={newContent}
+              onChangeText={setNewContent}
+              multiline
+              numberOfLines={5}
+              placeholderTextColor={colors.textMuted}
+              textAlignVertical="top"
+            />
 
-          <Text style={styles.modalLabel}>About</Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 24 }}>
-            <Pressable accessibilityRole="button" onPress={() => setNewMemberId(null)} style={[styles.memberChip, !newMemberId && styles.memberChipActive]}>
-              <Text style={styles.memberChipName}>Family</Text>
-            </Pressable>
-            {members.map((m) => (
-              <Pressable accessibilityRole="button" key={m.id} onPress={() => setNewMemberId(m.id)} style={[styles.memberChip, newMemberId === m.id && styles.memberChipActive]}>
-                <Avatar name={m.name} color={m.avatarColor} size={28} />
-                <Text style={styles.memberChipName}>{m.name.split(' ')[0]}</Text>
+            <Text style={styles.modalLabel}>About</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 24 }}>
+              <Pressable accessibilityRole="button" onPress={() => setNewMemberId(null)} style={[styles.memberChip, !newMemberId && styles.memberChipActive]}>
+                <Text style={styles.memberChipName}>Family</Text>
               </Pressable>
-            ))}
-          </ScrollView>
+              {members.map((m) => (
+                <Pressable accessibilityRole="button" key={m.id} onPress={() => setNewMemberId(m.id)} style={[styles.memberChip, newMemberId === m.id && styles.memberChipActive]}>
+                  <Avatar name={m.name} color={m.avatarColor} size={28} />
+                  <Text style={styles.memberChipName}>{m.name.split(' ')[0]}</Text>
+                </Pressable>
+              ))}
+            </ScrollView>
 
-          <Button title="Save to Vault" onPress={handleAddItem} fullWidth size="lg" disabled={!newTitle.trim()} />
-          <Button title="Cancel" onPress={() => setShowModal(false)} variant="ghost" fullWidth style={{ marginTop: 8 }} />
-        </ScrollView>
+            <Button title="Save to Vault" onPress={handleAddItem} fullWidth size="lg" disabled={!newTitle.trim()} />
+            <Button title="Cancel" onPress={() => setShowModal(false)} variant="ghost" fullWidth style={{ marginTop: 8 }} />
+          </ScrollView>
+        </KeyboardSafeView>
       </Modal>
     </View>
   );

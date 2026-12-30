@@ -52,12 +52,14 @@ import { RewardsScreen } from '../screens/operations/RewardsScreen';
 import { FamilyConnectScreen } from '../screens/family/FamilyConnectScreen';
 import { CoParentingScreen } from '../screens/family/CoParentingScreen';
 import { withScreenErrorBoundary } from './withScreenErrorBoundary';
+import { useTabScreenOptions } from './useTabScreenOptions';
 
 const Stack = createNativeStackNavigator();
 
 export function FamilyNavigator() {
+  const screenOptions = useTabScreenOptions();
   return (
-    <Stack.Navigator screenOptions={{ headerShown: false }}>
+    <Stack.Navigator screenOptions={screenOptions}>
       {/* Shared family core */}
       <Stack.Screen name="FamilyProfiles" component={withScreenErrorBoundary(FamilyProfilesScreen)} />
       <Stack.Screen name="ProfileSwitcher" component={withScreenErrorBoundary(ProfileSwitcherScreen)} />

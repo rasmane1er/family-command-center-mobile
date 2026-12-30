@@ -28,6 +28,7 @@ import { CollapsibleHeader } from '../../components/common/CollapsibleHeader';
 import { useTranslation } from 'react-i18next';
 
 import { generateId } from '../../utils/generateId';
+import { KeyboardSafeView } from '../../components/common/KeyboardSafeView';
 
 const SPECIES_OPTIONS: { value: PetSpecies; label: string; emoji: string; color: string }[] = [
   { value: 'dog', label: 'Dog', emoji: '🐕', color: '#F5A623' },
@@ -557,91 +558,95 @@ export function PetTrackerScreen({ navigation }: any) {
 
       {/* Add Pet Modal */}
       <Modal visible={showAddPetModal} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setShowAddPetModal(false)}>
-        <ScrollView style={styles.modal} contentContainerStyle={{ paddingBottom: 40 }}>
-          <View style={styles.modalHandle} />
-          <Text style={styles.modalTitle}>Add Pet</Text>
+        <KeyboardSafeView>
+          <ScrollView style={styles.modal} contentContainerStyle={{ paddingBottom: 40 }}>
+            <View style={styles.modalHandle} />
+            <Text style={styles.modalTitle}>Add Pet</Text>
 
-          <Text style={styles.modalLabel}>Name *</Text>
-          <TextInput accessibilityLabel="Pet name" style={styles.modalInput} placeholder="Pet name" value={petName} onChangeText={setPetName} placeholderTextColor={colors.textMuted} autoFocus />
+            <Text style={styles.modalLabel}>Name *</Text>
+            <TextInput accessibilityLabel="Pet name" style={styles.modalInput} placeholder="Pet name" value={petName} onChangeText={setPetName} placeholderTextColor={colors.textMuted} autoFocus />
 
-          <Text style={styles.modalLabel}>Species *</Text>
-          <View style={styles.speciesGrid}>
-            {SPECIES_OPTIONS.map((s) => (
-              <Pressable accessibilityRole="button"
-                key={s.value}
-                onPress={() => setPetSpecies(s.value)}
-                style={[styles.speciesChip, petSpecies === s.value && { borderColor: s.color, backgroundColor: s.color + '15' }]}
-              >
-                <Text style={styles.speciesEmoji}>{s.emoji}</Text>
-                <Text style={[styles.speciesLabel, petSpecies === s.value && { color: s.color }]}>{s.label}</Text>
-              </Pressable>
-            ))}
-          </View>
+            <Text style={styles.modalLabel}>Species *</Text>
+            <View style={styles.speciesGrid}>
+              {SPECIES_OPTIONS.map((s) => (
+                <Pressable accessibilityRole="button"
+                  key={s.value}
+                  onPress={() => setPetSpecies(s.value)}
+                  style={[styles.speciesChip, petSpecies === s.value && { borderColor: s.color, backgroundColor: s.color + '15' }]}
+                >
+                  <Text style={styles.speciesEmoji}>{s.emoji}</Text>
+                  <Text style={[styles.speciesLabel, petSpecies === s.value && { color: s.color }]}>{s.label}</Text>
+                </Pressable>
+              ))}
+            </View>
 
-          <Text style={styles.modalLabel}>Breed</Text>
-          <TextInput accessibilityLabel="e.g. Golden Retriever" style={styles.modalInput} placeholder="e.g. Golden Retriever" value={petBreed} onChangeText={setPetBreed} placeholderTextColor={colors.textMuted} />
+            <Text style={styles.modalLabel}>Breed</Text>
+            <TextInput accessibilityLabel="e.g. Golden Retriever" style={styles.modalInput} placeholder="e.g. Golden Retriever" value={petBreed} onChangeText={setPetBreed} placeholderTextColor={colors.textMuted} />
 
-          <Text style={styles.modalLabel}>Date of Birth (YYYY-MM-DD)</Text>
-          <TextInput accessibilityLabel="2020-03-15" style={styles.modalInput} placeholder="2020-03-15" value={petDob} onChangeText={setPetDob} placeholderTextColor={colors.textMuted} />
+            <Text style={styles.modalLabel}>Date of Birth (YYYY-MM-DD)</Text>
+            <TextInput accessibilityLabel="2020-03-15" style={styles.modalInput} placeholder="2020-03-15" value={petDob} onChangeText={setPetDob} placeholderTextColor={colors.textMuted} />
 
-          <Text style={styles.modalLabel}>Weight (lbs)</Text>
-          <TextInput accessibilityLabel="e.g. 65" style={styles.modalInput} placeholder="e.g. 65" value={petWeight} onChangeText={setPetWeight} keyboardType="decimal-pad" placeholderTextColor={colors.textMuted} />
+            <Text style={styles.modalLabel}>Weight (lbs)</Text>
+            <TextInput accessibilityLabel="e.g. 65" style={styles.modalInput} placeholder="e.g. 65" value={petWeight} onChangeText={setPetWeight} keyboardType="decimal-pad" placeholderTextColor={colors.textMuted} />
 
-          <Text style={styles.modalLabel}>Vet Name</Text>
-          <TextInput accessibilityLabel="Dr. Smith" style={styles.modalInput} placeholder="Dr. Smith" value={petVetName} onChangeText={setPetVetName} placeholderTextColor={colors.textMuted} />
+            <Text style={styles.modalLabel}>Vet Name</Text>
+            <TextInput accessibilityLabel="Dr. Smith" style={styles.modalInput} placeholder="Dr. Smith" value={petVetName} onChangeText={setPetVetName} placeholderTextColor={colors.textMuted} />
 
-          <Text style={styles.modalLabel}>Vet Phone</Text>
-          <TextInput accessibilityLabel="555-0180" style={styles.modalInput} placeholder="555-0180" value={petVetPhone} onChangeText={setPetVetPhone} keyboardType="phone-pad" placeholderTextColor={colors.textMuted} />
+            <Text style={styles.modalLabel}>Vet Phone</Text>
+            <TextInput accessibilityLabel="555-0180" style={styles.modalInput} placeholder="555-0180" value={petVetPhone} onChangeText={setPetVetPhone} keyboardType="phone-pad" placeholderTextColor={colors.textMuted} />
 
-          <Text style={styles.modalLabel}>Notes</Text>
-          <TextInput accessibilityLabel="Any special notes..." style={[styles.modalInput, styles.modalTextarea]} placeholder="Any special notes..." value={petNotes} onChangeText={setPetNotes} multiline numberOfLines={3} placeholderTextColor={colors.textMuted} />
+            <Text style={styles.modalLabel}>Notes</Text>
+            <TextInput accessibilityLabel="Any special notes..." style={[styles.modalInput, styles.modalTextarea]} placeholder="Any special notes..." value={petNotes} onChangeText={setPetNotes} multiline numberOfLines={3} placeholderTextColor={colors.textMuted} />
 
-          <Button title="Add Pet" onPress={handleAddPet} fullWidth size="lg" disabled={!petName.trim()} />
-          <Button title="Cancel" onPress={() => { resetPetForm(); setShowAddPetModal(false); }} variant="ghost" fullWidth style={{ marginTop: 8 }} />
-        </ScrollView>
+            <Button title="Add Pet" onPress={handleAddPet} fullWidth size="lg" disabled={!petName.trim()} />
+            <Button title="Cancel" onPress={() => { resetPetForm(); setShowAddPetModal(false); }} variant="ghost" fullWidth style={{ marginTop: 8 }} />
+          </ScrollView>
+        </KeyboardSafeView>
       </Modal>
 
       {/* Add Event Modal */}
       <Modal visible={showAddEventModal} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setShowAddEventModal(false)}>
-        <ScrollView style={styles.modal} contentContainerStyle={{ paddingBottom: 40 }}>
-          <View style={styles.modalHandle} />
-          <Text style={styles.modalTitle}>Add Pet Event</Text>
+        <KeyboardSafeView>
+          <ScrollView style={styles.modal} contentContainerStyle={{ paddingBottom: 40 }}>
+            <View style={styles.modalHandle} />
+            <Text style={styles.modalTitle}>Add Pet Event</Text>
 
-          <Text style={styles.modalLabel}>Pet *</Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 16 }}>
-            {pets.map((p) => (
-              <Pressable accessibilityRole="button" key={p.id} onPress={() => setEvPetId(p.id)} style={[styles.petChip, evPetId === p.id && styles.petChipActive]}>
-                <Text style={styles.petChipEmoji}>{p.emoji}</Text>
-                <Text style={styles.petChipName}>{p.name}</Text>
-              </Pressable>
-            ))}
+            <Text style={styles.modalLabel}>Pet *</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 16 }}>
+              {pets.map((p) => (
+                <Pressable accessibilityRole="button" key={p.id} onPress={() => setEvPetId(p.id)} style={[styles.petChip, evPetId === p.id && styles.petChipActive]}>
+                  <Text style={styles.petChipEmoji}>{p.emoji}</Text>
+                  <Text style={styles.petChipName}>{p.name}</Text>
+                </Pressable>
+              ))}
+            </ScrollView>
+
+            <Text style={styles.modalLabel}>Event Type *</Text>
+            <View style={styles.eventTypeGrid}>
+              {EVENT_TYPES.map((et) => (
+                <Pressable accessibilityRole="button" key={et.value} onPress={() => setEvType(et.value)} style={[styles.eventTypeChip, evType === et.value && styles.eventTypeChipActive]}>
+                  <Ionicons name={et.icon as any} size={16} color={evType === et.value ? colors.primary : colors.textSecondary} />
+                  <Text style={[styles.eventTypeLabel, evType === et.value && styles.eventTypeLabelActive]}>{et.label}</Text>
+                </Pressable>
+              ))}
+            </View>
+
+            <Text style={styles.modalLabel}>Title *</Text>
+            <TextInput accessibilityLabel="Event title" style={styles.modalInput} placeholder="Event title" value={evTitle} onChangeText={setEvTitle} placeholderTextColor={colors.textMuted} />
+
+            <Text style={styles.modalLabel}>Date (YYYY-MM-DD) *</Text>
+            <TextInput accessibilityLabel="2024-06-15" style={styles.modalInput} placeholder="2024-06-15" value={evDate} onChangeText={setEvDate} placeholderTextColor={colors.textMuted} />
+
+            <Text style={styles.modalLabel}>Estimated Cost ($)</Text>
+            <TextInput accessibilityLabel="e.g. 120" style={styles.modalInput} placeholder="e.g. 120" value={evCost} onChangeText={setEvCost} keyboardType="decimal-pad" placeholderTextColor={colors.textMuted} />
+
+            <Text style={styles.modalLabel}>Notes</Text>
+            <TextInput accessibilityLabel="Any notes..." style={[styles.modalInput, styles.modalTextarea]} placeholder="Any notes..." value={evNotes} onChangeText={setEvNotes} multiline numberOfLines={3} placeholderTextColor={colors.textMuted} />
+
+            <Button title="Add Event" onPress={handleAddEvent} fullWidth size="lg" disabled={!evTitle.trim() || !evDate.trim() || !evPetId} />
+            <Button title="Cancel" onPress={() => { resetEventForm(); setShowAddEventModal(false); }} variant="ghost" fullWidth style={{ marginTop: 8 }} />
           </ScrollView>
-
-          <Text style={styles.modalLabel}>Event Type *</Text>
-          <View style={styles.eventTypeGrid}>
-            {EVENT_TYPES.map((et) => (
-              <Pressable accessibilityRole="button" key={et.value} onPress={() => setEvType(et.value)} style={[styles.eventTypeChip, evType === et.value && styles.eventTypeChipActive]}>
-                <Ionicons name={et.icon as any} size={16} color={evType === et.value ? colors.primary : colors.textSecondary} />
-                <Text style={[styles.eventTypeLabel, evType === et.value && styles.eventTypeLabelActive]}>{et.label}</Text>
-              </Pressable>
-            ))}
-          </View>
-
-          <Text style={styles.modalLabel}>Title *</Text>
-          <TextInput accessibilityLabel="Event title" style={styles.modalInput} placeholder="Event title" value={evTitle} onChangeText={setEvTitle} placeholderTextColor={colors.textMuted} />
-
-          <Text style={styles.modalLabel}>Date (YYYY-MM-DD) *</Text>
-          <TextInput accessibilityLabel="2024-06-15" style={styles.modalInput} placeholder="2024-06-15" value={evDate} onChangeText={setEvDate} placeholderTextColor={colors.textMuted} />
-
-          <Text style={styles.modalLabel}>Estimated Cost ($)</Text>
-          <TextInput accessibilityLabel="e.g. 120" style={styles.modalInput} placeholder="e.g. 120" value={evCost} onChangeText={setEvCost} keyboardType="decimal-pad" placeholderTextColor={colors.textMuted} />
-
-          <Text style={styles.modalLabel}>Notes</Text>
-          <TextInput accessibilityLabel="Any notes..." style={[styles.modalInput, styles.modalTextarea]} placeholder="Any notes..." value={evNotes} onChangeText={setEvNotes} multiline numberOfLines={3} placeholderTextColor={colors.textMuted} />
-
-          <Button title="Add Event" onPress={handleAddEvent} fullWidth size="lg" disabled={!evTitle.trim() || !evDate.trim() || !evPetId} />
-          <Button title="Cancel" onPress={() => { resetEventForm(); setShowAddEventModal(false); }} variant="ghost" fullWidth style={{ marginTop: 8 }} />
-        </ScrollView>
+        </KeyboardSafeView>
       </Modal>
     </View>
   );

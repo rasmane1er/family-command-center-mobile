@@ -13,20 +13,27 @@ export function onFamilyFromServer(listener: (familyId: string) => void): void {
   familyListener = listener;
 }
 
+// A session the server has ended stays ended. Without this, the app's regular
+// checks asked to renew the same one every few seconds for as long as it ran.
+let endedRefreshToken: string | null = null;
+
 export async function refreshAccessToken(): Promise<string | null> {
   if (refreshPromise) return refreshPromise;
 
   refreshPromise = (async () => {
     try {
       const refreshToken = await secureStorage.getToken('refresh_token');
-      if (!refreshToken) return null;
+      if (!refreshToken || refreshToken === endedRefreshToken) return null;
 
       const res = await fetch(`${awsConfig.apiBaseUrl}/auth/refresh`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ refreshToken }),
       });
-      if (!res.ok) return null;
+      if (!res.ok) {
+        if (res.status === 401) endedRefreshToken = refreshToken;
+        return null;
+      }
 
       const body = await res.json();
       // The backend rotates the refresh token on every successful /auth/refresh

@@ -14,6 +14,7 @@ import { useHealthStore } from '../../store/useHealthStore';
 import { useFamilyStore } from '../../store/useFamilyStore';
 import { useNavigation } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
+import { KeyboardSafeView } from '../../components/common/KeyboardSafeView';
 
 const METRIC_CONFIG = {
   steps: { icon: 'walk', color: '#2980B9', labelKey: 'metricSteps', goal: 10000, unit: 'steps' },
@@ -418,71 +419,75 @@ export function HealthHubScreen({ navigation: navProp }: any) {
       </CollapsibleHeader>
 
       <Modal visible={showAptModal} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setShowAptModal(false)}>
-        <ScrollView style={s.modal} contentContainerStyle={{ paddingBottom: 40 }}>
-          <View style={s.modalHandle} />
-          <Text style={s.modalTitle}>{t('health.screens.healthHub.addAppointmentTitle')}</Text>
+        <KeyboardSafeView>
+          <ScrollView style={s.modal} contentContainerStyle={{ paddingBottom: 40 }}>
+            <View style={s.modalHandle} />
+            <Text style={s.modalTitle}>{t('health.screens.healthHub.addAppointmentTitle')}</Text>
 
-          <Text style={s.modalLabel}>{t('health.screens.healthHub.familyMemberLabel')}</Text>
-          <View style={s.memberChipRow}>
-            {members.map((m) => (
-              <Pressable accessibilityRole="button"
-                key={m.id}
-                onPress={() => setNewAptMemberId(m.id)}
-                style={[s.memberChip, newAptMemberId === m.id && { backgroundColor: m.avatarColor + '20', borderColor: m.avatarColor }]}
-              >
-                <Text style={[s.memberChipText, newAptMemberId === m.id && { color: m.avatarColor, fontWeight: '800' }]}>{m.name}</Text>
-              </Pressable>
-            ))}
-          </View>
+            <Text style={s.modalLabel}>{t('health.screens.healthHub.familyMemberLabel')}</Text>
+            <View style={s.memberChipRow}>
+              {members.map((m) => (
+                <Pressable accessibilityRole="button"
+                  key={m.id}
+                  onPress={() => setNewAptMemberId(m.id)}
+                  style={[s.memberChip, newAptMemberId === m.id && { backgroundColor: m.avatarColor + '20', borderColor: m.avatarColor }]}
+                >
+                  <Text style={[s.memberChipText, newAptMemberId === m.id && { color: m.avatarColor, fontWeight: '800' }]}>{m.name}</Text>
+                </Pressable>
+              ))}
+            </View>
 
-          <Text style={s.modalLabel}>{t('health.screens.healthHub.appointmentTypeLabel')}</Text>
-          <TextInput accessibilityLabel={t('health.screens.healthHub.appointmentTypePlaceholder')} style={s.modalInput} placeholder={t('health.screens.healthHub.appointmentTypePlaceholder')} value={newAptType} onChangeText={setNewAptType} placeholderTextColor={colors.textMuted} />
+            <Text style={s.modalLabel}>{t('health.screens.healthHub.appointmentTypeLabel')}</Text>
+            <TextInput accessibilityLabel={t('health.screens.healthHub.appointmentTypePlaceholder')} style={s.modalInput} placeholder={t('health.screens.healthHub.appointmentTypePlaceholder')} value={newAptType} onChangeText={setNewAptType} placeholderTextColor={colors.textMuted} />
 
-          <Text style={s.modalLabel}>{t('health.screens.healthHub.doctorProviderLabel')}</Text>
-          <TextInput accessibilityLabel={t('health.screens.healthHub.doctorPlaceholder')} style={s.modalInput} placeholder={t('health.screens.healthHub.doctorPlaceholder')} value={newAptDoctor} onChangeText={setNewAptDoctor} placeholderTextColor={colors.textMuted} />
+            <Text style={s.modalLabel}>{t('health.screens.healthHub.doctorProviderLabel')}</Text>
+            <TextInput accessibilityLabel={t('health.screens.healthHub.doctorPlaceholder')} style={s.modalInput} placeholder={t('health.screens.healthHub.doctorPlaceholder')} value={newAptDoctor} onChangeText={setNewAptDoctor} placeholderTextColor={colors.textMuted} />
 
-          <Text style={s.modalLabel}>{t('health.screens.healthHub.dateLabel')}</Text>
-          <TextInput accessibilityLabel={t('health.screens.healthHub.datePlaceholder')} style={[s.modalInput, { marginBottom: 24 }]} placeholder={t('health.screens.healthHub.datePlaceholder')} value={newAptDate} onChangeText={setNewAptDate} placeholderTextColor={colors.textMuted} />
+            <Text style={s.modalLabel}>{t('health.screens.healthHub.dateLabel')}</Text>
+            <TextInput accessibilityLabel={t('health.screens.healthHub.datePlaceholder')} style={[s.modalInput, { marginBottom: 24 }]} placeholder={t('health.screens.healthHub.datePlaceholder')} value={newAptDate} onChangeText={setNewAptDate} placeholderTextColor={colors.textMuted} />
 
-          <Button title={t('health.screens.healthHub.addAppointmentButton')} onPress={handleAddAppointment} fullWidth size="lg" disabled={!newAptType.trim() || !newAptMemberId} />
-          <Button title={t('health.screens.healthHub.cancelButton')} onPress={() => setShowAptModal(false)} variant="ghost" fullWidth style={{ marginTop: 8 }} />
-        </ScrollView>
+            <Button title={t('health.screens.healthHub.addAppointmentButton')} onPress={handleAddAppointment} fullWidth size="lg" disabled={!newAptType.trim() || !newAptMemberId} />
+            <Button title={t('health.screens.healthHub.cancelButton')} onPress={() => setShowAptModal(false)} variant="ghost" fullWidth style={{ marginTop: 8 }} />
+          </ScrollView>
+        </KeyboardSafeView>
       </Modal>
 
       <Modal visible={showLogModal} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setShowLogModal(false)}>
-        <ScrollView style={s.modal} contentContainerStyle={{ paddingBottom: 40 }}>
-          <View style={s.modalHandle} />
-          <Text style={s.modalTitle}>Log {t(`health.screens.healthHub.${METRIC_CONFIG[logMetric].labelKey}`)}</Text>
-          <Text style={s.modalLabel}>{activeMember?.name ?? ''}</Text>
+        <KeyboardSafeView>
+          <ScrollView style={s.modal} contentContainerStyle={{ paddingBottom: 40 }}>
+            <View style={s.modalHandle} />
+            <Text style={s.modalTitle}>Log {t(`health.screens.healthHub.${METRIC_CONFIG[logMetric].labelKey}`)}</Text>
+            <Text style={s.modalLabel}>{activeMember?.name ?? ''}</Text>
 
-          <Text style={s.modalLabel}>Value ({METRIC_CONFIG[logMetric].unit})</Text>
-          <TextInput
-            accessibilityLabel={`Value in ${METRIC_CONFIG[logMetric].unit}`}
-            style={s.modalInput}
-            keyboardType={logMetric === 'bp' ? 'default' : 'decimal-pad'}
-            placeholder={logMetric === 'bp' ? 'e.g. 120' : `e.g. ${METRIC_CONFIG[logMetric].goal}`}
-            placeholderTextColor={colors.textMuted}
-            value={logValue}
-            onChangeText={setLogValue}
-          />
+            <Text style={s.modalLabel}>Value ({METRIC_CONFIG[logMetric].unit})</Text>
+            <TextInput
+              accessibilityLabel={`Value in ${METRIC_CONFIG[logMetric].unit}`}
+              style={s.modalInput}
+              keyboardType={logMetric === 'bp' ? 'default' : 'decimal-pad'}
+              placeholder={logMetric === 'bp' ? 'e.g. 120' : `e.g. ${METRIC_CONFIG[logMetric].goal}`}
+              placeholderTextColor={colors.textMuted}
+              value={logValue}
+              onChangeText={setLogValue}
+            />
 
-          {logMetric === 'bp' && (
-            <>
-              <Text style={s.modalLabel}>Notes (e.g. diastolic reading)</Text>
-              <TextInput
-                accessibilityLabel="Notes"
-                style={[s.modalInput, { marginBottom: 24 }]}
-                placeholder="e.g. 80"
-                placeholderTextColor={colors.textMuted}
-                value={logNotes}
-                onChangeText={setLogNotes}
-              />
-            </>
-          )}
+            {logMetric === 'bp' && (
+              <>
+                <Text style={s.modalLabel}>Notes (e.g. diastolic reading)</Text>
+                <TextInput
+                  accessibilityLabel="Notes"
+                  style={[s.modalInput, { marginBottom: 24 }]}
+                  placeholder="e.g. 80"
+                  placeholderTextColor={colors.textMuted}
+                  value={logNotes}
+                  onChangeText={setLogNotes}
+                />
+              </>
+            )}
 
-          <Button title="Log Entry" onPress={handleLogMetric} fullWidth size="lg" disabled={!logValue.trim() || isNaN(parseFloat(logValue))} />
-          <Button title={t('health.screens.healthHub.cancelButton')} onPress={() => setShowLogModal(false)} variant="ghost" fullWidth style={{ marginTop: 8 }} />
-        </ScrollView>
+            <Button title="Log Entry" onPress={handleLogMetric} fullWidth size="lg" disabled={!logValue.trim() || isNaN(parseFloat(logValue))} />
+            <Button title={t('health.screens.healthHub.cancelButton')} onPress={() => setShowLogModal(false)} variant="ghost" fullWidth style={{ marginTop: 8 }} />
+          </ScrollView>
+        </KeyboardSafeView>
       </Modal>
     </View>
   );

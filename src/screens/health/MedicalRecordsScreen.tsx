@@ -10,9 +10,9 @@ import {
   Alert,
   Linking,
   Switch,
-  KeyboardAvoidingView,
   Platform,
 } from 'react-native';
+import { KeyboardAvoidingView } from '../../components/common/KeyboardAvoidingView';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
@@ -369,7 +369,7 @@ export function MedicalRecordsScreen({ navigation }: any) {
 
       {/* Add Record Modal */}
       <Modal visible={showRecordModal} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setShowRecordModal(false)}>
-        <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
           <View style={styles.modalContainer}>
             <View style={{ width: 40, height: 4, backgroundColor: '#ccc', borderRadius: 2, alignSelf: 'center', marginBottom: 16 }} />
             <View style={styles.modalHeader}>
@@ -461,7 +461,7 @@ export function MedicalRecordsScreen({ navigation }: any) {
 
       {/* Add Doctor Modal */}
       <Modal visible={showDoctorModal} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setShowDoctorModal(false)}>
-        <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
           <View style={styles.modalContainer}>
             <View style={{ width: 40, height: 4, backgroundColor: '#ccc', borderRadius: 2, alignSelf: 'center', marginBottom: 16 }} />
             <View style={styles.modalHeader}>

@@ -5,8 +5,8 @@ import {
   StyleSheet,
   TextInput,
   Pressable,
-  KeyboardAvoidingView,
   ScrollView,
+  useWindowDimensions,
   Platform,
   Alert,
   ActivityIndicator,
@@ -14,6 +14,7 @@ import {
   Image,
   ImageBackground,
 } from 'react-native';
+import { KeyboardAvoidingView } from '../../components/common/KeyboardAvoidingView';
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Path } from 'react-native-svg';
 import { Ionicons } from '@expo/vector-icons';
@@ -139,6 +140,9 @@ function GoogleGIcon({ size = 18 }: { size?: number }) {
 export default function SignInScreen({ navigation }: Props) {
   const { t } = useTranslation('auth');
   const insets = useSafeAreaInsets();
+  // On shorter phones a tall header pushed "Create Account" behind the system
+  // buttons, so it only takes the room its text needs.
+  const shortScreen = useWindowDimensions().height < 900;
   const { signIn, signInWithSocial, unlockWithBiometric } = useAuthStore();
 
   // Google auth — only active when native modules are linked AND real client
@@ -622,7 +626,7 @@ export default function SignInScreen({ navigation }: Props) {
 
       <KeyboardAvoidingView
         style={styles.flex}
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        behavior="padding"
         keyboardVerticalOffset={0}
       >
         {/* Scrolls so "Create account" stays reachable on small phones. */}
@@ -636,7 +640,7 @@ export default function SignInScreen({ navigation }: Props) {
               overlaid on top, matching the mockup's single merged hero. */}
           <ImageBackground
             source={require('../../assets/images/family-hero.png')}
-            style={styles.hero}
+            style={[styles.hero, shortScreen && { height: insets.top + 168 }]}
             imageStyle={styles.heroBgImage}
             resizeMode="cover"
           >
@@ -647,9 +651,9 @@ export default function SignInScreen({ navigation }: Props) {
               end={{ x: 1, y: 0 }}
               style={styles.heroScrim}
             />
-            <View style={[styles.heroTextBlock, { paddingTop: insets.top + 16 }]}>
-              <Image source={FCC_ICON} style={styles.heroLogoImage} resizeMode="contain" />
-              <Text style={styles.heroTitle}>{t('auth.screens.signIn.logoTitle')}</Text>
+            <View style={[styles.heroTextBlock, { paddingTop: insets.top + (shortScreen ? 8 : 16) }]}>
+              <Image source={FCC_ICON} style={[styles.heroLogoImage, shortScreen && styles.heroLogoSmall]} resizeMode="contain" />
+              <Text style={[styles.heroTitle, shortScreen && styles.heroTitleSmall]}>{t('auth.screens.signIn.logoTitle')}</Text>
               <Text style={styles.heroTagline}>
                 {t('auth.screens.signIn.heroTaglineLine1')}
                 {'\n'}
@@ -923,12 +927,20 @@ const styles = StyleSheet.create({
     width: 148,
     height: 67,
   },
+  heroLogoSmall: {
+    width: 120,
+    height: 54,
+  },
   heroTitle: {
     fontSize: 21,
     fontWeight: '800',
     color: NAVY,
     marginTop: 2,
     lineHeight: 25,
+  },
+  heroTitleSmall: {
+    fontSize: 18,
+    lineHeight: 22,
   },
   heroTagline: {
     fontSize: 12,

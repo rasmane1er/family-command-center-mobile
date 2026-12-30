@@ -25,6 +25,7 @@ import { AIQuickFillButton } from '../../components/ai/AIQuickFillButton';
 import type { QuickFillField, QuickFillResult } from '../../services/aiService';
 
 import { generateId } from '../../utils/generateId';
+import { KeyboardSafeView } from '../../components/common/KeyboardSafeView';
 
 const TYPE_COLORS: Record<InsuranceType, string> = {
   health: '#2980B9',
@@ -579,155 +580,157 @@ export function InsuranceManagerScreen({ navigation }: any) {
 
       {/* Add Policy Modal */}
       <Modal visible={showAddModal} animationType="slide" presentationStyle="pageSheet">
-        <View style={styles.modalContainer}>
-          <View style={styles.modalHeader}>
-            <Text style={styles.modalTitle}>{editingPolicy ? 'Edit Policy' : 'Add Insurance Policy'}</Text>
-            <Pressable accessibilityRole="button" onPress={() => { resetModal(); setShowAddModal(false); }}>
-              <Ionicons name="close" size={24} color={colors.text} />
-            </Pressable>
-          </View>
-
-          <ScrollView style={styles.modalScroll} showsVerticalScrollIndicator={false}>
-            {!editingPolicy && (
-              <AIQuickFillButton
-                fields={ADD_POLICY_QUICKFILL_FIELDS}
-                context="This is a household insurance policy being added to a family insurance tracker."
-                onExtracted={handleInsuranceQuickFill}
-                label="Scan insurance card"
-              />
-            )}
-            <Text style={styles.modalLabel}>Type</Text>
-            <View style={styles.typeGrid}>
-              {INSURANCE_TYPES.map((t) => (
-                <Pressable accessibilityRole="button"
-                  key={t}
-                  onPress={() => { setNewType(t); setNewColor(TYPE_COLORS[t]); }}
-                  style={[styles.typeGridItem, newType === t && { borderColor: TYPE_COLORS[t], backgroundColor: TYPE_COLORS[t] + '15' }]}
-                >
-                  <Ionicons name={TYPE_ICONS[t] as any} size={22} color={newType === t ? TYPE_COLORS[t] : colors.textMuted} />
-                  <Text style={[styles.typeGridLabel, newType === t && { color: TYPE_COLORS[t] }]}>{TYPE_LABELS[t]}</Text>
-                </Pressable>
-              ))}
-            </View>
-
-            <Text style={styles.modalLabel}>Provider *</Text>
-            <TextInput accessibilityLabel="e.g. Blue Cross Blue Shield"
-              style={styles.modalInput}
-              value={newProvider}
-              onChangeText={setNewProvider}
-              placeholder="e.g. Blue Cross Blue Shield"
-              placeholderTextColor={colors.textMuted}
-            />
-
-            <Text style={styles.modalLabel}>Policy Number *</Text>
-            <TextInput accessibilityLabel="e.g. BCBS-2024-4892"
-              style={styles.modalInput}
-              value={newPolicyNumber}
-              onChangeText={setNewPolicyNumber}
-              placeholder="e.g. BCBS-2024-4892"
-              placeholderTextColor={colors.textMuted}
-            />
-
-            <Text style={styles.modalLabel}>Premium Amount *</Text>
-            <TextInput accessibilityLabel="0.00"
-              style={styles.modalInput}
-              value={newPremium}
-              onChangeText={setNewPremium}
-              placeholder="0.00"
-              placeholderTextColor={colors.textMuted}
-              keyboardType="decimal-pad"
-            />
-
-            <Text style={styles.modalLabel}>Frequency</Text>
-            <View style={styles.chipRow}>
-              {FREQUENCY_OPTIONS.map((f) => (
-                <Pressable accessibilityRole="button" key={f} onPress={() => setNewFrequency(f)} style={[styles.chip, newFrequency === f && styles.chipActive]}>
-                  <Text style={[styles.chipText, newFrequency === f && styles.chipTextActive]}>
-                    {f.charAt(0).toUpperCase() + f.slice(1)}
-                  </Text>
-                </Pressable>
-              ))}
-            </View>
-
-            <Text style={styles.modalLabel}>Renewal Date (YYYY-MM-DD)</Text>
-            <TextInput accessibilityLabel="2025-01-01"
-              style={styles.modalInput}
-              value={newRenewalDate}
-              onChangeText={setNewRenewalDate}
-              placeholder="2025-01-01"
-              placeholderTextColor={colors.textMuted}
-            />
-
-            <Text style={styles.modalLabel}>Deductible</Text>
-            <TextInput accessibilityLabel="0"
-              style={styles.modalInput}
-              value={newDeductible}
-              onChangeText={setNewDeductible}
-              placeholder="0"
-              placeholderTextColor={colors.textMuted}
-              keyboardType="decimal-pad"
-            />
-
-            <Text style={styles.modalLabel}>Coverage Amount</Text>
-            <TextInput accessibilityLabel="0"
-              style={styles.modalInput}
-              value={newCoverageAmount}
-              onChangeText={setNewCoverageAmount}
-              placeholder="0"
-              placeholderTextColor={colors.textMuted}
-              keyboardType="decimal-pad"
-            />
-
-            <Text style={styles.modalLabel}>Agent Name</Text>
-            <TextInput accessibilityLabel="Optional"
-              style={styles.modalInput}
-              value={newAgentName}
-              onChangeText={setNewAgentName}
-              placeholder="Optional"
-              placeholderTextColor={colors.textMuted}
-            />
-
-            <Text style={styles.modalLabel}>Agent Phone</Text>
-            <TextInput accessibilityLabel="Optional"
-              style={styles.modalInput}
-              value={newAgentPhone}
-              onChangeText={setNewAgentPhone}
-              placeholder="Optional"
-              placeholderTextColor={colors.textMuted}
-              keyboardType="phone-pad"
-            />
-
-            <Text style={styles.modalLabel}>Members Insured</Text>
-            {members.map((m) => (
-              <Pressable accessibilityRole="button" key={m.id} onPress={() => toggleMember(m.id)} style={styles.memberRow}>
-                <View style={[styles.memberAvatar, { backgroundColor: m.avatarColor }]}>
-                  <Text style={styles.memberAvatarText}>{m.name[0]}</Text>
-                </View>
-                <Text style={styles.memberName}>{m.name}</Text>
-                <View style={[styles.checkbox, newMembersInsured.includes(m.id) && styles.checkboxChecked]}>
-                  {newMembersInsured.includes(m.id) && <Ionicons name="checkmark" size={14} color="#fff" />}
-                </View>
+        <KeyboardSafeView>
+          <View style={styles.modalContainer}>
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalTitle}>{editingPolicy ? 'Edit Policy' : 'Add Insurance Policy'}</Text>
+              <Pressable accessibilityRole="button" onPress={() => { resetModal(); setShowAddModal(false); }}>
+                <Ionicons name="close" size={24} color={colors.text} />
               </Pressable>
-            ))}
-
-            <Text style={styles.modalLabel}>Color</Text>
-            <View style={styles.colorPicker}>
-              {COLOR_PALETTE.map((c) => (
-                <Pressable accessibilityRole="button" key={c} onPress={() => setNewColor(c)} style={[styles.colorSwatch, { backgroundColor: c }, newColor === c && styles.colorSwatchActive]} />
-              ))}
             </View>
 
-            <Pressable accessibilityRole="button"
-              onPress={handleAdd}
-              style={[styles.submitBtn, (!newProvider.trim() || !newPolicyNumber.trim() || !newPremium) && styles.submitBtnDisabled]}
-            >
-              <Ionicons name="shield-checkmark" size={18} color="#fff" />
-              <Text style={styles.submitBtnText}>{editingPolicy ? 'Save Changes' : 'Add Policy'}</Text>
-            </Pressable>
+            <ScrollView style={styles.modalScroll} showsVerticalScrollIndicator={false}>
+              {!editingPolicy && (
+                <AIQuickFillButton
+                  fields={ADD_POLICY_QUICKFILL_FIELDS}
+                  context="This is a household insurance policy being added to a family insurance tracker."
+                  onExtracted={handleInsuranceQuickFill}
+                  label="Scan insurance card"
+                />
+              )}
+              <Text style={styles.modalLabel}>Type</Text>
+              <View style={styles.typeGrid}>
+                {INSURANCE_TYPES.map((t) => (
+                  <Pressable accessibilityRole="button"
+                    key={t}
+                    onPress={() => { setNewType(t); setNewColor(TYPE_COLORS[t]); }}
+                    style={[styles.typeGridItem, newType === t && { borderColor: TYPE_COLORS[t], backgroundColor: TYPE_COLORS[t] + '15' }]}
+                  >
+                    <Ionicons name={TYPE_ICONS[t] as any} size={22} color={newType === t ? TYPE_COLORS[t] : colors.textMuted} />
+                    <Text style={[styles.typeGridLabel, newType === t && { color: TYPE_COLORS[t] }]}>{TYPE_LABELS[t]}</Text>
+                  </Pressable>
+                ))}
+              </View>
 
-            <View style={{ height: 40 }} />
-          </ScrollView>
-        </View>
+              <Text style={styles.modalLabel}>Provider *</Text>
+              <TextInput accessibilityLabel="e.g. Blue Cross Blue Shield"
+                style={styles.modalInput}
+                value={newProvider}
+                onChangeText={setNewProvider}
+                placeholder="e.g. Blue Cross Blue Shield"
+                placeholderTextColor={colors.textMuted}
+              />
+
+              <Text style={styles.modalLabel}>Policy Number *</Text>
+              <TextInput accessibilityLabel="e.g. BCBS-2024-4892"
+                style={styles.modalInput}
+                value={newPolicyNumber}
+                onChangeText={setNewPolicyNumber}
+                placeholder="e.g. BCBS-2024-4892"
+                placeholderTextColor={colors.textMuted}
+              />
+
+              <Text style={styles.modalLabel}>Premium Amount *</Text>
+              <TextInput accessibilityLabel="0.00"
+                style={styles.modalInput}
+                value={newPremium}
+                onChangeText={setNewPremium}
+                placeholder="0.00"
+                placeholderTextColor={colors.textMuted}
+                keyboardType="decimal-pad"
+              />
+
+              <Text style={styles.modalLabel}>Frequency</Text>
+              <View style={styles.chipRow}>
+                {FREQUENCY_OPTIONS.map((f) => (
+                  <Pressable accessibilityRole="button" key={f} onPress={() => setNewFrequency(f)} style={[styles.chip, newFrequency === f && styles.chipActive]}>
+                    <Text style={[styles.chipText, newFrequency === f && styles.chipTextActive]}>
+                      {f.charAt(0).toUpperCase() + f.slice(1)}
+                    </Text>
+                  </Pressable>
+                ))}
+              </View>
+
+              <Text style={styles.modalLabel}>Renewal Date (YYYY-MM-DD)</Text>
+              <TextInput accessibilityLabel="2025-01-01"
+                style={styles.modalInput}
+                value={newRenewalDate}
+                onChangeText={setNewRenewalDate}
+                placeholder="2025-01-01"
+                placeholderTextColor={colors.textMuted}
+              />
+
+              <Text style={styles.modalLabel}>Deductible</Text>
+              <TextInput accessibilityLabel="0"
+                style={styles.modalInput}
+                value={newDeductible}
+                onChangeText={setNewDeductible}
+                placeholder="0"
+                placeholderTextColor={colors.textMuted}
+                keyboardType="decimal-pad"
+              />
+
+              <Text style={styles.modalLabel}>Coverage Amount</Text>
+              <TextInput accessibilityLabel="0"
+                style={styles.modalInput}
+                value={newCoverageAmount}
+                onChangeText={setNewCoverageAmount}
+                placeholder="0"
+                placeholderTextColor={colors.textMuted}
+                keyboardType="decimal-pad"
+              />
+
+              <Text style={styles.modalLabel}>Agent Name</Text>
+              <TextInput accessibilityLabel="Optional"
+                style={styles.modalInput}
+                value={newAgentName}
+                onChangeText={setNewAgentName}
+                placeholder="Optional"
+                placeholderTextColor={colors.textMuted}
+              />
+
+              <Text style={styles.modalLabel}>Agent Phone</Text>
+              <TextInput accessibilityLabel="Optional"
+                style={styles.modalInput}
+                value={newAgentPhone}
+                onChangeText={setNewAgentPhone}
+                placeholder="Optional"
+                placeholderTextColor={colors.textMuted}
+                keyboardType="phone-pad"
+              />
+
+              <Text style={styles.modalLabel}>Members Insured</Text>
+              {members.map((m) => (
+                <Pressable accessibilityRole="button" key={m.id} onPress={() => toggleMember(m.id)} style={styles.memberRow}>
+                  <View style={[styles.memberAvatar, { backgroundColor: m.avatarColor }]}>
+                    <Text style={styles.memberAvatarText}>{m.name[0]}</Text>
+                  </View>
+                  <Text style={styles.memberName}>{m.name}</Text>
+                  <View style={[styles.checkbox, newMembersInsured.includes(m.id) && styles.checkboxChecked]}>
+                    {newMembersInsured.includes(m.id) && <Ionicons name="checkmark" size={14} color="#fff" />}
+                  </View>
+                </Pressable>
+              ))}
+
+              <Text style={styles.modalLabel}>Color</Text>
+              <View style={styles.colorPicker}>
+                {COLOR_PALETTE.map((c) => (
+                  <Pressable accessibilityRole="button" key={c} onPress={() => setNewColor(c)} style={[styles.colorSwatch, { backgroundColor: c }, newColor === c && styles.colorSwatchActive]} />
+                ))}
+              </View>
+
+              <Pressable accessibilityRole="button"
+                onPress={handleAdd}
+                style={[styles.submitBtn, (!newProvider.trim() || !newPolicyNumber.trim() || !newPremium) && styles.submitBtnDisabled]}
+              >
+                <Ionicons name="shield-checkmark" size={18} color="#fff" />
+                <Text style={styles.submitBtnText}>{editingPolicy ? 'Save Changes' : 'Add Policy'}</Text>
+              </Pressable>
+
+              <View style={{ height: 40 }} />
+            </ScrollView>
+          </View>
+        </KeyboardSafeView>
       </Modal>
     </>
   );

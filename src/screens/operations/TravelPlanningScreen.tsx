@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import {
-  View, Text, StyleSheet, ScrollView, Pressable, Alert, Modal, TextInput, KeyboardAvoidingView, Platform,
+  View, Text, StyleSheet, ScrollView, Pressable, Alert, Modal, TextInput, Platform,
 } from 'react-native';
+import { KeyboardAvoidingView } from '../../components/common/KeyboardAvoidingView';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
@@ -331,7 +332,7 @@ function AddItineraryItemModal({ visible, onClose, onAdd }: { visible: boolean; 
 
   return (
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
         <ScrollView style={styles.addTripModal} contentContainerStyle={{ paddingBottom: 48 }}>
           <View style={styles.addTripHandle} />
           <Text style={styles.addTripTitle}>Add Itinerary Item</Text>
@@ -414,7 +415,7 @@ function AddPackingItemModal({ visible, onClose, onAdd, members }: { visible: bo
 
   return (
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
         <ScrollView style={styles.addTripModal} contentContainerStyle={{ paddingBottom: 48 }}>
           <View style={styles.addTripHandle} />
           <Text style={styles.addTripTitle}>Add Packing Item</Text>
@@ -509,7 +510,7 @@ function AddTripModal({ visible, onClose, onAdd }: { visible: boolean; onClose: 
 
   return (
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
         <ScrollView style={styles.addTripModal} contentContainerStyle={{ paddingBottom: 48 }}>
           <View style={styles.addTripHandle} />
           <Text style={styles.addTripTitle}>Plan New Trip</Text>

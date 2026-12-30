@@ -24,6 +24,7 @@ import { generateId } from '../../utils/generateId';
 import * as DocumentPicker from 'expo-document-picker';
 import * as FileSystem from 'expo-file-system';
 import { importIcs } from '../../services/calendarService';
+import { KeyboardSafeView } from '../../components/common/KeyboardSafeView';
 
 const DAY_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
@@ -414,63 +415,65 @@ export function CalendarScreen({ navigation, route }: any) {
       </CollapsibleHeader>
 
       <Modal visible={showModal} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setShowModal(false)}>
-        <View style={styles.modal}>
-          <View style={styles.modalHandle} />
-          <Text style={styles.modalTitle}>Add Event</Text>
-          <Text style={styles.modalDate}>{format(selectedDate, 'EEEE, MMMM d')}</Text>
+        <KeyboardSafeView>
+          <View style={styles.modal}>
+            <View style={styles.modalHandle} />
+            <Text style={styles.modalTitle}>Add Event</Text>
+            <Text style={styles.modalDate}>{format(selectedDate, 'EEEE, MMMM d')}</Text>
 
-          <TextInput accessibilityLabel="Event title..."
-            style={styles.modalInput}
-            placeholder="Event title..."
-            value={newTitle}
-            onChangeText={setNewTitle}
-            placeholderTextColor={colors.textMuted}
-            autoFocus
-          />
-          <TextInput accessibilityLabel="Location (optional)"
-            style={styles.modalInput}
-            placeholder="Location (optional)"
-            value={newLocation}
-            onChangeText={setNewLocation}
-            placeholderTextColor={colors.textMuted}
-          />
+            <TextInput accessibilityLabel="Event title..."
+              style={styles.modalInput}
+              placeholder="Event title..."
+              value={newTitle}
+              onChangeText={setNewTitle}
+              placeholderTextColor={colors.textMuted}
+              autoFocus
+            />
+            <TextInput accessibilityLabel="Location (optional)"
+              style={styles.modalInput}
+              placeholder="Location (optional)"
+              value={newLocation}
+              onChangeText={setNewLocation}
+              placeholderTextColor={colors.textMuted}
+            />
 
-          <View style={styles.allDayRow}>
-            <Text style={styles.allDayLabel}>All Day</Text>
-            <Switch value={newAllDay} onValueChange={setNewAllDay} trackColor={{ true: colors.primary }} />
+            <View style={styles.allDayRow}>
+              <Text style={styles.allDayLabel}>All Day</Text>
+              <Switch value={newAllDay} onValueChange={setNewAllDay} trackColor={{ true: colors.primary }} />
+            </View>
+
+            <Text style={styles.modalLabel}>Category</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 18 }}>
+              {EVENT_CATEGORIES.map((cat) => (
+                <Pressable accessibilityRole="button" key={cat} onPress={() => setNewCategory(cat)} style={[styles.catChip, newCategory === cat && styles.catChipActive]}>
+                  <Text style={[styles.catChipText, newCategory === cat && styles.catChipTextActive]}>{cat}</Text>
+                </Pressable>
+              ))}
+            </ScrollView>
+
+            <Text style={styles.modalLabel}>Color</Text>
+            <View style={styles.colorRow}>
+              {EVENT_COLORS.map((c) => (
+                <Pressable accessibilityRole="button" key={c} onPress={() => setNewColor(c)} style={[styles.colorSwatch, { backgroundColor: c }, newColor === c && styles.colorSwatchSelected]}>
+                  {newColor === c && <Ionicons name="checkmark" size={18} color="#fff" />}
+                </Pressable>
+              ))}
+            </View>
+
+            <Text style={styles.modalLabel}>Attendees</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 24 }}>
+              {members.map((m) => (
+                <Pressable accessibilityRole="button" key={m.id} onPress={() => toggleAttendee(m.id)} style={[styles.attendeePickChip, newAttendees.includes(m.id) && styles.attendeePickChipActive]}>
+                  <Avatar name={m.name} color={m.avatarColor} size={32} />
+                  <Text style={styles.attendeePickName}>{m.name.split(' ')[0]}</Text>
+                </Pressable>
+              ))}
+            </ScrollView>
+
+            <Button title="Add Event" onPress={handleAddEvent} fullWidth size="lg" disabled={!newTitle.trim()} />
+            <Button title="Cancel" onPress={() => setShowModal(false)} variant="ghost" fullWidth style={{ marginTop: 8 }} />
           </View>
-
-          <Text style={styles.modalLabel}>Category</Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 18 }}>
-            {EVENT_CATEGORIES.map((cat) => (
-              <Pressable accessibilityRole="button" key={cat} onPress={() => setNewCategory(cat)} style={[styles.catChip, newCategory === cat && styles.catChipActive]}>
-                <Text style={[styles.catChipText, newCategory === cat && styles.catChipTextActive]}>{cat}</Text>
-              </Pressable>
-            ))}
-          </ScrollView>
-
-          <Text style={styles.modalLabel}>Color</Text>
-          <View style={styles.colorRow}>
-            {EVENT_COLORS.map((c) => (
-              <Pressable accessibilityRole="button" key={c} onPress={() => setNewColor(c)} style={[styles.colorSwatch, { backgroundColor: c }, newColor === c && styles.colorSwatchSelected]}>
-                {newColor === c && <Ionicons name="checkmark" size={18} color="#fff" />}
-              </Pressable>
-            ))}
-          </View>
-
-          <Text style={styles.modalLabel}>Attendees</Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 24 }}>
-            {members.map((m) => (
-              <Pressable accessibilityRole="button" key={m.id} onPress={() => toggleAttendee(m.id)} style={[styles.attendeePickChip, newAttendees.includes(m.id) && styles.attendeePickChipActive]}>
-                <Avatar name={m.name} color={m.avatarColor} size={32} />
-                <Text style={styles.attendeePickName}>{m.name.split(' ')[0]}</Text>
-              </Pressable>
-            ))}
-          </ScrollView>
-
-          <Button title="Add Event" onPress={handleAddEvent} fullWidth size="lg" disabled={!newTitle.trim()} />
-          <Button title="Cancel" onPress={() => setShowModal(false)} variant="ghost" fullWidth style={{ marginTop: 8 }} />
-        </View>
+        </KeyboardSafeView>
       </Modal>
     </View>
   );

@@ -36,10 +36,12 @@ import { EventPlannerScreen } from '../screens/operations/EventPlannerScreen';
 import { MealPrepScreen } from '../screens/operations/MealPrepScreen';
 import { TasksScreen } from '../screens/family/TasksScreen';
 import { withScreenErrorBoundary } from './withScreenErrorBoundary';
+import { useTabScreenOptions } from './useTabScreenOptions';
 
 const Stack = createNativeStackNavigator();
 
 export function OperationsNavigator() {
+  const screenOptions = useTabScreenOptions();
   const { t } = useTranslation('ops');
   return (
     <RoleGuard
@@ -47,7 +49,7 @@ export function OperationsNavigator() {
       title={t('gates.restrictedTitle')}
       message={t('gates.restrictedMsg')}
     >
-      <Stack.Navigator screenOptions={{ headerShown: false }}>
+      <Stack.Navigator screenOptions={screenOptions}>
         <Stack.Screen name="OperationsDashboard" component={withScreenErrorBoundary(OperationsDashboardScreen)} />
         <Stack.Screen name="Vehicles" component={withScreenErrorBoundary(VehiclesScreen)} />
         <Stack.Screen name="Pantry" component={withScreenErrorBoundary(PantryScreen)} />

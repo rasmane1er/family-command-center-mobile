@@ -32,6 +32,7 @@ import { useResponsiveLayout } from '../../hooks/useResponsiveLayout';
 const { width } = Dimensions.get('window');
 import { generateId } from '../../utils/generateId';
 import { balanceFreshness, FRESHNESS_LABEL, FRESHNESS_COLOR } from '../../utils/accountFreshness';
+import { KeyboardSafeView } from '../../components/common/KeyboardSafeView';
 const CARD_W = width * 0.72;
 
 const ACCOUNT_TYPES: AccountType[] = ['checking', 'savings', 'investment', 'credit', 'cash'];
@@ -1394,26 +1395,28 @@ export function FinanceDashboardScreen({ navigation }: any) {
 
       {/* ── ADD/EDIT ACCOUNT MODAL ── */}
       <Modal visible={showAccountModal} animationType="slide" presentationStyle="pageSheet" onRequestClose={closeAccountModal}>
-        <ScrollView style={s.modal} contentContainerStyle={{ paddingBottom: 40 }}>
-          <View style={s.modalHandle} />
-          <Text style={s.modalTitle}>{editingAccountId ? 'Edit Account' : 'Add Account'}</Text>
-          <Text style={s.modalLabel}>Account Name *</Text>
-          <TextInput accessibilityLabel="e.g. Chase Checking" style={s.modalInput} placeholder="e.g. Chase Checking" value={newAccName} onChangeText={setNewAccName} placeholderTextColor={colors.textMuted} autoFocus />
-          <Text style={s.modalLabel}>Account Type</Text>
-          <View style={s.typeGrid}>
-            {ACCOUNT_TYPES.map((t) => (
-              <Pressable accessibilityRole="button" key={t} onPress={() => setNewAccType(t)} style={[s.typeChip, newAccType === t && s.typeChipActive]}>
-                <Text style={[s.typeChipText, newAccType === t && s.typeChipTextActive]}>{t.charAt(0).toUpperCase() + t.slice(1)}</Text>
-              </Pressable>
-            ))}
-          </View>
-          <Text style={s.modalLabel}>Current Balance ($)</Text>
-          <TextInput accessibilityLabel="0.00" style={s.modalInput} placeholder="0.00" value={newAccBalance} onChangeText={setNewAccBalance} keyboardType="decimal-pad" placeholderTextColor={colors.textMuted} />
-          <Text style={s.modalLabel}>Institution (optional)</Text>
-          <TextInput accessibilityLabel="e.g. Chase, Fidelity" style={[s.modalInput, { marginBottom: 24 }]} placeholder="e.g. Chase, Fidelity" value={newAccInstitution} onChangeText={setNewAccInstitution} placeholderTextColor={colors.textMuted} />
-          <Button title={editingAccountId ? 'Save Changes' : 'Add Account'} onPress={handleSaveAccount} fullWidth size="lg" disabled={!newAccName.trim()} />
-          <Button title="Cancel" onPress={closeAccountModal} variant="ghost" fullWidth style={{ marginTop: 8 }} />
-        </ScrollView>
+        <KeyboardSafeView>
+          <ScrollView style={s.modal} contentContainerStyle={{ paddingBottom: 40 }}>
+            <View style={s.modalHandle} />
+            <Text style={s.modalTitle}>{editingAccountId ? 'Edit Account' : 'Add Account'}</Text>
+            <Text style={s.modalLabel}>Account Name *</Text>
+            <TextInput accessibilityLabel="e.g. Chase Checking" style={s.modalInput} placeholder="e.g. Chase Checking" value={newAccName} onChangeText={setNewAccName} placeholderTextColor={colors.textMuted} autoFocus />
+            <Text style={s.modalLabel}>Account Type</Text>
+            <View style={s.typeGrid}>
+              {ACCOUNT_TYPES.map((t) => (
+                <Pressable accessibilityRole="button" key={t} onPress={() => setNewAccType(t)} style={[s.typeChip, newAccType === t && s.typeChipActive]}>
+                  <Text style={[s.typeChipText, newAccType === t && s.typeChipTextActive]}>{t.charAt(0).toUpperCase() + t.slice(1)}</Text>
+                </Pressable>
+              ))}
+            </View>
+            <Text style={s.modalLabel}>Current Balance ($)</Text>
+            <TextInput accessibilityLabel="0.00" style={s.modalInput} placeholder="0.00" value={newAccBalance} onChangeText={setNewAccBalance} keyboardType="decimal-pad" placeholderTextColor={colors.textMuted} />
+            <Text style={s.modalLabel}>Institution (optional)</Text>
+            <TextInput accessibilityLabel="e.g. Chase, Fidelity" style={[s.modalInput, { marginBottom: 24 }]} placeholder="e.g. Chase, Fidelity" value={newAccInstitution} onChangeText={setNewAccInstitution} placeholderTextColor={colors.textMuted} />
+            <Button title={editingAccountId ? 'Save Changes' : 'Add Account'} onPress={handleSaveAccount} fullWidth size="lg" disabled={!newAccName.trim()} />
+            <Button title="Cancel" onPress={closeAccountModal} variant="ghost" fullWidth style={{ marginTop: 8 }} />
+          </ScrollView>
+        </KeyboardSafeView>
       </Modal>
 
       {/* ── ALL TRANSACTIONS MODAL ── */}
@@ -1466,142 +1469,152 @@ export function FinanceDashboardScreen({ navigation }: any) {
 
       {/* ── ADD GOAL MODAL ── */}
       <Modal visible={showGoalModal} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setShowGoalModal(false)}>
-        <ScrollView style={s.modal} contentContainerStyle={{ paddingBottom: 40 }}>
-          <View style={s.modalHandle} />
-          <Text style={s.modalTitle}>Add Financial Goal</Text>
-          <Text style={s.modalLabel}>Goal Name *</Text>
-          <TextInput accessibilityLabel="e.g. Emergency Fund" style={s.modalInput} placeholder="e.g. Emergency Fund" value={newGoalName} onChangeText={setNewGoalName} placeholderTextColor={colors.textMuted} autoFocus />
-          <Text style={s.modalLabel}>Target Amount ($) *</Text>
-          <TextInput accessibilityLabel="10000" style={s.modalInput} placeholder="10000" value={newGoalTarget} onChangeText={setNewGoalTarget} keyboardType="decimal-pad" placeholderTextColor={colors.textMuted} />
-          <Text style={s.modalLabel}>Icon</Text>
-          <View style={s.iconGrid}>
-            {GOAL_ICONS.map((icon) => (
-              <Pressable accessibilityRole="button" key={icon} onPress={() => setNewGoalIcon(icon)}
-                style={[s.iconBtn, newGoalIcon === icon && { backgroundColor: newGoalColor, borderColor: 'transparent' }]}>
-                <Ionicons name={icon as any} size={22} color={newGoalIcon === icon ? '#fff' : colors.textSecondary} />
-              </Pressable>
-            ))}
-          </View>
-          <Text style={s.modalLabel}>Color</Text>
-          <View style={[s.colorRow, { marginBottom: 24 }]}>
-            {GOAL_COLORS.map((c) => (
-              <Pressable accessibilityRole="button" key={c} onPress={() => setNewGoalColor(c)}
-                style={[s.colorSwatch, { backgroundColor: c }, newGoalColor === c && s.colorSwatchSelected]} />
-            ))}
-          </View>
-          <Button title="Add Goal" onPress={handleAddGoal} fullWidth size="lg" disabled={!newGoalName.trim() || !newGoalTarget.trim()} />
-          <Button title="Cancel" onPress={() => setShowGoalModal(false)} variant="ghost" fullWidth style={{ marginTop: 8 }} />
-        </ScrollView>
+        <KeyboardSafeView>
+          <ScrollView style={s.modal} contentContainerStyle={{ paddingBottom: 40 }}>
+            <View style={s.modalHandle} />
+            <Text style={s.modalTitle}>Add Financial Goal</Text>
+            <Text style={s.modalLabel}>Goal Name *</Text>
+            <TextInput accessibilityLabel="e.g. Emergency Fund" style={s.modalInput} placeholder="e.g. Emergency Fund" value={newGoalName} onChangeText={setNewGoalName} placeholderTextColor={colors.textMuted} autoFocus />
+            <Text style={s.modalLabel}>Target Amount ($) *</Text>
+            <TextInput accessibilityLabel="10000" style={s.modalInput} placeholder="10000" value={newGoalTarget} onChangeText={setNewGoalTarget} keyboardType="decimal-pad" placeholderTextColor={colors.textMuted} />
+            <Text style={s.modalLabel}>Icon</Text>
+            <View style={s.iconGrid}>
+              {GOAL_ICONS.map((icon) => (
+                <Pressable accessibilityRole="button" key={icon} onPress={() => setNewGoalIcon(icon)}
+                  style={[s.iconBtn, newGoalIcon === icon && { backgroundColor: newGoalColor, borderColor: 'transparent' }]}>
+                  <Ionicons name={icon as any} size={22} color={newGoalIcon === icon ? '#fff' : colors.textSecondary} />
+                </Pressable>
+              ))}
+            </View>
+            <Text style={s.modalLabel}>Color</Text>
+            <View style={[s.colorRow, { marginBottom: 24 }]}>
+              {GOAL_COLORS.map((c) => (
+                <Pressable accessibilityRole="button" key={c} onPress={() => setNewGoalColor(c)}
+                  style={[s.colorSwatch, { backgroundColor: c }, newGoalColor === c && s.colorSwatchSelected]} />
+              ))}
+            </View>
+            <Button title="Add Goal" onPress={handleAddGoal} fullWidth size="lg" disabled={!newGoalName.trim() || !newGoalTarget.trim()} />
+            <Button title="Cancel" onPress={() => setShowGoalModal(false)} variant="ghost" fullWidth style={{ marginTop: 8 }} />
+          </ScrollView>
+        </KeyboardSafeView>
       </Modal>
 
       {/* ── ADD BUDGET MODAL ── */}
       <Modal visible={showBudgetModal} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setShowBudgetModal(false)}>
-        <ScrollView style={s.modal} contentContainerStyle={{ paddingBottom: 40 }}>
-          <View style={s.modalHandle} />
-          <Text style={s.modalTitle}>Add Budget Category</Text>
-          <Text style={s.modalLabel}>Category Name *</Text>
-          <TextInput accessibilityLabel="e.g. Groceries" style={s.modalInput} placeholder="e.g. Groceries" value={newBudgetCategory} onChangeText={setNewBudgetCategory} placeholderTextColor={colors.textMuted} autoFocus />
-          <Text style={s.modalLabel}>Monthly Limit ($) *</Text>
-          <TextInput accessibilityLabel="500" style={s.modalInput} placeholder="500" value={newBudgetLimit} onChangeText={setNewBudgetLimit} keyboardType="decimal-pad" placeholderTextColor={colors.textMuted} />
-          <Text style={s.modalLabel}>Icon</Text>
-          <View style={s.iconGrid}>
-            {BUDGET_ICONS.map((icon) => (
-              <Pressable accessibilityRole="button" key={icon} onPress={() => setNewBudgetIcon(icon)}
-                style={[s.iconBtn, newBudgetIcon === icon && { backgroundColor: newBudgetColor, borderColor: 'transparent' }]}>
-                <Ionicons name={icon as any} size={22} color={newBudgetIcon === icon ? '#fff' : colors.textSecondary} />
-              </Pressable>
-            ))}
-          </View>
-          <Text style={s.modalLabel}>Color</Text>
-          <View style={[s.colorRow, { marginBottom: 24 }]}>
-            {BUDGET_COLORS.map((c) => (
-              <Pressable accessibilityRole="button" key={c} onPress={() => setNewBudgetColor(c)}
-                style={[s.colorSwatch, { backgroundColor: c }, newBudgetColor === c && s.colorSwatchSelected]} />
-            ))}
-          </View>
-          <Button title="Add Budget" onPress={handleAddBudget} fullWidth size="lg" disabled={!newBudgetCategory.trim() || !newBudgetLimit.trim()} />
-          <Button title="Cancel" onPress={() => setShowBudgetModal(false)} variant="ghost" fullWidth style={{ marginTop: 8 }} />
-        </ScrollView>
+        <KeyboardSafeView>
+          <ScrollView style={s.modal} contentContainerStyle={{ paddingBottom: 40 }}>
+            <View style={s.modalHandle} />
+            <Text style={s.modalTitle}>Add Budget Category</Text>
+            <Text style={s.modalLabel}>Category Name *</Text>
+            <TextInput accessibilityLabel="e.g. Groceries" style={s.modalInput} placeholder="e.g. Groceries" value={newBudgetCategory} onChangeText={setNewBudgetCategory} placeholderTextColor={colors.textMuted} autoFocus />
+            <Text style={s.modalLabel}>Monthly Limit ($) *</Text>
+            <TextInput accessibilityLabel="500" style={s.modalInput} placeholder="500" value={newBudgetLimit} onChangeText={setNewBudgetLimit} keyboardType="decimal-pad" placeholderTextColor={colors.textMuted} />
+            <Text style={s.modalLabel}>Icon</Text>
+            <View style={s.iconGrid}>
+              {BUDGET_ICONS.map((icon) => (
+                <Pressable accessibilityRole="button" key={icon} onPress={() => setNewBudgetIcon(icon)}
+                  style={[s.iconBtn, newBudgetIcon === icon && { backgroundColor: newBudgetColor, borderColor: 'transparent' }]}>
+                  <Ionicons name={icon as any} size={22} color={newBudgetIcon === icon ? '#fff' : colors.textSecondary} />
+                </Pressable>
+              ))}
+            </View>
+            <Text style={s.modalLabel}>Color</Text>
+            <View style={[s.colorRow, { marginBottom: 24 }]}>
+              {BUDGET_COLORS.map((c) => (
+                <Pressable accessibilityRole="button" key={c} onPress={() => setNewBudgetColor(c)}
+                  style={[s.colorSwatch, { backgroundColor: c }, newBudgetColor === c && s.colorSwatchSelected]} />
+              ))}
+            </View>
+            <Button title="Add Budget" onPress={handleAddBudget} fullWidth size="lg" disabled={!newBudgetCategory.trim() || !newBudgetLimit.trim()} />
+            <Button title="Cancel" onPress={() => setShowBudgetModal(false)} variant="ghost" fullWidth style={{ marginTop: 8 }} />
+          </ScrollView>
+        </KeyboardSafeView>
       </Modal>
 
       {/* ── ADD BILL MODAL ── */}
       <Modal visible={showBillModal} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setShowBillModal(false)}>
-        <ScrollView style={s.modal} contentContainerStyle={{ paddingBottom: 40 }}>
-          <View style={s.modalHandle} />
-          <Text style={s.modalTitle}>Add Bill</Text>
-          <Text style={s.modalLabel}>Bill Name *</Text>
-          <TextInput accessibilityLabel="e.g. Electric Bill" style={s.modalInput} placeholder="e.g. Electric Bill" value={newBillName} onChangeText={setNewBillName} placeholderTextColor={colors.textMuted} autoFocus />
-          <Text style={s.modalLabel}>Amount ($) *</Text>
-          <TextInput accessibilityLabel="145.00" style={s.modalInput} placeholder="145.00" value={newBillAmount} onChangeText={setNewBillAmount} keyboardType="decimal-pad" placeholderTextColor={colors.textMuted} />
-          <Text style={s.modalLabel}>Category</Text>
-          <View style={s.typeGrid}>
-            {BILL_CATEGORIES.map((c) => (
-              <Pressable accessibilityRole="button" key={c} onPress={() => setNewBillCategory(c)} style={[s.typeChip, newBillCategory === c && s.typeChipActive]}>
-                <Text style={[s.typeChipText, newBillCategory === c && s.typeChipTextActive]}>{c}</Text>
-              </Pressable>
-            ))}
-          </View>
-          <Text style={s.modalLabel}>Due In (days)</Text>
-          <TextInput accessibilityLabel="14" style={s.modalInput} placeholder="14" value={newBillDueDays} onChangeText={setNewBillDueDays} keyboardType="number-pad" placeholderTextColor={colors.textMuted} />
-          <Pressable accessibilityRole="button" onPress={() => setNewBillAutoPay(!newBillAutoPay)} style={s.autoPayRow}>
-            <Ionicons name={newBillAutoPay ? 'checkbox' : 'square-outline'} size={22} color={newBillAutoPay ? colors.primary : colors.textMuted} />
-            <Text style={s.autoPayText}>Auto-pay enabled</Text>
-          </Pressable>
-          <Button title="Add Bill" onPress={handleAddBill} fullWidth size="lg" disabled={!newBillName.trim() || !newBillAmount.trim()} style={{ marginTop: 20 }} />
-          <Button title="Cancel" onPress={() => setShowBillModal(false)} variant="ghost" fullWidth style={{ marginTop: 8 }} />
-        </ScrollView>
+        <KeyboardSafeView>
+          <ScrollView style={s.modal} contentContainerStyle={{ paddingBottom: 40 }}>
+            <View style={s.modalHandle} />
+            <Text style={s.modalTitle}>Add Bill</Text>
+            <Text style={s.modalLabel}>Bill Name *</Text>
+            <TextInput accessibilityLabel="e.g. Electric Bill" style={s.modalInput} placeholder="e.g. Electric Bill" value={newBillName} onChangeText={setNewBillName} placeholderTextColor={colors.textMuted} autoFocus />
+            <Text style={s.modalLabel}>Amount ($) *</Text>
+            <TextInput accessibilityLabel="145.00" style={s.modalInput} placeholder="145.00" value={newBillAmount} onChangeText={setNewBillAmount} keyboardType="decimal-pad" placeholderTextColor={colors.textMuted} />
+            <Text style={s.modalLabel}>Category</Text>
+            <View style={s.typeGrid}>
+              {BILL_CATEGORIES.map((c) => (
+                <Pressable accessibilityRole="button" key={c} onPress={() => setNewBillCategory(c)} style={[s.typeChip, newBillCategory === c && s.typeChipActive]}>
+                  <Text style={[s.typeChipText, newBillCategory === c && s.typeChipTextActive]}>{c}</Text>
+                </Pressable>
+              ))}
+            </View>
+            <Text style={s.modalLabel}>Due In (days)</Text>
+            <TextInput accessibilityLabel="14" style={s.modalInput} placeholder="14" value={newBillDueDays} onChangeText={setNewBillDueDays} keyboardType="number-pad" placeholderTextColor={colors.textMuted} />
+            <Pressable accessibilityRole="button" onPress={() => setNewBillAutoPay(!newBillAutoPay)} style={s.autoPayRow}>
+              <Ionicons name={newBillAutoPay ? 'checkbox' : 'square-outline'} size={22} color={newBillAutoPay ? colors.primary : colors.textMuted} />
+              <Text style={s.autoPayText}>Auto-pay enabled</Text>
+            </Pressable>
+            <Button title="Add Bill" onPress={handleAddBill} fullWidth size="lg" disabled={!newBillName.trim() || !newBillAmount.trim()} style={{ marginTop: 20 }} />
+            <Button title="Cancel" onPress={() => setShowBillModal(false)} variant="ghost" fullWidth style={{ marginTop: 8 }} />
+          </ScrollView>
+        </KeyboardSafeView>
       </Modal>
 
       {/* ── ADD SUBSCRIPTION MODAL ── */}
       <Modal visible={showSubModal} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setShowSubModal(false)}>
-        <ScrollView style={s.modal} contentContainerStyle={{ paddingBottom: 40 }}>
-          <View style={s.modalHandle} />
-          <Text style={s.modalTitle}>Add Subscription</Text>
-          <Text style={s.modalLabel}>Name *</Text>
-          <TextInput accessibilityLabel="e.g. Netflix" style={s.modalInput} placeholder="e.g. Netflix" value={newSubName} onChangeText={setNewSubName} placeholderTextColor={colors.textMuted} autoFocus />
-          <Text style={s.modalLabel}>Amount ($) *</Text>
-          <TextInput accessibilityLabel="15.99" style={s.modalInput} placeholder="15.99" value={newSubAmount} onChangeText={setNewSubAmount} keyboardType="decimal-pad" placeholderTextColor={colors.textMuted} />
-          <Text style={s.modalLabel}>Billing Cycle</Text>
-          <View style={s.typeGrid}>
-            {BILLING_CYCLES.map((c) => (
-              <Pressable accessibilityRole="button" key={c} onPress={() => setNewSubCycle(c)} style={[s.typeChip, newSubCycle === c && s.typeChipActive]}>
-                <Text style={[s.typeChipText, newSubCycle === c && s.typeChipTextActive]}>{c.charAt(0).toUpperCase() + c.slice(1)}</Text>
-              </Pressable>
-            ))}
-          </View>
-          <Text style={s.modalLabel}>Category</Text>
-          <View style={[s.typeGrid, { marginBottom: 24 }]}>
-            {SUB_CATEGORIES.map((c) => (
-              <Pressable accessibilityRole="button" key={c} onPress={() => setNewSubCategory(c)} style={[s.typeChip, newSubCategory === c && s.typeChipActive]}>
-                <Text style={[s.typeChipText, newSubCategory === c && s.typeChipTextActive]}>{c}</Text>
-              </Pressable>
-            ))}
-          </View>
-          <Button title="Add Subscription" onPress={handleAddSubscription} fullWidth size="lg" disabled={!newSubName.trim() || !newSubAmount.trim()} />
-          <Button title="Cancel" onPress={() => setShowSubModal(false)} variant="ghost" fullWidth style={{ marginTop: 8 }} />
-        </ScrollView>
+        <KeyboardSafeView>
+          <ScrollView style={s.modal} contentContainerStyle={{ paddingBottom: 40 }}>
+            <View style={s.modalHandle} />
+            <Text style={s.modalTitle}>Add Subscription</Text>
+            <Text style={s.modalLabel}>Name *</Text>
+            <TextInput accessibilityLabel="e.g. Netflix" style={s.modalInput} placeholder="e.g. Netflix" value={newSubName} onChangeText={setNewSubName} placeholderTextColor={colors.textMuted} autoFocus />
+            <Text style={s.modalLabel}>Amount ($) *</Text>
+            <TextInput accessibilityLabel="15.99" style={s.modalInput} placeholder="15.99" value={newSubAmount} onChangeText={setNewSubAmount} keyboardType="decimal-pad" placeholderTextColor={colors.textMuted} />
+            <Text style={s.modalLabel}>Billing Cycle</Text>
+            <View style={s.typeGrid}>
+              {BILLING_CYCLES.map((c) => (
+                <Pressable accessibilityRole="button" key={c} onPress={() => setNewSubCycle(c)} style={[s.typeChip, newSubCycle === c && s.typeChipActive]}>
+                  <Text style={[s.typeChipText, newSubCycle === c && s.typeChipTextActive]}>{c.charAt(0).toUpperCase() + c.slice(1)}</Text>
+                </Pressable>
+              ))}
+            </View>
+            <Text style={s.modalLabel}>Category</Text>
+            <View style={[s.typeGrid, { marginBottom: 24 }]}>
+              {SUB_CATEGORIES.map((c) => (
+                <Pressable accessibilityRole="button" key={c} onPress={() => setNewSubCategory(c)} style={[s.typeChip, newSubCategory === c && s.typeChipActive]}>
+                  <Text style={[s.typeChipText, newSubCategory === c && s.typeChipTextActive]}>{c}</Text>
+                </Pressable>
+              ))}
+            </View>
+            <Button title="Add Subscription" onPress={handleAddSubscription} fullWidth size="lg" disabled={!newSubName.trim() || !newSubAmount.trim()} />
+            <Button title="Cancel" onPress={() => setShowSubModal(false)} variant="ghost" fullWidth style={{ marginTop: 8 }} />
+          </ScrollView>
+        </KeyboardSafeView>
       </Modal>
 
       {/* ── ADD/EDIT ASSET MODAL ── */}
       <Modal visible={showAssetModal} animationType="slide" presentationStyle="pageSheet" onRequestClose={closeAssetModal}>
-        <ScrollView style={s.modal} contentContainerStyle={{ paddingBottom: 40 }}>
-          <View style={s.modalHandle} />
-          <Text style={s.modalTitle}>{editingAssetId ? 'Edit Asset' : 'Add Asset'}</Text>
-          <Text style={s.modalLabel}>Asset Name *</Text>
-          <TextInput accessibilityLabel="e.g. 2019 Honda Accord" style={s.modalInput} placeholder="e.g. 2019 Honda Accord" value={newAssetName} onChangeText={setNewAssetName} placeholderTextColor={colors.textMuted} autoFocus />
-          <Text style={s.modalLabel}>Value ($) *</Text>
-          <TextInput accessibilityLabel="18000" style={s.modalInput} placeholder="18000" value={newAssetValue} onChangeText={setNewAssetValue} keyboardType="decimal-pad" placeholderTextColor={colors.textMuted} />
-          <Text style={s.modalLabel}>Category</Text>
-          <View style={[s.typeGrid, { marginBottom: 24 }]}>
-            {ASSET_CATEGORIES.map((c) => (
-              <Pressable accessibilityRole="button" key={c} onPress={() => setNewAssetCategory(c)} style={[s.typeChip, newAssetCategory === c && s.typeChipActive]}>
-                <Text style={[s.typeChipText, newAssetCategory === c && s.typeChipTextActive]}>{c}</Text>
-              </Pressable>
-            ))}
-          </View>
-          <Button title={editingAssetId ? 'Save Changes' : 'Add Asset'} onPress={handleSaveAsset} fullWidth size="lg" disabled={!newAssetName.trim() || !newAssetValue.trim()} />
-          <Button title="Cancel" onPress={closeAssetModal} variant="ghost" fullWidth style={{ marginTop: 8 }} />
-        </ScrollView>
+        <KeyboardSafeView>
+          <ScrollView style={s.modal} contentContainerStyle={{ paddingBottom: 40 }}>
+            <View style={s.modalHandle} />
+            <Text style={s.modalTitle}>{editingAssetId ? 'Edit Asset' : 'Add Asset'}</Text>
+            <Text style={s.modalLabel}>Asset Name *</Text>
+            <TextInput accessibilityLabel="e.g. 2019 Honda Accord" style={s.modalInput} placeholder="e.g. 2019 Honda Accord" value={newAssetName} onChangeText={setNewAssetName} placeholderTextColor={colors.textMuted} autoFocus />
+            <Text style={s.modalLabel}>Value ($) *</Text>
+            <TextInput accessibilityLabel="18000" style={s.modalInput} placeholder="18000" value={newAssetValue} onChangeText={setNewAssetValue} keyboardType="decimal-pad" placeholderTextColor={colors.textMuted} />
+            <Text style={s.modalLabel}>Category</Text>
+            <View style={[s.typeGrid, { marginBottom: 24 }]}>
+              {ASSET_CATEGORIES.map((c) => (
+                <Pressable accessibilityRole="button" key={c} onPress={() => setNewAssetCategory(c)} style={[s.typeChip, newAssetCategory === c && s.typeChipActive]}>
+                  <Text style={[s.typeChipText, newAssetCategory === c && s.typeChipTextActive]}>{c}</Text>
+                </Pressable>
+              ))}
+            </View>
+            <Button title={editingAssetId ? 'Save Changes' : 'Add Asset'} onPress={handleSaveAsset} fullWidth size="lg" disabled={!newAssetName.trim() || !newAssetValue.trim()} />
+            <Button title="Cancel" onPress={closeAssetModal} variant="ghost" fullWidth style={{ marginTop: 8 }} />
+          </ScrollView>
+        </KeyboardSafeView>
       </Modal>
     </View>
   );

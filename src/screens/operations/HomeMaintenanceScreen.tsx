@@ -32,6 +32,7 @@ import {
 import { useAuthStore } from '../../store/useAuthStore';
 import { useFamilyStore } from '../../store/useFamilyStore';
 import { useTranslation } from 'react-i18next';
+import { KeyboardSafeView } from '../../components/common/KeyboardSafeView';
 
 const CATEGORIES: { value: MaintenanceCategory; label: string; icon: string }[] = [
   { value: 'plumbing', label: 'Plumbing', icon: 'water' },
@@ -480,80 +481,82 @@ export function HomeMaintenanceScreen({ navigation }: any) {
 
       {/* Add Task Modal */}
       <Modal visible={showAddModal} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setShowAddModal(false)}>
-        <ScrollView style={styles.modal} contentContainerStyle={{ paddingBottom: 40 }}>
-          <View style={styles.modalHandle} />
-          <Text style={styles.modalTitle}>Add Maintenance Task</Text>
+        <KeyboardSafeView>
+          <ScrollView style={styles.modal} contentContainerStyle={{ paddingBottom: 40 }}>
+            <View style={styles.modalHandle} />
+            <Text style={styles.modalTitle}>Add Maintenance Task</Text>
 
-          <Text style={styles.modalLabel}>Title *</Text>
-          <TextInput accessibilityLabel="e.g. Replace HVAC filter" style={styles.modalInput} placeholder="e.g. Replace HVAC filter" value={formTitle} onChangeText={setFormTitle} placeholderTextColor={colors.textMuted} autoFocus />
+            <Text style={styles.modalLabel}>Title *</Text>
+            <TextInput accessibilityLabel="e.g. Replace HVAC filter" style={styles.modalInput} placeholder="e.g. Replace HVAC filter" value={formTitle} onChangeText={setFormTitle} placeholderTextColor={colors.textMuted} autoFocus />
 
-          <Text style={styles.modalLabel}>Category</Text>
-          <View style={styles.catGrid}>
-            {CATEGORIES.map((c) => (
-              <Pressable accessibilityRole="button"
-                key={c.value}
-                onPress={() => setFormCategory(c.value)}
-                style={[styles.catChip, formCategory === c.value && styles.catChipActive]}
-              >
-                <Ionicons name={c.icon as any} size={18} color={formCategory === c.value ? colors.primary : colors.textSecondary} />
-                <Text style={[styles.catChipLabel, formCategory === c.value && styles.catChipLabelActive]}>{c.label}</Text>
-              </Pressable>
-            ))}
-          </View>
-
-          <Text style={styles.modalLabel}>Priority</Text>
-          <View style={styles.priorityRow}>
-            {PRIORITIES.map((p) => (
-              <Pressable accessibilityRole="button"
-                key={p.value}
-                onPress={() => setFormPriority(p.value)}
-                style={[styles.priorityChip, formPriority === p.value && { borderColor: p.color, backgroundColor: p.color + '18' }]}
-              >
-                <Text style={[styles.priorityChipLabel, formPriority === p.value && { color: p.color }]}>{p.label}</Text>
-              </Pressable>
-            ))}
-          </View>
-
-          <Text style={styles.modalLabel}>Due Date (YYYY-MM-DD)</Text>
-          <TextInput accessibilityLabel="2024-07-01" style={styles.modalInput} placeholder="2024-07-01" value={formDueDate} onChangeText={setFormDueDate} placeholderTextColor={colors.textMuted} />
-
-          <Text style={styles.modalLabel}>Estimated Cost ($)</Text>
-          <TextInput accessibilityLabel="e.g. 200" style={styles.modalInput} placeholder="e.g. 200" value={formCost} onChangeText={setFormCost} keyboardType="decimal-pad" placeholderTextColor={colors.textMuted} />
-
-          <Text style={styles.modalLabel}>Contractor / Service Provider</Text>
-          <TextInput accessibilityLabel="e.g. Bob's Plumbing (555-0199)" style={styles.modalInput} placeholder="e.g. Bob's Plumbing (555-0199)" value={formContractor} onChangeText={setFormContractor} placeholderTextColor={colors.textMuted} />
-
-          <Text style={styles.modalLabel}>Notes</Text>
-          <TextInput accessibilityLabel="Any additional notes..." style={[styles.modalInput, styles.modalTextarea]} placeholder="Any additional notes..." value={formNotes} onChangeText={setFormNotes} multiline numberOfLines={3} placeholderTextColor={colors.textMuted} />
-
-          <View style={styles.recurringRow}>
-            <View>
-              <Text style={styles.recurringLabel}>Recurring Task</Text>
-              <Text style={styles.recurringSubLabel}>Repeats on a schedule</Text>
+            <Text style={styles.modalLabel}>Category</Text>
+            <View style={styles.catGrid}>
+              {CATEGORIES.map((c) => (
+                <Pressable accessibilityRole="button"
+                  key={c.value}
+                  onPress={() => setFormCategory(c.value)}
+                  style={[styles.catChip, formCategory === c.value && styles.catChipActive]}
+                >
+                  <Ionicons name={c.icon as any} size={18} color={formCategory === c.value ? colors.primary : colors.textSecondary} />
+                  <Text style={[styles.catChipLabel, formCategory === c.value && styles.catChipLabelActive]}>{c.label}</Text>
+                </Pressable>
+              ))}
             </View>
-            <Switch value={formRecurring} onValueChange={setFormRecurring} trackColor={{ true: colors.primary }} />
-          </View>
 
-          {formRecurring && (
-            <>
-              <Text style={styles.modalLabel}>Interval</Text>
-              <View style={styles.intervalRow}>
-                {INTERVALS.map((i) => (
-                  <Pressable accessibilityRole="button"
-                    key={i.value}
-                    onPress={() => setFormInterval(i.value)}
-                    style={[styles.intervalChip, formInterval === i.value && styles.intervalChipActive]}
-                  >
-                    <Text style={[styles.intervalChipLabel, formInterval === i.value && styles.intervalChipLabelActive]}>{i.label}</Text>
-                  </Pressable>
-                ))}
+            <Text style={styles.modalLabel}>Priority</Text>
+            <View style={styles.priorityRow}>
+              {PRIORITIES.map((p) => (
+                <Pressable accessibilityRole="button"
+                  key={p.value}
+                  onPress={() => setFormPriority(p.value)}
+                  style={[styles.priorityChip, formPriority === p.value && { borderColor: p.color, backgroundColor: p.color + '18' }]}
+                >
+                  <Text style={[styles.priorityChipLabel, formPriority === p.value && { color: p.color }]}>{p.label}</Text>
+                </Pressable>
+              ))}
+            </View>
+
+            <Text style={styles.modalLabel}>Due Date (YYYY-MM-DD)</Text>
+            <TextInput accessibilityLabel="2024-07-01" style={styles.modalInput} placeholder="2024-07-01" value={formDueDate} onChangeText={setFormDueDate} placeholderTextColor={colors.textMuted} />
+
+            <Text style={styles.modalLabel}>Estimated Cost ($)</Text>
+            <TextInput accessibilityLabel="e.g. 200" style={styles.modalInput} placeholder="e.g. 200" value={formCost} onChangeText={setFormCost} keyboardType="decimal-pad" placeholderTextColor={colors.textMuted} />
+
+            <Text style={styles.modalLabel}>Contractor / Service Provider</Text>
+            <TextInput accessibilityLabel="e.g. Bob's Plumbing (555-0199)" style={styles.modalInput} placeholder="e.g. Bob's Plumbing (555-0199)" value={formContractor} onChangeText={setFormContractor} placeholderTextColor={colors.textMuted} />
+
+            <Text style={styles.modalLabel}>Notes</Text>
+            <TextInput accessibilityLabel="Any additional notes..." style={[styles.modalInput, styles.modalTextarea]} placeholder="Any additional notes..." value={formNotes} onChangeText={setFormNotes} multiline numberOfLines={3} placeholderTextColor={colors.textMuted} />
+
+            <View style={styles.recurringRow}>
+              <View>
+                <Text style={styles.recurringLabel}>Recurring Task</Text>
+                <Text style={styles.recurringSubLabel}>Repeats on a schedule</Text>
               </View>
-            </>
-          )}
+              <Switch value={formRecurring} onValueChange={setFormRecurring} trackColor={{ true: colors.primary }} />
+            </View>
 
-          <Button title="Add Task" onPress={handleAdd} fullWidth size="lg" disabled={!formTitle.trim()} style={{ marginTop: 8 }} />
-          <Button title="Cancel" onPress={() => { resetForm(); setShowAddModal(false); }} variant="ghost" fullWidth style={{ marginTop: 8 }} />
-        </ScrollView>
+            {formRecurring && (
+              <>
+                <Text style={styles.modalLabel}>Interval</Text>
+                <View style={styles.intervalRow}>
+                  {INTERVALS.map((i) => (
+                    <Pressable accessibilityRole="button"
+                      key={i.value}
+                      onPress={() => setFormInterval(i.value)}
+                      style={[styles.intervalChip, formInterval === i.value && styles.intervalChipActive]}
+                    >
+                      <Text style={[styles.intervalChipLabel, formInterval === i.value && styles.intervalChipLabelActive]}>{i.label}</Text>
+                    </Pressable>
+                  ))}
+                </View>
+              </>
+            )}
+
+            <Button title="Add Task" onPress={handleAdd} fullWidth size="lg" disabled={!formTitle.trim()} style={{ marginTop: 8 }} />
+            <Button title="Cancel" onPress={() => { resetForm(); setShowAddModal(false); }} variant="ghost" fullWidth style={{ marginTop: 8 }} />
+          </ScrollView>
+        </KeyboardSafeView>
       </Modal>
     </View>
   );

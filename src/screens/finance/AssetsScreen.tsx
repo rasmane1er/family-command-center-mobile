@@ -43,6 +43,7 @@ const categoryColors: Record<string, string> = {
 };
 
 import { generateId } from '../../utils/generateId';
+import { KeyboardSafeView } from '../../components/common/KeyboardSafeView';
 
 export function AssetsScreen({ navigation }: any) {
   const insets = useSafeAreaInsets();
@@ -392,67 +393,69 @@ export function AssetsScreen({ navigation }: any) {
 
       {/* Add/Edit Asset Modal */}
       <Modal visible={showAddModal} transparent animationType="slide" onDismiss={() => setEditingAsset(null)}>
-        <View style={s.modalOverlay}>
-          <View style={s.modalSheet}>
-            <View style={s.modalHeader}>
-              <Text style={s.modalTitle}>{editingAsset ? 'Edit Asset' : 'Add Asset'}</Text>
-              <Pressable accessibilityRole="button" onPress={() => { setShowAddModal(false); setEditingAsset(null); setNewName(''); setNewValue(''); setNewPurchasePrice(''); setNewCategory('Electronics'); }}>
-                <Ionicons name="close" size={24} color={colors.text} />
+        <KeyboardSafeView>
+          <View style={s.modalOverlay}>
+            <View style={s.modalSheet}>
+              <View style={s.modalHeader}>
+                <Text style={s.modalTitle}>{editingAsset ? 'Edit Asset' : 'Add Asset'}</Text>
+                <Pressable accessibilityRole="button" onPress={() => { setShowAddModal(false); setEditingAsset(null); setNewName(''); setNewValue(''); setNewPurchasePrice(''); setNewCategory('Electronics'); }}>
+                  <Ionicons name="close" size={24} color={colors.text} />
+                </Pressable>
+              </View>
+
+              <Text style={s.modalLabel}>Asset Name</Text>
+              <TextInput accessibilityLabel="e.g. MacBook Pro, Dining Table"
+                style={s.modalInput}
+                value={newName}
+                onChangeText={setNewName}
+                placeholder="e.g. MacBook Pro, Dining Table"
+                placeholderTextColor={colors.textMuted}
+              />
+
+              <Text style={s.modalLabel}>Category</Text>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 16 }}>
+                {CATEGORIES.map((c) => (
+                  <Pressable accessibilityRole="button"
+                    key={c}
+                    onPress={() => setNewCategory(c)}
+                    style={[s.catChip, newCategory === c && { backgroundColor: categoryColors[c] ?? colors.primary, borderColor: categoryColors[c] ?? colors.primary }]}
+                  >
+                    <Ionicons name={(CATEGORY_ICONS[c] ?? 'cube') as any} size={14} color={newCategory === c ? '#fff' : colors.textSecondary} />
+                    <Text style={[s.catChipText, newCategory === c && { color: '#fff' }]}>{c}</Text>
+                  </Pressable>
+                ))}
+              </ScrollView>
+
+              <Text style={s.modalLabel}>Current Value ($)</Text>
+              <TextInput accessibilityLabel="0"
+                style={s.modalInput}
+                value={newValue}
+                onChangeText={setNewValue}
+                placeholder="0"
+                placeholderTextColor={colors.textMuted}
+                keyboardType="decimal-pad"
+              />
+
+              <Text style={s.modalLabel}>Purchase Price ($) — Optional</Text>
+              <TextInput accessibilityLabel="0"
+                style={s.modalInput}
+                value={newPurchasePrice}
+                onChangeText={setNewPurchasePrice}
+                placeholder="0"
+                placeholderTextColor={colors.textMuted}
+                keyboardType="decimal-pad"
+              />
+
+              <Pressable accessibilityRole="button"
+                onPress={handleAddAsset}
+                style={[s.modalSubmit, (!newName.trim() || !newValue) && s.modalSubmitDisabled]}
+              >
+                <Ionicons name={editingAsset ? 'checkmark-circle' : 'add-circle'} size={18} color="#fff" />
+                <Text style={s.modalSubmitText}>{editingAsset ? 'Save Changes' : 'Add Asset'}</Text>
               </Pressable>
             </View>
-
-            <Text style={s.modalLabel}>Asset Name</Text>
-            <TextInput accessibilityLabel="e.g. MacBook Pro, Dining Table"
-              style={s.modalInput}
-              value={newName}
-              onChangeText={setNewName}
-              placeholder="e.g. MacBook Pro, Dining Table"
-              placeholderTextColor={colors.textMuted}
-            />
-
-            <Text style={s.modalLabel}>Category</Text>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 16 }}>
-              {CATEGORIES.map((c) => (
-                <Pressable accessibilityRole="button"
-                  key={c}
-                  onPress={() => setNewCategory(c)}
-                  style={[s.catChip, newCategory === c && { backgroundColor: categoryColors[c] ?? colors.primary, borderColor: categoryColors[c] ?? colors.primary }]}
-                >
-                  <Ionicons name={(CATEGORY_ICONS[c] ?? 'cube') as any} size={14} color={newCategory === c ? '#fff' : colors.textSecondary} />
-                  <Text style={[s.catChipText, newCategory === c && { color: '#fff' }]}>{c}</Text>
-                </Pressable>
-              ))}
-            </ScrollView>
-
-            <Text style={s.modalLabel}>Current Value ($)</Text>
-            <TextInput accessibilityLabel="0"
-              style={s.modalInput}
-              value={newValue}
-              onChangeText={setNewValue}
-              placeholder="0"
-              placeholderTextColor={colors.textMuted}
-              keyboardType="decimal-pad"
-            />
-
-            <Text style={s.modalLabel}>Purchase Price ($) — Optional</Text>
-            <TextInput accessibilityLabel="0"
-              style={s.modalInput}
-              value={newPurchasePrice}
-              onChangeText={setNewPurchasePrice}
-              placeholder="0"
-              placeholderTextColor={colors.textMuted}
-              keyboardType="decimal-pad"
-            />
-
-            <Pressable accessibilityRole="button"
-              onPress={handleAddAsset}
-              style={[s.modalSubmit, (!newName.trim() || !newValue) && s.modalSubmitDisabled]}
-            >
-              <Ionicons name={editingAsset ? 'checkmark-circle' : 'add-circle'} size={18} color="#fff" />
-              <Text style={s.modalSubmitText}>{editingAsset ? 'Save Changes' : 'Add Asset'}</Text>
-            </Pressable>
           </View>
-        </View>
+        </KeyboardSafeView>
       </Modal>
     </View>
   );

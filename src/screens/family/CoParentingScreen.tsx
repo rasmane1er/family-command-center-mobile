@@ -295,7 +295,7 @@ const styles = StyleSheet.create({
   headerTitle: { flex: 1, fontSize: 18, fontWeight: '800', color: '#fff' },
   addBtn: { width: 38, height: 38, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.15)', alignItems: 'center', justifyContent: 'center' },
   headerSubtitle: { fontSize: 12, color: 'rgba(255,255,255,0.65)' },
-  content: { padding: 16 },
+  content: { padding: 16, paddingBottom: 100 },
   sectionTitle: { fontSize: 13, fontWeight: '800', color: colors.textSecondary, textTransform: 'uppercase', marginBottom: 10 },
   emptyDesc: { fontSize: 13, color: colors.textMuted, lineHeight: 18 },
   grantCard: { marginBottom: 10, borderRadius: 14 },

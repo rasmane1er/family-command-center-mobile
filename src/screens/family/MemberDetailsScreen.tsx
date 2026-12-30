@@ -530,7 +530,7 @@ const styles = StyleSheet.create({
   statLabel: { fontSize: 9.5, fontWeight: '600', color: 'rgba(255,255,255,0.7)', textTransform: 'uppercase', letterSpacing: 0.5 },
   statusDot: { width: 8, height: 8, borderRadius: 4 },
 
-  content: { paddingBottom: 0 },
+  content: { paddingBottom: 100 },
   sheet: {
     backgroundColor: colors.background,
     borderTopLeftRadius: 28,

@@ -18,6 +18,7 @@ import { CollapsibleHeader } from '../../components/common/CollapsibleHeader';
 import { useTranslation } from 'react-i18next';
 
 import { generateId } from '../../utils/generateId';
+import { KeyboardSafeView } from '../../components/common/KeyboardSafeView';
 const LISTING_CATEGORIES: ListingCategory[] = ['chores', 'skills', 'items', 'favors', 'lessons'];
 const LISTING_ICONS: Record<ListingCategory, string> = {
   chores: 'home',
@@ -330,35 +331,37 @@ export function MarketplaceScreen({ navigation }: any) {
       </CollapsibleHeader>
 
       <Modal visible={showModal} animationType="slide" presentationStyle="pageSheet">
-        <ScrollView style={styles.modal} contentContainerStyle={{ paddingBottom: 40 }}>
-          <View style={styles.modalHandle} />
-          <Text style={styles.modalTitle}>Post to Marketplace</Text>
+        <KeyboardSafeView>
+          <ScrollView style={styles.modal} contentContainerStyle={{ paddingBottom: 40 }}>
+            <View style={styles.modalHandle} />
+            <Text style={styles.modalTitle}>Post to Marketplace</Text>
 
-          <Text style={styles.modalLabel}>Category</Text>
-          <View style={styles.catGrid}>
-            {LISTING_CATEGORIES.map((cat) => {
-              const cfg = CATEGORY_CONFIG[cat];
-              return (
-                <Pressable accessibilityRole="button" key={cat} onPress={() => setNewCategory(cat)} style={[styles.catChip, newCategory === cat && { backgroundColor: cfg.color, borderColor: cfg.color }]}>
-                  <Ionicons name={cfg.icon as any} size={14} color={newCategory === cat ? '#fff' : cfg.color} />
-                  <Text style={[styles.catChipText, newCategory === cat && { color: '#fff' }]}>{cat.charAt(0).toUpperCase() + cat.slice(1)}</Text>
-                </Pressable>
-              );
-            })}
-          </View>
+            <Text style={styles.modalLabel}>Category</Text>
+            <View style={styles.catGrid}>
+              {LISTING_CATEGORIES.map((cat) => {
+                const cfg = CATEGORY_CONFIG[cat];
+                return (
+                  <Pressable accessibilityRole="button" key={cat} onPress={() => setNewCategory(cat)} style={[styles.catChip, newCategory === cat && { backgroundColor: cfg.color, borderColor: cfg.color }]}>
+                    <Ionicons name={cfg.icon as any} size={14} color={newCategory === cat ? '#fff' : cfg.color} />
+                    <Text style={[styles.catChipText, newCategory === cat && { color: '#fff' }]}>{cat.charAt(0).toUpperCase() + cat.slice(1)}</Text>
+                  </Pressable>
+                );
+              })}
+            </View>
 
-          <Text style={styles.modalLabel}>Title</Text>
-          <TextInput accessibilityLabel="What needs to be done?" style={styles.modalInput} value={newTitle} onChangeText={setNewTitle} placeholder="What needs to be done?" placeholderTextColor={colors.textMuted} />
+            <Text style={styles.modalLabel}>Title</Text>
+            <TextInput accessibilityLabel="What needs to be done?" style={styles.modalInput} value={newTitle} onChangeText={setNewTitle} placeholder="What needs to be done?" placeholderTextColor={colors.textMuted} />
 
-          <Text style={styles.modalLabel}>Description</Text>
-          <TextInput accessibilityLabel="Add details about this task..." style={[styles.modalInput, styles.modalTextarea]} value={newDesc} onChangeText={setNewDesc} placeholder="Add details about this task..." placeholderTextColor={colors.textMuted} multiline numberOfLines={3} />
+            <Text style={styles.modalLabel}>Description</Text>
+            <TextInput accessibilityLabel="Add details about this task..." style={[styles.modalInput, styles.modalTextarea]} value={newDesc} onChangeText={setNewDesc} placeholder="Add details about this task..." placeholderTextColor={colors.textMuted} multiline numberOfLines={3} />
 
-          <Text style={styles.modalLabel}>Points Value ({MIN_POINTS}–{MAX_POINTS})</Text>
-          <TextInput accessibilityLabel="50" style={styles.modalInput} value={newPoints} onChangeText={setNewPoints} placeholder="50" placeholderTextColor={colors.textMuted} keyboardType="numeric" />
+            <Text style={styles.modalLabel}>Points Value ({MIN_POINTS}–{MAX_POINTS})</Text>
+            <TextInput accessibilityLabel="50" style={styles.modalInput} value={newPoints} onChangeText={setNewPoints} placeholder="50" placeholderTextColor={colors.textMuted} keyboardType="numeric" />
 
-          <Button title="Post Task" onPress={handlePost} />
-          <Button title="Cancel" onPress={() => setShowModal(false)} variant="ghost" style={{ marginTop: 8 }} />
-        </ScrollView>
+            <Button title="Post Task" onPress={handlePost} />
+            <Button title="Cancel" onPress={() => setShowModal(false)} variant="ghost" style={{ marginTop: 8 }} />
+          </ScrollView>
+        </KeyboardSafeView>
       </Modal>
     </View>
   );

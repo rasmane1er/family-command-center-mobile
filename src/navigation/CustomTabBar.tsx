@@ -21,6 +21,7 @@ import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { getFocusedRouteNameFromRoute, StackActions } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '../theme/ThemeContext';
+import { useKeyboardOpen } from '../hooks/useKeyboardOpen';
 const { width: _w } = Dimensions.get('window');
 
 const TAB_META: Record<string, {
@@ -91,17 +92,18 @@ function TabItem({
   );
 }
 
-const HIDDEN_SCREENS = new Set(['ReceiptScanner', 'EnterPairingCode', 'RegisterChildDevice', 'ScanItem', 'GuardianChat', 'BlockedSites', 'WebProtection', 'LocationHistory', 'RecipeCookMode']);
+export const HIDDEN_SCREENS = new Set(['ReceiptScanner', 'EnterPairingCode', 'RegisterChildDevice', 'ScanItem', 'GuardianChat', 'BlockedSites', 'WebProtection', 'LocationHistory', 'RecipeCookMode']);
 
 export function CustomTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
   const { colors, isDark } = useTheme();
+  const keyboardOpen = useKeyboardOpen();
 
   // Hide tab bar for specific full-screen nested routes
   // This also sees a screen opened straight from a notification on a tab that had not
   // been visited yet, where the tab has no nested state of its own to read.
   const activeNestedRoute = getFocusedRouteNameFromRoute(state.routes[state.index]);
-  if (activeNestedRoute && HIDDEN_SCREENS.has(activeNestedRoute)) return null;
+  if (keyboardOpen || (activeNestedRoute && HIDDEN_SCREENS.has(activeNestedRoute))) return null;
 
   return (
     <View style={[s.container, { bottom: (insets.bottom || 12) + 10 }]}>

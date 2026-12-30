@@ -24,6 +24,7 @@ import { useFamilyStore } from '../../store/useFamilyStore';
 import { useAuthStore } from '../../store/useAuthStore';
 import { useNavigation } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
+import { KeyboardSafeView } from '../../components/common/KeyboardSafeView';
 
 const WORKOUT_CONFIG: Record<WorkoutType, { icon: string; color: string; labelKey: string }> = {
   cardio:   { icon: 'flame',       color: '#E74C3C', labelKey: 'typeCardio' },
@@ -355,157 +356,159 @@ export function WorkoutTrackerScreen({ navigation: navProp }: any) {
 
       {/* Add Workout Modal */}
       <Modal visible={showModal} animationType="slide" presentationStyle="pageSheet">
-        <View style={s.modalContainer}>
-          <View style={s.modalHeader}>
-            <Text style={s.modalTitle}>{t('health.screens.workoutTracker.logWorkoutTitle')}</Text>
-            <Pressable accessibilityRole="button" onPress={() => setShowModal(false)}>
-              <Ionicons name="close" size={24} color={colors.text} />
-            </Pressable>
-          </View>
-          <ScrollView contentContainerStyle={s.modalContent}>
-            <Text style={s.fieldLabel}>{t('health.screens.workoutTracker.familyMemberLabel')}</Text>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.modalMemberScroll}>
-              {members.map((m) => (
-                <Pressable accessibilityRole="button"
-                  key={m.id}
-                  onPress={() => setModalMemberId(m.id)}
-                  style={[
-                    s.modalMemberChip,
-                    modalMemberId === m.id && {
-                      backgroundColor: m.avatarColor + '30',
-                      borderColor: m.avatarColor,
-                    },
-                  ]}
-                >
-                  <View style={[s.memberDot, { backgroundColor: m.avatarColor }]} />
-                  <Text
-                    style={[
-                      s.modalMemberName,
-                      modalMemberId === m.id && { color: m.avatarColor },
-                    ]}
-                  >
-                    {m.name.split(' ')[0]}
-                  </Text>
-                </Pressable>
-              ))}
-            </ScrollView>
-
-            <Text style={s.fieldLabel}>{t('health.screens.workoutTracker.workoutTypeLabel')}</Text>
-            <View style={s.typeGrid}>
-              {WORKOUT_TYPES.map((type) => {
-                const wc = WORKOUT_CONFIG[type];
-                const isActive = type === modalType;
-                return (
-                  <Pressable accessibilityRole="button"
-                    key={type}
-                    onPress={() => setModalType(type)}
-                    style={[
-                      s.typeChip,
-                      isActive && { backgroundColor: wc.color + '25', borderColor: wc.color },
-                    ]}
-                  >
-                    <Ionicons name={wc.icon as any} size={18} color={isActive ? wc.color : colors.textMuted} />
-                    <Text style={[s.typeChipLabel, isActive && { color: wc.color }]}>
-                      {t(`health.screens.workoutTracker.${wc.labelKey}`)}
-                    </Text>
-                  </Pressable>
-                );
-              })}
+        <KeyboardSafeView>
+          <View style={s.modalContainer}>
+            <View style={s.modalHeader}>
+              <Text style={s.modalTitle}>{t('health.screens.workoutTracker.logWorkoutTitle')}</Text>
+              <Pressable accessibilityRole="button" onPress={() => setShowModal(false)}>
+                <Ionicons name="close" size={24} color={colors.text} />
+              </Pressable>
             </View>
-
-            <Text style={s.fieldLabel}>{t('health.screens.workoutTracker.titleLabel')}</Text>
-            <TextInput accessibilityLabel={t('health.screens.workoutTracker.titlePlaceholder')}
-              style={s.textInput}
-              value={modalTitle}
-              onChangeText={setModalTitle}
-              placeholder={t('health.screens.workoutTracker.titlePlaceholder')}
-              placeholderTextColor={colors.textMuted}
-            />
-
-            <Text style={s.fieldLabel}>{t('health.screens.workoutTracker.dateLabel')}</Text>
-            <TextInput accessibilityLabel={t('health.screens.workoutTracker.datePlaceholder')}
-              style={s.textInput}
-              value={modalDate}
-              onChangeText={setModalDate}
-              placeholder={t('health.screens.workoutTracker.datePlaceholder')}
-              placeholderTextColor={colors.textMuted}
-            />
-
-            <Text style={s.fieldLabel}>{t('health.screens.workoutTracker.durationLabel')}</Text>
-            <TextInput accessibilityLabel={t('health.screens.workoutTracker.durationPlaceholder')}
-              style={s.textInput}
-              value={modalDuration}
-              onChangeText={setModalDuration}
-              placeholder={t('health.screens.workoutTracker.durationPlaceholder')}
-              placeholderTextColor={colors.textMuted}
-              keyboardType="numeric"
-            />
-
-            <Text style={s.fieldLabel}>{t('health.screens.workoutTracker.caloriesLabel')}</Text>
-            <TextInput accessibilityLabel={t('health.screens.workoutTracker.caloriesPlaceholder')}
-              style={s.textInput}
-              value={modalCalories}
-              onChangeText={setModalCalories}
-              placeholder={t('health.screens.workoutTracker.caloriesPlaceholder')}
-              placeholderTextColor={colors.textMuted}
-              keyboardType="numeric"
-            />
-
-            <Text style={s.fieldLabel}>{t('health.screens.workoutTracker.distanceLabel')}</Text>
-            <View style={s.distanceRow}>
-              <TextInput accessibilityLabel={t('health.screens.workoutTracker.distancePlaceholder')}
-                style={[s.textInput, { flex: 1, marginRight: 10 }]}
-                value={modalDistance}
-                onChangeText={setModalDistance}
-                placeholder={t('health.screens.workoutTracker.distancePlaceholder')}
-                placeholderTextColor={colors.textMuted}
-                keyboardType="decimal-pad"
-              />
-              <View style={s.unitToggle}>
-                {(['miles', 'km'] as const).map((unit) => (
+            <ScrollView contentContainerStyle={s.modalContent}>
+              <Text style={s.fieldLabel}>{t('health.screens.workoutTracker.familyMemberLabel')}</Text>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.modalMemberScroll}>
+                {members.map((m) => (
                   <Pressable accessibilityRole="button"
-                    key={unit}
-                    onPress={() => setModalDistUnit(unit)}
+                    key={m.id}
+                    onPress={() => setModalMemberId(m.id)}
                     style={[
-                      s.unitBtn,
-                      modalDistUnit === unit && s.unitBtnActive,
+                      s.modalMemberChip,
+                      modalMemberId === m.id && {
+                        backgroundColor: m.avatarColor + '30',
+                        borderColor: m.avatarColor,
+                      },
                     ]}
                   >
+                    <View style={[s.memberDot, { backgroundColor: m.avatarColor }]} />
                     <Text
                       style={[
-                        s.unitBtnText,
-                        modalDistUnit === unit && s.unitBtnTextActive,
+                        s.modalMemberName,
+                        modalMemberId === m.id && { color: m.avatarColor },
                       ]}
                     >
-                      {unit === 'miles' ? t('health.screens.workoutTracker.unitMiles') : t('health.screens.workoutTracker.unitKm')}
+                      {m.name.split(' ')[0]}
                     </Text>
                   </Pressable>
                 ))}
+              </ScrollView>
+
+              <Text style={s.fieldLabel}>{t('health.screens.workoutTracker.workoutTypeLabel')}</Text>
+              <View style={s.typeGrid}>
+                {WORKOUT_TYPES.map((type) => {
+                  const wc = WORKOUT_CONFIG[type];
+                  const isActive = type === modalType;
+                  return (
+                    <Pressable accessibilityRole="button"
+                      key={type}
+                      onPress={() => setModalType(type)}
+                      style={[
+                        s.typeChip,
+                        isActive && { backgroundColor: wc.color + '25', borderColor: wc.color },
+                      ]}
+                    >
+                      <Ionicons name={wc.icon as any} size={18} color={isActive ? wc.color : colors.textMuted} />
+                      <Text style={[s.typeChipLabel, isActive && { color: wc.color }]}>
+                        {t(`health.screens.workoutTracker.${wc.labelKey}`)}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
               </View>
-            </View>
 
-            <Text style={s.fieldLabel}>{t('health.screens.workoutTracker.notesLabel')}</Text>
-            <TextInput accessibilityLabel={t('health.screens.workoutTracker.notesPlaceholder')}
-              style={[s.textInput, s.textInputMultiline]}
-              value={modalNotes}
-              onChangeText={setModalNotes}
-              placeholder={t('health.screens.workoutTracker.notesPlaceholder')}
-              placeholderTextColor={colors.textMuted}
-              multiline
-              numberOfLines={3}
-            />
+              <Text style={s.fieldLabel}>{t('health.screens.workoutTracker.titleLabel')}</Text>
+              <TextInput accessibilityLabel={t('health.screens.workoutTracker.titlePlaceholder')}
+                style={s.textInput}
+                value={modalTitle}
+                onChangeText={setModalTitle}
+                placeholder={t('health.screens.workoutTracker.titlePlaceholder')}
+                placeholderTextColor={colors.textMuted}
+              />
 
-            <Pressable accessibilityRole="button" style={s.saveBtn} onPress={handleAddWorkout}>
-              <LinearGradient
-                colors={['#BF360C', '#E64A19']}
-                style={s.saveBtnGradient}
-              >
-                <Ionicons name="flame" size={18} color="#fff" />
-                <Text style={s.saveBtnText}>{t('health.screens.workoutTracker.saveWorkout')}</Text>
-              </LinearGradient>
-            </Pressable>
-          </ScrollView>
-        </View>
+              <Text style={s.fieldLabel}>{t('health.screens.workoutTracker.dateLabel')}</Text>
+              <TextInput accessibilityLabel={t('health.screens.workoutTracker.datePlaceholder')}
+                style={s.textInput}
+                value={modalDate}
+                onChangeText={setModalDate}
+                placeholder={t('health.screens.workoutTracker.datePlaceholder')}
+                placeholderTextColor={colors.textMuted}
+              />
+
+              <Text style={s.fieldLabel}>{t('health.screens.workoutTracker.durationLabel')}</Text>
+              <TextInput accessibilityLabel={t('health.screens.workoutTracker.durationPlaceholder')}
+                style={s.textInput}
+                value={modalDuration}
+                onChangeText={setModalDuration}
+                placeholder={t('health.screens.workoutTracker.durationPlaceholder')}
+                placeholderTextColor={colors.textMuted}
+                keyboardType="numeric"
+              />
+
+              <Text style={s.fieldLabel}>{t('health.screens.workoutTracker.caloriesLabel')}</Text>
+              <TextInput accessibilityLabel={t('health.screens.workoutTracker.caloriesPlaceholder')}
+                style={s.textInput}
+                value={modalCalories}
+                onChangeText={setModalCalories}
+                placeholder={t('health.screens.workoutTracker.caloriesPlaceholder')}
+                placeholderTextColor={colors.textMuted}
+                keyboardType="numeric"
+              />
+
+              <Text style={s.fieldLabel}>{t('health.screens.workoutTracker.distanceLabel')}</Text>
+              <View style={s.distanceRow}>
+                <TextInput accessibilityLabel={t('health.screens.workoutTracker.distancePlaceholder')}
+                  style={[s.textInput, { flex: 1, marginRight: 10 }]}
+                  value={modalDistance}
+                  onChangeText={setModalDistance}
+                  placeholder={t('health.screens.workoutTracker.distancePlaceholder')}
+                  placeholderTextColor={colors.textMuted}
+                  keyboardType="decimal-pad"
+                />
+                <View style={s.unitToggle}>
+                  {(['miles', 'km'] as const).map((unit) => (
+                    <Pressable accessibilityRole="button"
+                      key={unit}
+                      onPress={() => setModalDistUnit(unit)}
+                      style={[
+                        s.unitBtn,
+                        modalDistUnit === unit && s.unitBtnActive,
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          s.unitBtnText,
+                          modalDistUnit === unit && s.unitBtnTextActive,
+                        ]}
+                      >
+                        {unit === 'miles' ? t('health.screens.workoutTracker.unitMiles') : t('health.screens.workoutTracker.unitKm')}
+                      </Text>
+                    </Pressable>
+                  ))}
+                </View>
+              </View>
+
+              <Text style={s.fieldLabel}>{t('health.screens.workoutTracker.notesLabel')}</Text>
+              <TextInput accessibilityLabel={t('health.screens.workoutTracker.notesPlaceholder')}
+                style={[s.textInput, s.textInputMultiline]}
+                value={modalNotes}
+                onChangeText={setModalNotes}
+                placeholder={t('health.screens.workoutTracker.notesPlaceholder')}
+                placeholderTextColor={colors.textMuted}
+                multiline
+                numberOfLines={3}
+              />
+
+              <Pressable accessibilityRole="button" style={s.saveBtn} onPress={handleAddWorkout}>
+                <LinearGradient
+                  colors={['#BF360C', '#E64A19']}
+                  style={s.saveBtnGradient}
+                >
+                  <Ionicons name="flame" size={18} color="#fff" />
+                  <Text style={s.saveBtnText}>{t('health.screens.workoutTracker.saveWorkout')}</Text>
+                </LinearGradient>
+              </Pressable>
+            </ScrollView>
+          </View>
+        </KeyboardSafeView>
       </Modal>
     </View>
   );

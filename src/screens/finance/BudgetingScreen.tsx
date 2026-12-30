@@ -53,6 +53,7 @@ const PRESET_ICONS = [
 ];
 
 import { generateId } from '../../utils/generateId';
+import { KeyboardSafeView } from '../../components/common/KeyboardSafeView';
 
 export function BudgetingScreen({ navigation, route }: any) {
   const { t } = useTranslation('finance');
@@ -352,109 +353,111 @@ export function BudgetingScreen({ navigation, route }: any) {
 
       {/* Add Budget Modal */}
       <Modal visible={showAddModal} transparent animationType="slide">
-        <View style={s.modalOverlay}>
-          <ScrollView style={s.modalSheet} contentContainerStyle={{ paddingBottom: 40 }}>
-            <View style={s.modalHeader}>
-              <Text style={s.modalTitle}>{editingBudget ? 'Edit Budget' : 'Add Budget Category'}</Text>
-              <Pressable accessibilityRole="button" onPress={() => { setEditingBudget(null); setShowAddModal(false); }}>
-                <Ionicons name="close" size={24} color={colors.text} />
-              </Pressable>
-            </View>
-
-            {/* Suggested Budgets */}
-            {suggestions.length > 0 && !editingBudget && (
-              <View style={s.suggestionsContainer}>
-                <Text style={s.suggestionsLabel}>
-                  <Ionicons name="analytics" size={13} color="#27AE60" /> Suggested Budgets
-                </Text>
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 8 }}>
-                  {suggestions.slice(0, 8).map((sg) => {
-                    const existingBudget = budgets.find(
-                      (b) => b.category.toLowerCase() === plaidCatToDisplay(sg.category).toLowerCase(),
-                    );
-                    const isOverBudget = existingBudget && sg.monthlyAverage > existingBudget.monthlyLimit;
-                    return (
-                      <View key={sg.category} style={[s.suggestionChip, isOverBudget && s.suggestionChipOver]}>
-                        <Pressable accessibilityRole="button"
-                          style={s.suggestionChipDismiss}
-                          onPress={() => dismissSuggestion(sg.category)}
-                          hitSlop={8}
-                        >
-                          <Ionicons name="close" size={12} color={colors.textMuted} />
-                        </Pressable>
-                        <Pressable accessibilityRole="button" onPress={() => applySuggestion(sg)}>
-                          <Text style={[s.suggestionChipName, isOverBudget && s.suggestionChipNameOver]}>
-                            {plaidCatToDisplay(sg.category)}
-                          </Text>
-                          <Text style={[s.suggestionChipAmount, isOverBudget && s.suggestionChipAmountOver]}>
-                            avg ${sg.monthlyAverage.toFixed(0)}/mo
-                          </Text>
-                          <Text style={s.suggestionChipRange}>
-                            ${sg.monthlyMin.toFixed(0)}–${sg.monthlyMax.toFixed(0)}
-                          </Text>
-                        </Pressable>
-                      </View>
-                    );
-                  })}
-                </ScrollView>
+        <KeyboardSafeView>
+          <View style={s.modalOverlay}>
+            <ScrollView style={s.modalSheet} contentContainerStyle={{ paddingBottom: 40 }}>
+              <View style={s.modalHeader}>
+                <Text style={s.modalTitle}>{editingBudget ? 'Edit Budget' : 'Add Budget Category'}</Text>
+                <Pressable accessibilityRole="button" onPress={() => { setEditingBudget(null); setShowAddModal(false); }}>
+                  <Ionicons name="close" size={24} color={colors.text} />
+                </Pressable>
               </View>
-            )}
 
-            <Text style={s.modalLabel}>Category Name</Text>
-            <TextInput accessibilityLabel="e.g. Dining Out"
-              style={s.modalInput}
-              value={newCategory}
-              onChangeText={setNewCategory}
-              placeholder="e.g. Dining Out"
-              placeholderTextColor={colors.textMuted}
-            />
+              {/* Suggested Budgets */}
+              {suggestions.length > 0 && !editingBudget && (
+                <View style={s.suggestionsContainer}>
+                  <Text style={s.suggestionsLabel}>
+                    <Ionicons name="analytics" size={13} color="#27AE60" /> Suggested Budgets
+                  </Text>
+                  <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 8 }}>
+                    {suggestions.slice(0, 8).map((sg) => {
+                      const existingBudget = budgets.find(
+                        (b) => b.category.toLowerCase() === plaidCatToDisplay(sg.category).toLowerCase(),
+                      );
+                      const isOverBudget = existingBudget && sg.monthlyAverage > existingBudget.monthlyLimit;
+                      return (
+                        <View key={sg.category} style={[s.suggestionChip, isOverBudget && s.suggestionChipOver]}>
+                          <Pressable accessibilityRole="button"
+                            style={s.suggestionChipDismiss}
+                            onPress={() => dismissSuggestion(sg.category)}
+                            hitSlop={8}
+                          >
+                            <Ionicons name="close" size={12} color={colors.textMuted} />
+                          </Pressable>
+                          <Pressable accessibilityRole="button" onPress={() => applySuggestion(sg)}>
+                            <Text style={[s.suggestionChipName, isOverBudget && s.suggestionChipNameOver]}>
+                              {plaidCatToDisplay(sg.category)}
+                            </Text>
+                            <Text style={[s.suggestionChipAmount, isOverBudget && s.suggestionChipAmountOver]}>
+                              avg ${sg.monthlyAverage.toFixed(0)}/mo
+                            </Text>
+                            <Text style={s.suggestionChipRange}>
+                              ${sg.monthlyMin.toFixed(0)}–${sg.monthlyMax.toFixed(0)}
+                            </Text>
+                          </Pressable>
+                        </View>
+                      );
+                    })}
+                  </ScrollView>
+                </View>
+              )}
 
-            <Text style={s.modalLabel}>Monthly Limit ($)</Text>
-            <TextInput accessibilityLabel="0"
-              style={s.modalInput}
-              value={newLimit}
-              onChangeText={setNewLimit}
-              placeholder="0"
-              placeholderTextColor={colors.textMuted}
-              keyboardType="decimal-pad"
-            />
+              <Text style={s.modalLabel}>Category Name</Text>
+              <TextInput accessibilityLabel="e.g. Dining Out"
+                style={s.modalInput}
+                value={newCategory}
+                onChangeText={setNewCategory}
+                placeholder="e.g. Dining Out"
+                placeholderTextColor={colors.textMuted}
+              />
 
-            <Text style={s.modalLabel}>Icon</Text>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 16 }}>
-              {PRESET_ICONS.map((pi) => (
-                <Pressable accessibilityRole="button"
-                  key={pi.icon}
-                  onPress={() => setNewIcon(pi.icon)}
-                  style={[s.iconChip, newIcon === pi.icon && { backgroundColor: newColor, borderColor: newColor }]}
-                >
-                  <Ionicons name={pi.icon as any} size={18} color={newIcon === pi.icon ? '#fff' : colors.textSecondary} />
-                  <Text style={[s.iconChipText, newIcon === pi.icon && { color: '#fff' }]}>{pi.label}</Text>
-                </Pressable>
-              ))}
+              <Text style={s.modalLabel}>Monthly Limit ($)</Text>
+              <TextInput accessibilityLabel="0"
+                style={s.modalInput}
+                value={newLimit}
+                onChangeText={setNewLimit}
+                placeholder="0"
+                placeholderTextColor={colors.textMuted}
+                keyboardType="decimal-pad"
+              />
+
+              <Text style={s.modalLabel}>Icon</Text>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 16 }}>
+                {PRESET_ICONS.map((pi) => (
+                  <Pressable accessibilityRole="button"
+                    key={pi.icon}
+                    onPress={() => setNewIcon(pi.icon)}
+                    style={[s.iconChip, newIcon === pi.icon && { backgroundColor: newColor, borderColor: newColor }]}
+                  >
+                    <Ionicons name={pi.icon as any} size={18} color={newIcon === pi.icon ? '#fff' : colors.textSecondary} />
+                    <Text style={[s.iconChipText, newIcon === pi.icon && { color: '#fff' }]}>{pi.label}</Text>
+                  </Pressable>
+                ))}
+              </ScrollView>
+
+              <Text style={s.modalLabel}>Color</Text>
+              <View style={s.colorRow}>
+                {PRESET_COLORS.map((c) => (
+                  <Pressable accessibilityRole="button"
+                    key={c}
+                    onPress={() => setNewColor(c)}
+                    style={[s.colorSwatch, { backgroundColor: c }, newColor === c && s.colorSwatchActive]}
+                  >
+                    {newColor === c && <Ionicons name="checkmark" size={14} color="#fff" />}
+                  </Pressable>
+                ))}
+              </View>
+
+              <Pressable accessibilityRole="button"
+                onPress={handleAddBudget}
+                style={[s.modalSubmit, { backgroundColor: newColor }, (!newCategory.trim() || !newLimit) && s.modalSubmitDisabled]}
+              >
+                <Ionicons name={editingBudget ? 'checkmark-circle' : 'add-circle'} size={18} color="#fff" />
+                <Text style={s.modalSubmitText}>{editingBudget ? 'Save Changes' : 'Add Budget'}</Text>
+              </Pressable>
             </ScrollView>
-
-            <Text style={s.modalLabel}>Color</Text>
-            <View style={s.colorRow}>
-              {PRESET_COLORS.map((c) => (
-                <Pressable accessibilityRole="button"
-                  key={c}
-                  onPress={() => setNewColor(c)}
-                  style={[s.colorSwatch, { backgroundColor: c }, newColor === c && s.colorSwatchActive]}
-                >
-                  {newColor === c && <Ionicons name="checkmark" size={14} color="#fff" />}
-                </Pressable>
-              ))}
-            </View>
-
-            <Pressable accessibilityRole="button"
-              onPress={handleAddBudget}
-              style={[s.modalSubmit, { backgroundColor: newColor }, (!newCategory.trim() || !newLimit) && s.modalSubmitDisabled]}
-            >
-              <Ionicons name={editingBudget ? 'checkmark-circle' : 'add-circle'} size={18} color="#fff" />
-              <Text style={s.modalSubmitText}>{editingBudget ? 'Save Changes' : 'Add Budget'}</Text>
-            </Pressable>
-          </ScrollView>
-        </View>
+          </View>
+        </KeyboardSafeView>
       </Modal>
     </View>
   );

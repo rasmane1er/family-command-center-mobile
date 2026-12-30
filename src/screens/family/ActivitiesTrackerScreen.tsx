@@ -30,6 +30,7 @@ import { useFamilyStore } from '../../store/useFamilyStore';
 import { CollapsibleHeader } from '../../components/common/CollapsibleHeader';
 import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '../../store/useAuthStore';
+import { KeyboardSafeView } from '../../components/common/KeyboardSafeView';
 
 const ALL_DAYS: DayOfWeek[] = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
@@ -473,146 +474,148 @@ export function ActivitiesTrackerScreen({ navigation }: any) {
         presentationStyle="pageSheet"
         onRequestClose={() => setShowAddModal(false)}
       >
-        <ScrollView style={styles.modal} contentContainerStyle={{ paddingBottom: 60 }}>
-          <View style={styles.modalHandle} />
-          <Text style={styles.modalTitle}>{t('activities.addActivity')}</Text>
+        <KeyboardSafeView>
+          <ScrollView style={styles.modal} contentContainerStyle={{ paddingBottom: 60 }}>
+            <View style={styles.modalHandle} />
+            <Text style={styles.modalTitle}>{t('activities.addActivity')}</Text>
 
-          <Text style={styles.modalLabel}>Member</Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 16 }}>
-            {members.map((m) => (
-              <Pressable accessibilityRole="button"
-                key={m.id}
-                onPress={() => setModalMemberId(m.id)}
-                style={[styles.memberChip, modalMemberId === m.id && styles.memberChipActive]}
-              >
-                <Avatar name={m.name} color={m.avatarColor} size={26} />
-                <Text style={styles.memberChipText}>{m.name.split(' ')[0]}</Text>
-              </Pressable>
-            ))}
+            <Text style={styles.modalLabel}>Member</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 16 }}>
+              {members.map((m) => (
+                <Pressable accessibilityRole="button"
+                  key={m.id}
+                  onPress={() => setModalMemberId(m.id)}
+                  style={[styles.memberChip, modalMemberId === m.id && styles.memberChipActive]}
+                >
+                  <Avatar name={m.name} color={m.avatarColor} size={26} />
+                  <Text style={styles.memberChipText}>{m.name.split(' ')[0]}</Text>
+                </Pressable>
+              ))}
+            </ScrollView>
+
+            <Text style={styles.modalLabel}>Activity Name</Text>
+            <TextInput accessibilityLabel="e.g. Soccer, Piano Lessons..."
+              style={styles.modalInput}
+              placeholder="e.g. Soccer, Piano Lessons..."
+              value={modalName}
+              onChangeText={setModalName}
+              placeholderTextColor={colors.textMuted}
+            />
+
+            <Text style={styles.modalLabel}>Type</Text>
+            <View style={styles.typeGrid}>
+              {ACTIVITY_TYPES.map((t) => (
+                <Pressable accessibilityRole="button"
+                  key={t.type}
+                  onPress={() => { setModalType(t.type); setModalIcon(t.icon); }}
+                  style={[styles.typeChip, modalType === t.type && styles.typeChipActive]}
+                >
+                  <Ionicons name={t.icon as any} size={18} color={modalType === t.type ? '#00897B' : colors.textMuted} />
+                  <Text style={[styles.typeChipText, modalType === t.type && styles.typeChipTextActive]}>
+                    {t.label}
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
+
+            <Text style={styles.modalLabel}>Color</Text>
+            <View style={styles.colorRow}>
+              {ACTIVITY_COLORS.map((c) => (
+                <Pressable accessibilityRole="button"
+                  key={c}
+                  onPress={() => setModalColor(c)}
+                  style={[styles.colorSwatch, { backgroundColor: c }, modalColor === c && styles.colorSwatchSelected]}
+                />
+              ))}
+            </View>
+
+            <Text style={styles.modalLabel}>Schedule Days</Text>
+            <View style={styles.daysRow}>
+              {ALL_DAYS.map((day) => (
+                <Pressable accessibilityRole="button"
+                  key={day}
+                  onPress={() => toggleDay(day)}
+                  style={[styles.dayToggle, modalDays.includes(day) && styles.dayToggleActive]}
+                >
+                  <Text style={[styles.dayToggleText, modalDays.includes(day) && styles.dayToggleTextActive]}>
+                    {day}
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
+
+            <Text style={styles.modalLabel}>Time (optional)</Text>
+            <TextInput accessibilityLabel="Time (optional)"
+              style={styles.modalInput}
+              placeholder='e.g. "3:30 PM"'
+              value={modalTime}
+              onChangeText={setModalTime}
+              placeholderTextColor={colors.textMuted}
+            />
+
+            <Text style={styles.modalLabel}>Monthly Cost ($)</Text>
+            <TextInput accessibilityLabel="0 for free"
+              style={styles.modalInput}
+              placeholder="0 for free"
+              value={modalCost}
+              onChangeText={setModalCost}
+              keyboardType="numeric"
+              placeholderTextColor={colors.textMuted}
+            />
+
+            <Text style={styles.modalLabel}>Location (optional)</Text>
+            <TextInput accessibilityLabel="Location..."
+              style={styles.modalInput}
+              placeholder="Location..."
+              value={modalLocation}
+              onChangeText={setModalLocation}
+              placeholderTextColor={colors.textMuted}
+            />
+
+            <Text style={styles.modalLabel}>Coach/Instructor (optional)</Text>
+            <TextInput accessibilityLabel="Coach name..."
+              style={styles.modalInput}
+              placeholder="Coach name..."
+              value={modalCoach}
+              onChangeText={setModalCoach}
+              placeholderTextColor={colors.textMuted}
+            />
+
+            <Text style={styles.modalLabel}>Equipment (comma-separated)</Text>
+            <TextInput accessibilityLabel="e.g. Cleats, Shin Guards, Jersey"
+              style={styles.modalInput}
+              placeholder="e.g. Cleats, Shin Guards, Jersey"
+              value={modalEquipment}
+              onChangeText={setModalEquipment}
+              placeholderTextColor={colors.textMuted}
+            />
+
+            <Text style={styles.modalLabel}>Notes (optional)</Text>
+            <TextInput accessibilityLabel="Additional notes..."
+              style={[styles.modalInput, { height: 80, textAlignVertical: 'top' }]}
+              placeholder="Additional notes..."
+              value={modalNotes}
+              onChangeText={setModalNotes}
+              multiline
+              placeholderTextColor={colors.textMuted}
+            />
+
+            <Button
+              title="Add Activity"
+              onPress={handleAddActivity}
+              fullWidth
+              size="lg"
+              disabled={!modalName.trim()}
+            />
+            <Button
+              title="Cancel"
+              onPress={() => setShowAddModal(false)}
+              variant="ghost"
+              fullWidth
+              style={{ marginTop: 8 }}
+            />
           </ScrollView>
-
-          <Text style={styles.modalLabel}>Activity Name</Text>
-          <TextInput accessibilityLabel="e.g. Soccer, Piano Lessons..."
-            style={styles.modalInput}
-            placeholder="e.g. Soccer, Piano Lessons..."
-            value={modalName}
-            onChangeText={setModalName}
-            placeholderTextColor={colors.textMuted}
-          />
-
-          <Text style={styles.modalLabel}>Type</Text>
-          <View style={styles.typeGrid}>
-            {ACTIVITY_TYPES.map((t) => (
-              <Pressable accessibilityRole="button"
-                key={t.type}
-                onPress={() => { setModalType(t.type); setModalIcon(t.icon); }}
-                style={[styles.typeChip, modalType === t.type && styles.typeChipActive]}
-              >
-                <Ionicons name={t.icon as any} size={18} color={modalType === t.type ? '#00897B' : colors.textMuted} />
-                <Text style={[styles.typeChipText, modalType === t.type && styles.typeChipTextActive]}>
-                  {t.label}
-                </Text>
-              </Pressable>
-            ))}
-          </View>
-
-          <Text style={styles.modalLabel}>Color</Text>
-          <View style={styles.colorRow}>
-            {ACTIVITY_COLORS.map((c) => (
-              <Pressable accessibilityRole="button"
-                key={c}
-                onPress={() => setModalColor(c)}
-                style={[styles.colorSwatch, { backgroundColor: c }, modalColor === c && styles.colorSwatchSelected]}
-              />
-            ))}
-          </View>
-
-          <Text style={styles.modalLabel}>Schedule Days</Text>
-          <View style={styles.daysRow}>
-            {ALL_DAYS.map((day) => (
-              <Pressable accessibilityRole="button"
-                key={day}
-                onPress={() => toggleDay(day)}
-                style={[styles.dayToggle, modalDays.includes(day) && styles.dayToggleActive]}
-              >
-                <Text style={[styles.dayToggleText, modalDays.includes(day) && styles.dayToggleTextActive]}>
-                  {day}
-                </Text>
-              </Pressable>
-            ))}
-          </View>
-
-          <Text style={styles.modalLabel}>Time (optional)</Text>
-          <TextInput accessibilityLabel="Time (optional)"
-            style={styles.modalInput}
-            placeholder='e.g. "3:30 PM"'
-            value={modalTime}
-            onChangeText={setModalTime}
-            placeholderTextColor={colors.textMuted}
-          />
-
-          <Text style={styles.modalLabel}>Monthly Cost ($)</Text>
-          <TextInput accessibilityLabel="0 for free"
-            style={styles.modalInput}
-            placeholder="0 for free"
-            value={modalCost}
-            onChangeText={setModalCost}
-            keyboardType="numeric"
-            placeholderTextColor={colors.textMuted}
-          />
-
-          <Text style={styles.modalLabel}>Location (optional)</Text>
-          <TextInput accessibilityLabel="Location..."
-            style={styles.modalInput}
-            placeholder="Location..."
-            value={modalLocation}
-            onChangeText={setModalLocation}
-            placeholderTextColor={colors.textMuted}
-          />
-
-          <Text style={styles.modalLabel}>Coach/Instructor (optional)</Text>
-          <TextInput accessibilityLabel="Coach name..."
-            style={styles.modalInput}
-            placeholder="Coach name..."
-            value={modalCoach}
-            onChangeText={setModalCoach}
-            placeholderTextColor={colors.textMuted}
-          />
-
-          <Text style={styles.modalLabel}>Equipment (comma-separated)</Text>
-          <TextInput accessibilityLabel="e.g. Cleats, Shin Guards, Jersey"
-            style={styles.modalInput}
-            placeholder="e.g. Cleats, Shin Guards, Jersey"
-            value={modalEquipment}
-            onChangeText={setModalEquipment}
-            placeholderTextColor={colors.textMuted}
-          />
-
-          <Text style={styles.modalLabel}>Notes (optional)</Text>
-          <TextInput accessibilityLabel="Additional notes..."
-            style={[styles.modalInput, { height: 80, textAlignVertical: 'top' }]}
-            placeholder="Additional notes..."
-            value={modalNotes}
-            onChangeText={setModalNotes}
-            multiline
-            placeholderTextColor={colors.textMuted}
-          />
-
-          <Button
-            title="Add Activity"
-            onPress={handleAddActivity}
-            fullWidth
-            size="lg"
-            disabled={!modalName.trim()}
-          />
-          <Button
-            title="Cancel"
-            onPress={() => setShowAddModal(false)}
-            variant="ghost"
-            fullWidth
-            style={{ marginTop: 8 }}
-          />
-        </ScrollView>
+        </KeyboardSafeView>
       </Modal>
     </View>
   );

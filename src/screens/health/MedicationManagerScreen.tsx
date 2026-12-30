@@ -28,6 +28,7 @@ import { useNavigation } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 
 import { generateId } from '../../utils/generateId';
+import { KeyboardSafeView } from '../../components/common/KeyboardSafeView';
 
 const FREQ_OPTIONS: { value: MedFrequency; labelKey: string; times: number }[] = [
   { value: 'daily', labelKey: 'freqOnceDaily', times: 1 },
@@ -518,81 +519,83 @@ export function MedicationManagerScreen({ navigation: navProp }: any) {
 
       {/* Add Medication Modal */}
       <Modal visible={showAddModal} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setShowAddModal(false)}>
-        <ScrollView style={s.modal} contentContainerStyle={{ paddingBottom: 40 }}>
-          <View style={s.modalHandle} />
-          <Text style={s.modalTitle}>{t('health.screens.medicationManager.addMedicationTitle')}</Text>
+        <KeyboardSafeView>
+          <ScrollView style={s.modal} contentContainerStyle={{ paddingBottom: 40 }}>
+            <View style={s.modalHandle} />
+            <Text style={s.modalTitle}>{t('health.screens.medicationManager.addMedicationTitle')}</Text>
 
-          <Text style={s.modalLabel}>{t('health.screens.medicationManager.familyMemberLabel')}</Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 16 }}>
-            {members.map((m) => (
-              <Pressable accessibilityRole="button"
-                key={m.id}
-                onPress={() => setFormMemberId(m.id)}
-                style={[s.memberChip, formMemberId === m.id && s.memberChipActive]}
-              >
-                <View style={[s.memberChipAvatar, { backgroundColor: m.avatarColor }]}>
-                  <Text style={s.memberChipAvatarText}>{m.name.charAt(0)}</Text>
-                </View>
-                <Text style={s.memberChipName}>{m.name}</Text>
-              </Pressable>
-            ))}
+            <Text style={s.modalLabel}>{t('health.screens.medicationManager.familyMemberLabel')}</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 16 }}>
+              {members.map((m) => (
+                <Pressable accessibilityRole="button"
+                  key={m.id}
+                  onPress={() => setFormMemberId(m.id)}
+                  style={[s.memberChip, formMemberId === m.id && s.memberChipActive]}
+                >
+                  <View style={[s.memberChipAvatar, { backgroundColor: m.avatarColor }]}>
+                    <Text style={s.memberChipAvatarText}>{m.name.charAt(0)}</Text>
+                  </View>
+                  <Text style={s.memberChipName}>{m.name}</Text>
+                </Pressable>
+              ))}
+            </ScrollView>
+
+            <Text style={s.modalLabel}>{t('health.screens.medicationManager.medicationNameLabel')}</Text>
+            <TextInput accessibilityLabel={t('health.screens.medicationManager.medicationNamePlaceholder')} style={s.modalInput} placeholder={t('health.screens.medicationManager.medicationNamePlaceholder')} value={formName} onChangeText={setFormName} placeholderTextColor={colors.textMuted} autoFocus />
+
+            <Text style={s.modalLabel}>{t('health.screens.medicationManager.dosageLabel')}</Text>
+            <TextInput accessibilityLabel={t('health.screens.medicationManager.dosagePlaceholder')} style={s.modalInput} placeholder={t('health.screens.medicationManager.dosagePlaceholder')} value={formDosage} onChangeText={setFormDosage} placeholderTextColor={colors.textMuted} />
+
+            <Text style={s.modalLabel}>{t('health.screens.medicationManager.frequencyLabel')}</Text>
+            <View style={s.freqGrid}>
+              {FREQ_OPTIONS.map((f) => (
+                <Pressable accessibilityRole="button"
+                  key={f.value}
+                  onPress={() => setFormFrequency(f.value)}
+                  style={[s.freqChip, formFrequency === f.value && s.freqChipActive]}
+                >
+                  <Text style={[s.freqChipLabel, formFrequency === f.value && s.freqChipLabelActive]}>{t(`health.screens.medicationManager.${f.labelKey}`)}</Text>
+                </Pressable>
+              ))}
+            </View>
+
+            <Text style={s.modalLabel}>{t('health.screens.medicationManager.instructionsLabel')}</Text>
+            <TextInput accessibilityLabel={t('health.screens.medicationManager.instructionsPlaceholder')} style={[s.modalInput, s.modalTextarea]} placeholder={t('health.screens.medicationManager.instructionsPlaceholder')} value={formInstructions} onChangeText={setFormInstructions} multiline numberOfLines={2} placeholderTextColor={colors.textMuted} />
+
+            <Text style={s.modalLabel}>{t('health.screens.medicationManager.doctorLabel')}</Text>
+            <TextInput accessibilityLabel={t('health.screens.medicationManager.doctorPlaceholder')} style={s.modalInput} placeholder={t('health.screens.medicationManager.doctorPlaceholder')} value={formDoctor} onChangeText={setFormDoctor} placeholderTextColor={colors.textMuted} />
+
+            <Text style={s.modalLabel}>{t('health.screens.medicationManager.pharmacyLabel')}</Text>
+            <TextInput accessibilityLabel={t('health.screens.medicationManager.pharmacyPlaceholder')} style={s.modalInput} placeholder={t('health.screens.medicationManager.pharmacyPlaceholder')} value={formPharmacy} onChangeText={setFormPharmacy} placeholderTextColor={colors.textMuted} />
+
+            {formFrequency !== 'as_needed' && (
+              <>
+                <Text style={s.modalLabel}>{t('health.screens.medicationManager.reminderTimeLabel')}</Text>
+                <TextInput accessibilityLabel={t('health.screens.medicationManager.reminderTimeLabel')} style={s.modalInput} placeholder={t('health.screens.medicationManager.reminderTimePlaceholder')} value={formReminderTime} onChangeText={setFormReminderTime} placeholderTextColor={colors.textMuted} />
+              </>
+            )}
+
+            <Text style={s.modalLabel}>{t('health.screens.medicationManager.refillDateLabel')}</Text>
+            <TextInput accessibilityLabel={t('health.screens.medicationManager.refillDatePlaceholder')} style={s.modalInput} placeholder={t('health.screens.medicationManager.refillDatePlaceholder')} value={formRefillDate} onChangeText={setFormRefillDate} placeholderTextColor={colors.textMuted} />
+
+            <Text style={s.modalLabel}>{t('health.screens.medicationManager.pillsRemainingLabel')}</Text>
+            <TextInput accessibilityLabel={t('health.screens.medicationManager.pillsRemainingPlaceholder')} style={s.modalInput} placeholder={t('health.screens.medicationManager.pillsRemainingPlaceholder')} value={formPills} onChangeText={setFormPills} keyboardType="number-pad" placeholderTextColor={colors.textMuted} />
+
+            <Text style={s.modalLabel}>{t('health.screens.medicationManager.colorLabel')}</Text>
+            <View style={s.colorRow}>
+              {COLOR_PRESETS.map((c) => (
+                <Pressable accessibilityRole="button"
+                  key={c}
+                  onPress={() => setFormColor(c)}
+                  style={[s.colorDot, { backgroundColor: c }, formColor === c && s.colorDotActive]}
+                />
+              ))}
+            </View>
+
+            <Button title={t('health.screens.medicationManager.addMedicationButton')} onPress={handleAdd} fullWidth size="lg" disabled={!formName.trim() || !formDosage.trim() || !formMemberId} style={{ marginTop: 16 }} />
+            <Button title={t('health.screens.medicationManager.cancelButton')} onPress={() => { resetForm(); setShowAddModal(false); }} variant="ghost" fullWidth style={{ marginTop: 8 }} />
           </ScrollView>
-
-          <Text style={s.modalLabel}>{t('health.screens.medicationManager.medicationNameLabel')}</Text>
-          <TextInput accessibilityLabel={t('health.screens.medicationManager.medicationNamePlaceholder')} style={s.modalInput} placeholder={t('health.screens.medicationManager.medicationNamePlaceholder')} value={formName} onChangeText={setFormName} placeholderTextColor={colors.textMuted} autoFocus />
-
-          <Text style={s.modalLabel}>{t('health.screens.medicationManager.dosageLabel')}</Text>
-          <TextInput accessibilityLabel={t('health.screens.medicationManager.dosagePlaceholder')} style={s.modalInput} placeholder={t('health.screens.medicationManager.dosagePlaceholder')} value={formDosage} onChangeText={setFormDosage} placeholderTextColor={colors.textMuted} />
-
-          <Text style={s.modalLabel}>{t('health.screens.medicationManager.frequencyLabel')}</Text>
-          <View style={s.freqGrid}>
-            {FREQ_OPTIONS.map((f) => (
-              <Pressable accessibilityRole="button"
-                key={f.value}
-                onPress={() => setFormFrequency(f.value)}
-                style={[s.freqChip, formFrequency === f.value && s.freqChipActive]}
-              >
-                <Text style={[s.freqChipLabel, formFrequency === f.value && s.freqChipLabelActive]}>{t(`health.screens.medicationManager.${f.labelKey}`)}</Text>
-              </Pressable>
-            ))}
-          </View>
-
-          <Text style={s.modalLabel}>{t('health.screens.medicationManager.instructionsLabel')}</Text>
-          <TextInput accessibilityLabel={t('health.screens.medicationManager.instructionsPlaceholder')} style={[s.modalInput, s.modalTextarea]} placeholder={t('health.screens.medicationManager.instructionsPlaceholder')} value={formInstructions} onChangeText={setFormInstructions} multiline numberOfLines={2} placeholderTextColor={colors.textMuted} />
-
-          <Text style={s.modalLabel}>{t('health.screens.medicationManager.doctorLabel')}</Text>
-          <TextInput accessibilityLabel={t('health.screens.medicationManager.doctorPlaceholder')} style={s.modalInput} placeholder={t('health.screens.medicationManager.doctorPlaceholder')} value={formDoctor} onChangeText={setFormDoctor} placeholderTextColor={colors.textMuted} />
-
-          <Text style={s.modalLabel}>{t('health.screens.medicationManager.pharmacyLabel')}</Text>
-          <TextInput accessibilityLabel={t('health.screens.medicationManager.pharmacyPlaceholder')} style={s.modalInput} placeholder={t('health.screens.medicationManager.pharmacyPlaceholder')} value={formPharmacy} onChangeText={setFormPharmacy} placeholderTextColor={colors.textMuted} />
-
-          {formFrequency !== 'as_needed' && (
-            <>
-              <Text style={s.modalLabel}>{t('health.screens.medicationManager.reminderTimeLabel')}</Text>
-              <TextInput accessibilityLabel={t('health.screens.medicationManager.reminderTimeLabel')} style={s.modalInput} placeholder={t('health.screens.medicationManager.reminderTimePlaceholder')} value={formReminderTime} onChangeText={setFormReminderTime} placeholderTextColor={colors.textMuted} />
-            </>
-          )}
-
-          <Text style={s.modalLabel}>{t('health.screens.medicationManager.refillDateLabel')}</Text>
-          <TextInput accessibilityLabel={t('health.screens.medicationManager.refillDatePlaceholder')} style={s.modalInput} placeholder={t('health.screens.medicationManager.refillDatePlaceholder')} value={formRefillDate} onChangeText={setFormRefillDate} placeholderTextColor={colors.textMuted} />
-
-          <Text style={s.modalLabel}>{t('health.screens.medicationManager.pillsRemainingLabel')}</Text>
-          <TextInput accessibilityLabel={t('health.screens.medicationManager.pillsRemainingPlaceholder')} style={s.modalInput} placeholder={t('health.screens.medicationManager.pillsRemainingPlaceholder')} value={formPills} onChangeText={setFormPills} keyboardType="number-pad" placeholderTextColor={colors.textMuted} />
-
-          <Text style={s.modalLabel}>{t('health.screens.medicationManager.colorLabel')}</Text>
-          <View style={s.colorRow}>
-            {COLOR_PRESETS.map((c) => (
-              <Pressable accessibilityRole="button"
-                key={c}
-                onPress={() => setFormColor(c)}
-                style={[s.colorDot, { backgroundColor: c }, formColor === c && s.colorDotActive]}
-              />
-            ))}
-          </View>
-
-          <Button title={t('health.screens.medicationManager.addMedicationButton')} onPress={handleAdd} fullWidth size="lg" disabled={!formName.trim() || !formDosage.trim() || !formMemberId} style={{ marginTop: 16 }} />
-          <Button title={t('health.screens.medicationManager.cancelButton')} onPress={() => { resetForm(); setShowAddModal(false); }} variant="ghost" fullWidth style={{ marginTop: 8 }} />
-        </ScrollView>
+        </KeyboardSafeView>
       </Modal>
     </View>
   );

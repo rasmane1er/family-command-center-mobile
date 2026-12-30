@@ -16,6 +16,7 @@ import { useTranslation } from 'react-i18next';
 
 const MILITARY_GREEN = '#4A7C59';
 import { generateId } from '../../../utils/generateId';
+import { KeyboardSafeView } from '../../../components/common/KeyboardSafeView';
 
 function isValidDate(s: string): boolean {
   return !isNaN(new Date(s).getTime());
@@ -164,26 +165,28 @@ export function PCSMoveScreen({ navigation }: any) {
       </ScrollView>
 
       <Modal visible={showModal} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setShowModal(false)}>
-        <ScrollView style={styles.modal} contentContainerStyle={{ paddingBottom: 40 }}>
-          <View style={styles.modalHandle} />
-          <Text style={styles.modalTitle}>New PCS Move</Text>
+        <KeyboardSafeView>
+          <ScrollView style={styles.modal} contentContainerStyle={{ paddingBottom: 40 }}>
+            <View style={styles.modalHandle} />
+            <Text style={styles.modalTitle}>New PCS Move</Text>
 
-          <Text style={styles.fieldLabel}>Current Duty Station</Text>
-          <TextInput accessibilityLabel="e.g. Fort Bragg, NC" style={styles.input} placeholder="e.g. Fort Bragg, NC" value={fromLocation} onChangeText={setFromLocation} placeholderTextColor={colors.textMuted} />
+            <Text style={styles.fieldLabel}>Current Duty Station</Text>
+            <TextInput accessibilityLabel="e.g. Fort Bragg, NC" style={styles.input} placeholder="e.g. Fort Bragg, NC" value={fromLocation} onChangeText={setFromLocation} placeholderTextColor={colors.textMuted} />
 
-          <Text style={styles.fieldLabel}>New Duty Station</Text>
-          <TextInput accessibilityLabel="e.g. Joint Base Lewis-McChord, WA" style={styles.input} placeholder="e.g. Joint Base Lewis-McChord, WA" value={toLocation} onChangeText={setToLocation} placeholderTextColor={colors.textMuted} />
+            <Text style={styles.fieldLabel}>New Duty Station</Text>
+            <TextInput accessibilityLabel="e.g. Joint Base Lewis-McChord, WA" style={styles.input} placeholder="e.g. Joint Base Lewis-McChord, WA" value={toLocation} onChangeText={setToLocation} placeholderTextColor={colors.textMuted} />
 
-          <Text style={styles.fieldLabel}>Move Date (YYYY-MM-DD)</Text>
-          <TextInput accessibilityLabel="2026-09-01" style={styles.input} placeholder="2026-09-01" value={moveDate} onChangeText={setMoveDate} placeholderTextColor={colors.textMuted} />
+            <Text style={styles.fieldLabel}>Move Date (YYYY-MM-DD)</Text>
+            <TextInput accessibilityLabel="2026-09-01" style={styles.input} placeholder="2026-09-01" value={moveDate} onChangeText={setMoveDate} placeholderTextColor={colors.textMuted} />
 
-          <Text style={styles.hint}>
-            Adding this move creates a real checklist of tasks in your Tasks list, each due a set number of days before your move date.
-          </Text>
+            <Text style={styles.hint}>
+              Adding this move creates a real checklist of tasks in your Tasks list, each due a set number of days before your move date.
+            </Text>
 
-          <Button title="Create Move & Checklist" onPress={handleAdd} fullWidth size="lg" />
-          <Button title="Cancel" onPress={() => setShowModal(false)} variant="ghost" fullWidth style={{ marginTop: 8 }} />
-        </ScrollView>
+            <Button title="Create Move & Checklist" onPress={handleAdd} fullWidth size="lg" />
+            <Button title="Cancel" onPress={() => setShowModal(false)} variant="ghost" fullWidth style={{ marginTop: 8 }} />
+          </ScrollView>
+        </KeyboardSafeView>
       </Modal>
     </View>
   );

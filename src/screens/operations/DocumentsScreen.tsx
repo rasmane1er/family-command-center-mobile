@@ -44,6 +44,7 @@ const DOC_CATEGORIES: DocumentCategory[] = [
 ];
 
 import { generateId } from '../../utils/generateId';
+import { KeyboardSafeView } from '../../components/common/KeyboardSafeView';
 
 function formatBytes(bytes: number) {
   if (bytes < 1024)       return `${bytes} B`;
@@ -505,97 +506,99 @@ export function DocumentsScreen({ navigation, route }: any) {
 
       {/* ── Add Document Modal ────────────────────────────────────────────── */}
       <Modal visible={showModal} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setShowModal(false)}>
-        <ScrollView style={s.modal} contentContainerStyle={{ paddingBottom: 48 }}>
-          <View style={s.modalHandle} />
-          <Text style={s.modalTitle}>Add Document</Text>
+        <KeyboardSafeView>
+          <ScrollView style={s.modal} contentContainerStyle={{ paddingBottom: 48 }}>
+            <View style={s.modalHandle} />
+            <Text style={s.modalTitle}>Add Document</Text>
 
-          {/* File picker section */}
-          <Pressable accessibilityRole="button" style={[s.uploadArea, pickedFile && s.uploadAreaDone]} onPress={handlePickFile}>
-            {pickedFile ? (
-              <>
-                <Ionicons name={getFileIcon(pickedFile.name) as any} size={36} color={colors.primary} />
-                <Text style={s.uploadFileName} numberOfLines={1}>{pickedFile.name}</Text>
-                {pickedFile.size && <Text style={s.uploadFileMeta}>{formatBytes(pickedFile.size)}</Text>}
-                <Text style={[s.uploadHint, { color: colors.primary }]}>Tap to change file</Text>
-              </>
-            ) : (
-              <>
-                <Ionicons name="cloud-upload-outline" size={40} color={colors.textMuted} />
-                <Text style={s.uploadTitle}>Upload File *</Text>
-                <Text style={s.uploadHint}>Tap to pick a PDF, image, or any document</Text>
-              </>
-            )}
-          </Pressable>
-
-          <Text style={s.modalLabel}>Title *</Text>
-          <TextInput accessibilityLabel="e.g. John's Passport" style={s.modalInput} placeholder="e.g. John's Passport"
-            value={newTitle} onChangeText={setNewTitle}
-            placeholderTextColor={colors.textMuted} autoFocus={!pickedFile} />
-
-          <Text style={s.modalLabel}>Issuer</Text>
-          <TextInput accessibilityLabel="e.g. US Dept. of State" style={s.modalInput} placeholder="e.g. US Dept. of State"
-            value={newIssuer} onChangeText={setNewIssuer}
-            placeholderTextColor={colors.textMuted} />
-
-          <Text style={s.modalLabel}>Expiry Date (MM/DD/YYYY)</Text>
-          <TextInput accessibilityLabel="e.g. 03/15/2029 — optional" style={s.modalInput} placeholder="e.g. 03/15/2029 — optional"
-            value={newExpiry} onChangeText={setNewExpiry}
-            placeholderTextColor={colors.textMuted}
-            keyboardType={Platform.OS === 'ios' ? 'numbers-and-punctuation' : 'default'} />
-
-          <Text style={s.modalLabel}>Category</Text>
-          <View style={s.catGrid}>
-            {DOC_CATEGORIES.map((cat) => {
-              const info = getCatInfo(cat);
-              return (
-                <Pressable accessibilityRole="button" key={cat} onPress={() => setNewCategory(cat)}
-                  style={[s.catGridItem, newCategory === cat && { backgroundColor: info.color + '20', borderColor: info.color }]}>
-                  <Ionicons name={info.icon as any} size={15} color={newCategory === cat ? info.color : colors.textSecondary} />
-                  <Text style={[s.catGridText, newCategory === cat && { color: info.color }]}>
-                    {cat.charAt(0).toUpperCase() + cat.slice(1)}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </View>
-
-          <Text style={s.modalLabel}>Assign To</Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 16 }}>
-            <Pressable accessibilityRole="button" onPress={() => setNewMemberId(null)} style={[s.memberChip, !newMemberId && s.memberChipOn]}>
-              <Ionicons name="home-outline" size={16} color={!newMemberId ? '#2980B9' : colors.textMuted} />
-              <Text style={[s.memberChipName, !newMemberId && { color: '#2980B9' }]}>Family</Text>
+            {/* File picker section */}
+            <Pressable accessibilityRole="button" style={[s.uploadArea, pickedFile && s.uploadAreaDone]} onPress={handlePickFile}>
+              {pickedFile ? (
+                <>
+                  <Ionicons name={getFileIcon(pickedFile.name) as any} size={36} color={colors.primary} />
+                  <Text style={s.uploadFileName} numberOfLines={1}>{pickedFile.name}</Text>
+                  {pickedFile.size && <Text style={s.uploadFileMeta}>{formatBytes(pickedFile.size)}</Text>}
+                  <Text style={[s.uploadHint, { color: colors.primary }]}>Tap to change file</Text>
+                </>
+              ) : (
+                <>
+                  <Ionicons name="cloud-upload-outline" size={40} color={colors.textMuted} />
+                  <Text style={s.uploadTitle}>Upload File *</Text>
+                  <Text style={s.uploadHint}>Tap to pick a PDF, image, or any document</Text>
+                </>
+              )}
             </Pressable>
-            {members.map((m) => (
-              <Pressable accessibilityRole="button" key={m.id} onPress={() => setNewMemberId(m.id)} style={[s.memberChip, newMemberId === m.id && s.memberChipOn]}>
-                <Avatar name={m.name} color={m.avatarColor} imageUri={m.avatar} size={28} />
-                <Text style={[s.memberChipName, newMemberId === m.id && { color: '#2980B9' }]}>{m.name.split(' ')[0]}</Text>
+
+            <Text style={s.modalLabel}>Title *</Text>
+            <TextInput accessibilityLabel="e.g. John's Passport" style={s.modalInput} placeholder="e.g. John's Passport"
+              value={newTitle} onChangeText={setNewTitle}
+              placeholderTextColor={colors.textMuted} autoFocus={!pickedFile} />
+
+            <Text style={s.modalLabel}>Issuer</Text>
+            <TextInput accessibilityLabel="e.g. US Dept. of State" style={s.modalInput} placeholder="e.g. US Dept. of State"
+              value={newIssuer} onChangeText={setNewIssuer}
+              placeholderTextColor={colors.textMuted} />
+
+            <Text style={s.modalLabel}>Expiry Date (MM/DD/YYYY)</Text>
+            <TextInput accessibilityLabel="e.g. 03/15/2029 — optional" style={s.modalInput} placeholder="e.g. 03/15/2029 — optional"
+              value={newExpiry} onChangeText={setNewExpiry}
+              placeholderTextColor={colors.textMuted}
+              keyboardType={Platform.OS === 'ios' ? 'numbers-and-punctuation' : 'default'} />
+
+            <Text style={s.modalLabel}>Category</Text>
+            <View style={s.catGrid}>
+              {DOC_CATEGORIES.map((cat) => {
+                const info = getCatInfo(cat);
+                return (
+                  <Pressable accessibilityRole="button" key={cat} onPress={() => setNewCategory(cat)}
+                    style={[s.catGridItem, newCategory === cat && { backgroundColor: info.color + '20', borderColor: info.color }]}>
+                    <Ionicons name={info.icon as any} size={15} color={newCategory === cat ? info.color : colors.textSecondary} />
+                    <Text style={[s.catGridText, newCategory === cat && { color: info.color }]}>
+                      {cat.charAt(0).toUpperCase() + cat.slice(1)}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+
+            <Text style={s.modalLabel}>Assign To</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 16 }}>
+              <Pressable accessibilityRole="button" onPress={() => setNewMemberId(null)} style={[s.memberChip, !newMemberId && s.memberChipOn]}>
+                <Ionicons name="home-outline" size={16} color={!newMemberId ? '#2980B9' : colors.textMuted} />
+                <Text style={[s.memberChipName, !newMemberId && { color: '#2980B9' }]}>Family</Text>
               </Pressable>
-            ))}
+              {members.map((m) => (
+                <Pressable accessibilityRole="button" key={m.id} onPress={() => setNewMemberId(m.id)} style={[s.memberChip, newMemberId === m.id && s.memberChipOn]}>
+                  <Avatar name={m.name} color={m.avatarColor} imageUri={m.avatar} size={28} />
+                  <Text style={[s.memberChipName, newMemberId === m.id && { color: '#2980B9' }]}>{m.name.split(' ')[0]}</Text>
+                </Pressable>
+              ))}
+            </ScrollView>
+
+            <View style={s.toggleRow}>
+              <View style={{ flex: 1 }}>
+                <Text style={s.toggleLabel}>Sensitive</Text>
+                <Text style={s.toggleDesc}>Requires extra auth to view</Text>
+              </View>
+              <Switch value={newSensitive} onValueChange={setNewSensitive} trackColor={{ true: colors.danger }} />
+            </View>
+
+            <View style={[s.toggleRow, { marginBottom: 24 }]}>
+              <View style={{ flex: 1 }}>
+                <Text style={s.toggleLabel}>Shared with Family</Text>
+                <Text style={s.toggleDesc}>All members can view this</Text>
+              </View>
+              <Switch value={newShared} onValueChange={setNewShared} trackColor={{ true: colors.primary }} />
+            </View>
+
+            {uploading
+              ? <ActivityIndicator color={colors.primary} size="large" style={{ marginVertical: 16 }} />
+              : <Button title="Save Document" onPress={handleAdd} fullWidth size="lg" disabled={!newTitle.trim() || !pickedFile} />
+            }
+            <Button title="Cancel" onPress={() => { setShowModal(false); setPickedFile(null); }}
+              variant="ghost" fullWidth style={{ marginTop: 8 }} />
           </ScrollView>
-
-          <View style={s.toggleRow}>
-            <View style={{ flex: 1 }}>
-              <Text style={s.toggleLabel}>Sensitive</Text>
-              <Text style={s.toggleDesc}>Requires extra auth to view</Text>
-            </View>
-            <Switch value={newSensitive} onValueChange={setNewSensitive} trackColor={{ true: colors.danger }} />
-          </View>
-
-          <View style={[s.toggleRow, { marginBottom: 24 }]}>
-            <View style={{ flex: 1 }}>
-              <Text style={s.toggleLabel}>Shared with Family</Text>
-              <Text style={s.toggleDesc}>All members can view this</Text>
-            </View>
-            <Switch value={newShared} onValueChange={setNewShared} trackColor={{ true: colors.primary }} />
-          </View>
-
-          {uploading
-            ? <ActivityIndicator color={colors.primary} size="large" style={{ marginVertical: 16 }} />
-            : <Button title="Save Document" onPress={handleAdd} fullWidth size="lg" disabled={!newTitle.trim() || !pickedFile} />
-          }
-          <Button title="Cancel" onPress={() => { setShowModal(false); setPickedFile(null); }}
-            variant="ghost" fullWidth style={{ marginTop: 8 }} />
-        </ScrollView>
+        </KeyboardSafeView>
       </Modal>
     </View>
   );

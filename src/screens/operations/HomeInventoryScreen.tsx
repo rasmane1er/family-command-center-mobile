@@ -26,6 +26,7 @@ import { getRetailPurchases, type RetailPurchase } from '../../services/autoFill
 import { useTranslation } from 'react-i18next';
 
 import { generateId } from '../../utils/generateId';
+import { KeyboardSafeView } from '../../components/common/KeyboardSafeView';
 
 type InventoryRoom =
   | 'living_room' | 'kitchen' | 'master_bedroom' | 'bedroom_2' | 'bedroom_3'
@@ -564,165 +565,167 @@ export function HomeInventoryScreen({ navigation }: any) {
       {/* Add Item Modal */}
 
       <Modal visible={showAddModal} transparent animationType="slide">
-        <View style={styles.modalOverlay}>
-          <ScrollView style={styles.modalSheet} contentContainerStyle={{ paddingBottom: 40 }}>
-            <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Add Item</Text>
-              <Pressable accessibilityRole="button" onPress={() => setShowAddModal(false)}>
-                <Ionicons name="close" size={24} color={colors.text} />
-              </Pressable>
-            </View>
+        <KeyboardSafeView>
+          <View style={styles.modalOverlay}>
+            <ScrollView style={styles.modalSheet} contentContainerStyle={{ paddingBottom: 40 }}>
+              <View style={styles.modalHeader}>
+                <Text style={styles.modalTitle}>Add Item</Text>
+                <Pressable accessibilityRole="button" onPress={() => setShowAddModal(false)}>
+                  <Ionicons name="close" size={24} color={colors.text} />
+                </Pressable>
+              </View>
 
-            <Text style={styles.modalLabel}>Room *</Text>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 16 }}>
-              <View style={styles.roomPickerRow}>
-                {ALL_ROOMS.map((r) => (
+              <Text style={styles.modalLabel}>Room *</Text>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 16 }}>
+                <View style={styles.roomPickerRow}>
+                  {ALL_ROOMS.map((r) => (
+                    <Pressable accessibilityRole="button"
+                      key={r}
+                      onPress={() => setNewRoom(r)}
+                      style={{ ...styles.roomPickerBtn, ...(newRoom === r && styles.roomPickerBtnActive) }}
+                    >
+                      <Ionicons
+                        name={ROOM_ICONS[r] as any}
+                        size={18}
+                        color={newRoom === r ? '#fff' : colors.textSecondary}
+                      />
+                      <Text style={{ ...styles.roomPickerLabel, ...(newRoom === r && styles.roomPickerLabelActive) }}>
+                        {ROOM_LABELS[r]}
+                      </Text>
+                    </Pressable>
+                  ))}
+                </View>
+              </ScrollView>
+
+              <Text style={styles.modalLabel}>Name *</Text>
+              <TextInput accessibilityLabel="e.g. Samsung TV"
+                style={styles.modalInput}
+                value={newName}
+                onChangeText={setNewName}
+                placeholder="e.g. Samsung TV"
+                placeholderTextColor={colors.textMuted}
+              />
+
+              <Text style={styles.modalLabel}>Brand</Text>
+              <TextInput accessibilityLabel="e.g. Samsung"
+                style={styles.modalInput}
+                value={newBrand}
+                onChangeText={setNewBrand}
+                placeholder="e.g. Samsung"
+                placeholderTextColor={colors.textMuted}
+              />
+
+              <Text style={styles.modalLabel}>Model</Text>
+              <TextInput accessibilityLabel="e.g. QN65Q80C"
+                style={styles.modalInput}
+                value={newModel}
+                onChangeText={setNewModel}
+                placeholder="e.g. QN65Q80C"
+                placeholderTextColor={colors.textMuted}
+              />
+
+              <Text style={styles.modalLabel}>Serial Number</Text>
+              <TextInput accessibilityLabel="e.g. SN-12345"
+                style={styles.modalInput}
+                value={newSerial}
+                onChangeText={setNewSerial}
+                placeholder="e.g. SN-12345"
+                placeholderTextColor={colors.textMuted}
+              />
+
+              <Text style={styles.modalLabel}>Category *</Text>
+              <View style={styles.chipGrid}>
+                {ALL_CATEGORIES.map((cat) => (
                   <Pressable accessibilityRole="button"
-                    key={r}
-                    onPress={() => setNewRoom(r)}
-                    style={{ ...styles.roomPickerBtn, ...(newRoom === r && styles.roomPickerBtnActive) }}
+                    key={cat}
+                    onPress={() => setNewCategory(cat)}
+                    style={{ ...styles.chip, ...(newCategory === cat && { backgroundColor: CATEGORY_COLORS[cat], borderColor: CATEGORY_COLORS[cat] }) }}
                   >
                     <Ionicons
-                      name={ROOM_ICONS[r] as any}
-                      size={18}
-                      color={newRoom === r ? '#fff' : colors.textSecondary}
+                      name={CATEGORY_ICONS[cat] as any}
+                      size={14}
+                      color={newCategory === cat ? '#fff' : colors.textSecondary}
                     />
-                    <Text style={{ ...styles.roomPickerLabel, ...(newRoom === r && styles.roomPickerLabelActive) }}>
-                      {ROOM_LABELS[r]}
+                    <Text style={{ ...styles.chipText, ...(newCategory === cat && { color: '#fff' }) }}>
+                      {CATEGORY_LABELS[cat]}
                     </Text>
                   </Pressable>
                 ))}
               </View>
+
+              <Text style={styles.modalLabel}>Condition *</Text>
+              <View style={styles.chipGrid}>
+                {ALL_CONDITIONS.map((cond) => (
+                  <Pressable accessibilityRole="button"
+                    key={cond}
+                    onPress={() => setNewCondition(cond)}
+                    style={{ ...styles.chip, ...(newCondition === cond && { backgroundColor: CONDITION_COLORS[cond], borderColor: CONDITION_COLORS[cond] }) }}
+                  >
+                    <Text style={{ ...styles.chipText, ...(newCondition === cond && { color: '#fff' }) }}>
+                      {cond.charAt(0).toUpperCase() + cond.slice(1)}
+                    </Text>
+                  </Pressable>
+                ))}
+              </View>
+
+              <Text style={styles.modalLabel}>Purchase Date (YYYY-MM-DD)</Text>
+              <TextInput accessibilityLabel="2023-01-15"
+                style={styles.modalInput}
+                value={newPurchaseDate}
+                onChangeText={setNewPurchaseDate}
+                placeholder="2023-01-15"
+                placeholderTextColor={colors.textMuted}
+              />
+
+              <Text style={styles.modalLabel}>Purchase Price ($)</Text>
+              <TextInput accessibilityLabel="0"
+                style={styles.modalInput}
+                value={newPurchasePrice}
+                onChangeText={setNewPurchasePrice}
+                placeholder="0"
+                placeholderTextColor={colors.textMuted}
+                keyboardType="decimal-pad"
+              />
+
+              <Text style={styles.modalLabel}>Current Value ($)</Text>
+              <TextInput accessibilityLabel="0"
+                style={styles.modalInput}
+                value={newCurrentValue}
+                onChangeText={setNewCurrentValue}
+                placeholder="0"
+                placeholderTextColor={colors.textMuted}
+                keyboardType="decimal-pad"
+              />
+
+              <Text style={styles.modalLabel}>Warranty Expiry (YYYY-MM-DD)</Text>
+              <TextInput accessibilityLabel="2026-01-15"
+                style={styles.modalInput}
+                value={newWarrantyExpiry}
+                onChangeText={setNewWarrantyExpiry}
+                placeholder="2026-01-15"
+                placeholderTextColor={colors.textMuted}
+              />
+
+              <Text style={styles.modalLabel}>Notes</Text>
+              <TextInput accessibilityLabel="Any additional notes..."
+                style={[styles.modalInput, { height: 72 }]}
+                value={newNotes}
+                onChangeText={setNewNotes}
+                placeholder="Any additional notes..."
+                placeholderTextColor={colors.textMuted}
+                multiline
+              />
+
+              <Pressable accessibilityRole="button"
+                onPress={handleAddItem}
+                style={[styles.submitBtn, !newName.trim() && styles.submitBtnDisabled]}
+              >
+                <Ionicons name="add-circle" size={18} color="#fff" />
+                <Text style={styles.submitBtnText}>Add Item</Text>
+              </Pressable>
             </ScrollView>
-
-            <Text style={styles.modalLabel}>Name *</Text>
-            <TextInput accessibilityLabel="e.g. Samsung TV"
-              style={styles.modalInput}
-              value={newName}
-              onChangeText={setNewName}
-              placeholder="e.g. Samsung TV"
-              placeholderTextColor={colors.textMuted}
-            />
-
-            <Text style={styles.modalLabel}>Brand</Text>
-            <TextInput accessibilityLabel="e.g. Samsung"
-              style={styles.modalInput}
-              value={newBrand}
-              onChangeText={setNewBrand}
-              placeholder="e.g. Samsung"
-              placeholderTextColor={colors.textMuted}
-            />
-
-            <Text style={styles.modalLabel}>Model</Text>
-            <TextInput accessibilityLabel="e.g. QN65Q80C"
-              style={styles.modalInput}
-              value={newModel}
-              onChangeText={setNewModel}
-              placeholder="e.g. QN65Q80C"
-              placeholderTextColor={colors.textMuted}
-            />
-
-            <Text style={styles.modalLabel}>Serial Number</Text>
-            <TextInput accessibilityLabel="e.g. SN-12345"
-              style={styles.modalInput}
-              value={newSerial}
-              onChangeText={setNewSerial}
-              placeholder="e.g. SN-12345"
-              placeholderTextColor={colors.textMuted}
-            />
-
-            <Text style={styles.modalLabel}>Category *</Text>
-            <View style={styles.chipGrid}>
-              {ALL_CATEGORIES.map((cat) => (
-                <Pressable accessibilityRole="button"
-                  key={cat}
-                  onPress={() => setNewCategory(cat)}
-                  style={{ ...styles.chip, ...(newCategory === cat && { backgroundColor: CATEGORY_COLORS[cat], borderColor: CATEGORY_COLORS[cat] }) }}
-                >
-                  <Ionicons
-                    name={CATEGORY_ICONS[cat] as any}
-                    size={14}
-                    color={newCategory === cat ? '#fff' : colors.textSecondary}
-                  />
-                  <Text style={{ ...styles.chipText, ...(newCategory === cat && { color: '#fff' }) }}>
-                    {CATEGORY_LABELS[cat]}
-                  </Text>
-                </Pressable>
-              ))}
-            </View>
-
-            <Text style={styles.modalLabel}>Condition *</Text>
-            <View style={styles.chipGrid}>
-              {ALL_CONDITIONS.map((cond) => (
-                <Pressable accessibilityRole="button"
-                  key={cond}
-                  onPress={() => setNewCondition(cond)}
-                  style={{ ...styles.chip, ...(newCondition === cond && { backgroundColor: CONDITION_COLORS[cond], borderColor: CONDITION_COLORS[cond] }) }}
-                >
-                  <Text style={{ ...styles.chipText, ...(newCondition === cond && { color: '#fff' }) }}>
-                    {cond.charAt(0).toUpperCase() + cond.slice(1)}
-                  </Text>
-                </Pressable>
-              ))}
-            </View>
-
-            <Text style={styles.modalLabel}>Purchase Date (YYYY-MM-DD)</Text>
-            <TextInput accessibilityLabel="2023-01-15"
-              style={styles.modalInput}
-              value={newPurchaseDate}
-              onChangeText={setNewPurchaseDate}
-              placeholder="2023-01-15"
-              placeholderTextColor={colors.textMuted}
-            />
-
-            <Text style={styles.modalLabel}>Purchase Price ($)</Text>
-            <TextInput accessibilityLabel="0"
-              style={styles.modalInput}
-              value={newPurchasePrice}
-              onChangeText={setNewPurchasePrice}
-              placeholder="0"
-              placeholderTextColor={colors.textMuted}
-              keyboardType="decimal-pad"
-            />
-
-            <Text style={styles.modalLabel}>Current Value ($)</Text>
-            <TextInput accessibilityLabel="0"
-              style={styles.modalInput}
-              value={newCurrentValue}
-              onChangeText={setNewCurrentValue}
-              placeholder="0"
-              placeholderTextColor={colors.textMuted}
-              keyboardType="decimal-pad"
-            />
-
-            <Text style={styles.modalLabel}>Warranty Expiry (YYYY-MM-DD)</Text>
-            <TextInput accessibilityLabel="2026-01-15"
-              style={styles.modalInput}
-              value={newWarrantyExpiry}
-              onChangeText={setNewWarrantyExpiry}
-              placeholder="2026-01-15"
-              placeholderTextColor={colors.textMuted}
-            />
-
-            <Text style={styles.modalLabel}>Notes</Text>
-            <TextInput accessibilityLabel="Any additional notes..."
-              style={[styles.modalInput, { height: 72 }]}
-              value={newNotes}
-              onChangeText={setNewNotes}
-              placeholder="Any additional notes..."
-              placeholderTextColor={colors.textMuted}
-              multiline
-            />
-
-            <Pressable accessibilityRole="button"
-              onPress={handleAddItem}
-              style={[styles.submitBtn, !newName.trim() && styles.submitBtnDisabled]}
-            >
-              <Ionicons name="add-circle" size={18} color="#fff" />
-              <Text style={styles.submitBtnText}>Add Item</Text>
-            </Pressable>
-          </ScrollView>
-        </View>
+          </View>
+        </KeyboardSafeView>
       </Modal>
     </View>
   );

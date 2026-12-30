@@ -200,7 +200,7 @@ const styles = StyleSheet.create({
   shieldBadge: { width: 32, height: 32, borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.15)', alignItems: 'center', justifyContent: 'center' },
   headerTitle: { fontSize: 17, fontWeight: '800', color: '#fff', letterSpacing: 0.2 },
   headerSub: { fontSize: 12, color: 'rgba(255,255,255,0.75)', marginTop: 1 },
-  body: { padding: 16, gap: 12 },
+  body: { padding: 16, gap: 12, paddingBottom: 100 },
   errorText: { color: colors.danger, fontSize: 13, marginBottom: 4 },
   card: { backgroundColor: colors.surface, borderRadius: 14, padding: 16 },
   sectionTitle: { fontSize: 14, fontWeight: '700', color: colors.text, marginBottom: 10 },

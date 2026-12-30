@@ -89,7 +89,7 @@ export function WebRecipesScreen({ navigation }: any) {
           </Pressable>
         </View>
       ) : (
-        <ScrollView contentContainerStyle={[styles.grid, { paddingBottom: insets.bottom + 24 }]} showsVerticalScrollIndicator={false}>
+        <ScrollView contentContainerStyle={[styles.grid, { paddingBottom: 100 }]} showsVerticalScrollIndicator={false}>
           {meals.map((m) => (
             <Pressable
               accessibilityRole="button"

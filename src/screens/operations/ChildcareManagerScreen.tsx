@@ -30,6 +30,7 @@ import {
 } from '../../store/useChildcareStore';
 import { useFamilyStore } from '../../store/useFamilyStore';
 import { useTranslation } from 'react-i18next';
+import { KeyboardSafeView } from '../../components/common/KeyboardSafeView';
 
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
@@ -800,114 +801,116 @@ export function ChildcareManagerScreen({ navigation }: any) {
         presentationStyle="pageSheet"
         onRequestClose={() => setShowAddCaregiverModal(false)}
       >
-        <ScrollView style={styles.modal} contentContainerStyle={{ paddingBottom: 60 }}>
-          <View style={styles.modalHandle} />
-          <Text style={styles.modalTitle}>Add Caregiver</Text>
+        <KeyboardSafeView>
+          <ScrollView style={styles.modal} contentContainerStyle={{ paddingBottom: 60 }}>
+            <View style={styles.modalHandle} />
+            <Text style={styles.modalTitle}>Add Caregiver</Text>
 
-          <Text style={styles.modalLabel}>Name</Text>
-          <TextInput accessibilityLabel="Caregiver name..."
-            style={styles.modalInput}
-            placeholder="Caregiver name..."
-            value={cgName}
-            onChangeText={setCgName}
-            placeholderTextColor={colors.textMuted}
-            autoFocus
-          />
-
-          <Text style={styles.modalLabel}>Type</Text>
-          <View style={styles.typeGrid}>
-            {CAREGIVER_TYPES.map((t) => (
-              <Pressable accessibilityRole="button"
-                key={t.type}
-                onPress={() => setCgType(t.type)}
-                style={[styles.typeChip, cgType === t.type && styles.typeChipActive]}
-              >
-                <Ionicons name={t.icon as any} size={16} color={cgType === t.type ? '#EF6C00' : colors.textMuted} />
-                <Text style={[styles.typeChipText, cgType === t.type && styles.typeChipTextActive]}>
-                  {t.label}
-                </Text>
-              </Pressable>
-            ))}
-          </View>
-
-          <Text style={styles.modalLabel}>Phone (optional)</Text>
-          <TextInput accessibilityLabel="+1 (555) 000-0000"
-            style={styles.modalInput}
-            placeholder="+1 (555) 000-0000"
-            value={cgPhone}
-            onChangeText={setCgPhone}
-            keyboardType="phone-pad"
-            placeholderTextColor={colors.textMuted}
-          />
-
-          <Text style={styles.modalLabel}>Hourly Rate ($)</Text>
-          <TextInput accessibilityLabel="0 for free/relative"
-            style={styles.modalInput}
-            placeholder="0 for free/relative"
-            value={cgRate}
-            onChangeText={setCgRate}
-            keyboardType="numeric"
-            placeholderTextColor={colors.textMuted}
-          />
-
-          <Text style={styles.modalLabel}>Rating</Text>
-          <StarRating rating={cgRating} onRate={setCgRating} />
-          <View style={{ height: 16 }} />
-
-          <Text style={styles.modalLabel}>Certifications (comma-separated)</Text>
-          <TextInput accessibilityLabel="e.g. CPR, First Aid"
-            style={styles.modalInput}
-            placeholder="e.g. CPR, First Aid"
-            value={cgCerts}
-            onChangeText={setCgCerts}
-            placeholderTextColor={colors.textMuted}
-          />
-
-          <Text style={styles.modalLabel}>Notes (optional)</Text>
-          <TextInput accessibilityLabel="Additional notes..."
-            style={[styles.modalInput, { height: 80, textAlignVertical: 'top' }]}
-            placeholder="Additional notes..."
-            value={cgNotes}
-            onChangeText={setCgNotes}
-            multiline
-            placeholderTextColor={colors.textMuted}
-          />
-
-          <Text style={styles.modalLabel}>Avatar Color</Text>
-          <View style={styles.colorRow}>
-            {AVATAR_COLORS.map((c) => (
-              <Pressable accessibilityRole="button"
-                key={c}
-                onPress={() => setCgColor(c)}
-                style={[styles.colorSwatch, { backgroundColor: c }, cgColor === c && styles.colorSwatchSelected]}
-              />
-            ))}
-          </View>
-
-          <View style={styles.switchRow}>
-            <Text style={styles.switchLabel}>Mark as Preferred</Text>
-            <Switch
-              value={cgPreferred}
-              onValueChange={setCgPreferred}
-              trackColor={{ false: colors.border, true: '#EF6C00' }}
+            <Text style={styles.modalLabel}>Name</Text>
+            <TextInput accessibilityLabel="Caregiver name..."
+              style={styles.modalInput}
+              placeholder="Caregiver name..."
+              value={cgName}
+              onChangeText={setCgName}
+              placeholderTextColor={colors.textMuted}
+              autoFocus
             />
-          </View>
 
-          <Button
-            title="Add Caregiver"
-            onPress={handleAddCaregiver}
-            fullWidth
-            size="lg"
-            disabled={!cgName.trim()}
-          />
-          <Button
-            title="Cancel"
-            onPress={() => setShowAddCaregiverModal(false)}
-            variant="ghost"
-            fullWidth
-            style={{ marginTop: 8 }}
-          />
-        </ScrollView>
+            <Text style={styles.modalLabel}>Type</Text>
+            <View style={styles.typeGrid}>
+              {CAREGIVER_TYPES.map((t) => (
+                <Pressable accessibilityRole="button"
+                  key={t.type}
+                  onPress={() => setCgType(t.type)}
+                  style={[styles.typeChip, cgType === t.type && styles.typeChipActive]}
+                >
+                  <Ionicons name={t.icon as any} size={16} color={cgType === t.type ? '#EF6C00' : colors.textMuted} />
+                  <Text style={[styles.typeChipText, cgType === t.type && styles.typeChipTextActive]}>
+                    {t.label}
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
+
+            <Text style={styles.modalLabel}>Phone (optional)</Text>
+            <TextInput accessibilityLabel="+1 (555) 000-0000"
+              style={styles.modalInput}
+              placeholder="+1 (555) 000-0000"
+              value={cgPhone}
+              onChangeText={setCgPhone}
+              keyboardType="phone-pad"
+              placeholderTextColor={colors.textMuted}
+            />
+
+            <Text style={styles.modalLabel}>Hourly Rate ($)</Text>
+            <TextInput accessibilityLabel="0 for free/relative"
+              style={styles.modalInput}
+              placeholder="0 for free/relative"
+              value={cgRate}
+              onChangeText={setCgRate}
+              keyboardType="numeric"
+              placeholderTextColor={colors.textMuted}
+            />
+
+            <Text style={styles.modalLabel}>Rating</Text>
+            <StarRating rating={cgRating} onRate={setCgRating} />
+            <View style={{ height: 16 }} />
+
+            <Text style={styles.modalLabel}>Certifications (comma-separated)</Text>
+            <TextInput accessibilityLabel="e.g. CPR, First Aid"
+              style={styles.modalInput}
+              placeholder="e.g. CPR, First Aid"
+              value={cgCerts}
+              onChangeText={setCgCerts}
+              placeholderTextColor={colors.textMuted}
+            />
+
+            <Text style={styles.modalLabel}>Notes (optional)</Text>
+            <TextInput accessibilityLabel="Additional notes..."
+              style={[styles.modalInput, { height: 80, textAlignVertical: 'top' }]}
+              placeholder="Additional notes..."
+              value={cgNotes}
+              onChangeText={setCgNotes}
+              multiline
+              placeholderTextColor={colors.textMuted}
+            />
+
+            <Text style={styles.modalLabel}>Avatar Color</Text>
+            <View style={styles.colorRow}>
+              {AVATAR_COLORS.map((c) => (
+                <Pressable accessibilityRole="button"
+                  key={c}
+                  onPress={() => setCgColor(c)}
+                  style={[styles.colorSwatch, { backgroundColor: c }, cgColor === c && styles.colorSwatchSelected]}
+                />
+              ))}
+            </View>
+
+            <View style={styles.switchRow}>
+              <Text style={styles.switchLabel}>Mark as Preferred</Text>
+              <Switch
+                value={cgPreferred}
+                onValueChange={setCgPreferred}
+                trackColor={{ false: colors.border, true: '#EF6C00' }}
+              />
+            </View>
+
+            <Button
+              title="Add Caregiver"
+              onPress={handleAddCaregiver}
+              fullWidth
+              size="lg"
+              disabled={!cgName.trim()}
+            />
+            <Button
+              title="Cancel"
+              onPress={() => setShowAddCaregiverModal(false)}
+              variant="ghost"
+              fullWidth
+              style={{ marginTop: 8 }}
+            />
+          </ScrollView>
+        </KeyboardSafeView>
       </Modal>
 
       {/* Add Booking Modal */}
@@ -917,120 +920,122 @@ export function ChildcareManagerScreen({ navigation }: any) {
         presentationStyle="pageSheet"
         onRequestClose={() => setShowAddBookingModal(false)}
       >
-        <ScrollView style={styles.modal} contentContainerStyle={{ paddingBottom: 60 }}>
-          <View style={styles.modalHandle} />
-          <Text style={styles.modalTitle}>Add Booking</Text>
+        <KeyboardSafeView>
+          <ScrollView style={styles.modal} contentContainerStyle={{ paddingBottom: 60 }}>
+            <View style={styles.modalHandle} />
+            <Text style={styles.modalTitle}>Add Booking</Text>
 
-          <Text style={styles.modalLabel}>Caregiver</Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 16 }}>
-            {caregivers.map((c) => (
-              <Pressable accessibilityRole="button"
-                key={c.id}
-                onPress={() => setBkCaregiverId(c.id)}
-                style={[styles.cgChip, bkCaregiverId === c.id && styles.cgChipActive]}
-              >
-                <View style={[styles.cgChipAvatar, { backgroundColor: c.avatarColor }]}>
-                  <Text style={styles.cgChipAvatarText}>{c.name.charAt(0)}</Text>
+            <Text style={styles.modalLabel}>Caregiver</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 16 }}>
+              {caregivers.map((c) => (
+                <Pressable accessibilityRole="button"
+                  key={c.id}
+                  onPress={() => setBkCaregiverId(c.id)}
+                  style={[styles.cgChip, bkCaregiverId === c.id && styles.cgChipActive]}
+                >
+                  <View style={[styles.cgChipAvatar, { backgroundColor: c.avatarColor }]}>
+                    <Text style={styles.cgChipAvatarText}>{c.name.charAt(0)}</Text>
+                  </View>
+                  <Text style={styles.cgChipText}>{c.name.split(' ')[0]}</Text>
+                </Pressable>
+              ))}
+            </ScrollView>
+
+            {children.length > 0 && (
+              <>
+                <Text style={styles.modalLabel}>Which kids? (optional)</Text>
+                <View style={[styles.typeGrid, { marginBottom: 16 }]}>
+                  {children.map((child) => (
+                    <Pressable accessibilityRole="button"
+                      key={child.id}
+                      onPress={() => toggleBkChild(child.id)}
+                      style={[styles.typeChip, bkChildIds.includes(child.id) && styles.typeChipActive]}
+                    >
+                      <Text style={[styles.typeChipText, bkChildIds.includes(child.id) && styles.typeChipTextActive]}>
+                        {child.name}
+                      </Text>
+                    </Pressable>
+                  ))}
                 </View>
-                <Text style={styles.cgChipText}>{c.name.split(' ')[0]}</Text>
-              </Pressable>
-            ))}
+              </>
+            )}
+
+            <Text style={styles.modalLabel}>Date (YYYY-MM-DD)</Text>
+            <TextInput accessibilityLabel="2026-07-04"
+              style={[styles.modalInput, bkDateError && styles.modalInputError]}
+              placeholder="2026-07-04"
+              value={bkDate}
+              onChangeText={setBkDate}
+              placeholderTextColor={colors.textMuted}
+            />
+            {bkDateError && <Text style={styles.modalErrorText}>{bkDateError}</Text>}
+
+            <Text style={styles.modalLabel}>Start Time</Text>
+            <TextInput accessibilityLabel="Start Time"
+              style={[styles.modalInput, bkStartTimeError && styles.modalInputError]}
+              placeholder='e.g. "6:00 PM"'
+              value={bkStartTime}
+              onChangeText={setBkStartTime}
+              placeholderTextColor={colors.textMuted}
+            />
+            {bkStartTimeError && <Text style={styles.modalErrorText}>{bkStartTimeError}</Text>}
+
+            <Text style={styles.modalLabel}>End Time</Text>
+            <TextInput accessibilityLabel="End Time"
+              style={[styles.modalInput, bkEndTimeError && styles.modalInputError]}
+              placeholder='e.g. "10:00 PM"'
+              value={bkEndTime}
+              onChangeText={handleEndTimeChange}
+              placeholderTextColor={colors.textMuted}
+            />
+            {bkEndTimeError && <Text style={styles.modalErrorText}>{bkEndTimeError}</Text>}
+
+            <Text style={styles.modalLabel}>Hours Worked (auto-calculated)</Text>
+            <TextInput accessibilityLabel="e.g. 4"
+              style={styles.modalInput}
+              placeholder="e.g. 4"
+              value={bkHours}
+              onChangeText={setBkHours}
+              keyboardType="numeric"
+              placeholderTextColor={colors.textMuted}
+            />
+
+            <Text style={styles.modalLabel}>Amount to Pay ($, auto-calculated)</Text>
+            <TextInput accessibilityLabel="e.g. 60.00"
+              style={styles.modalInput}
+              placeholder="e.g. 60.00"
+              value={bkAmountPaid}
+              onChangeText={setBkAmountPaid}
+              keyboardType="decimal-pad"
+              placeholderTextColor={colors.textMuted}
+            />
+
+            <Text style={styles.modalLabel}>Notes (optional)</Text>
+            <TextInput accessibilityLabel="Special instructions..."
+              style={[styles.modalInput, { height: 80, textAlignVertical: 'top' }]}
+              placeholder="Special instructions..."
+              value={bkNotes}
+              onChangeText={setBkNotes}
+              multiline
+              placeholderTextColor={colors.textMuted}
+            />
+
+            <Button
+              title="Add Booking"
+              onPress={handleAddBooking}
+              fullWidth
+              size="lg"
+              disabled={!bkCaregiverId || !bkDate || !bkStartTime || !bkEndTime || bkHasErrors}
+            />
+            <Button
+              title="Cancel"
+              onPress={() => setShowAddBookingModal(false)}
+              variant="ghost"
+              fullWidth
+              style={{ marginTop: 8 }}
+            />
           </ScrollView>
-
-          {children.length > 0 && (
-            <>
-              <Text style={styles.modalLabel}>Which kids? (optional)</Text>
-              <View style={[styles.typeGrid, { marginBottom: 16 }]}>
-                {children.map((child) => (
-                  <Pressable accessibilityRole="button"
-                    key={child.id}
-                    onPress={() => toggleBkChild(child.id)}
-                    style={[styles.typeChip, bkChildIds.includes(child.id) && styles.typeChipActive]}
-                  >
-                    <Text style={[styles.typeChipText, bkChildIds.includes(child.id) && styles.typeChipTextActive]}>
-                      {child.name}
-                    </Text>
-                  </Pressable>
-                ))}
-              </View>
-            </>
-          )}
-
-          <Text style={styles.modalLabel}>Date (YYYY-MM-DD)</Text>
-          <TextInput accessibilityLabel="2026-07-04"
-            style={[styles.modalInput, bkDateError && styles.modalInputError]}
-            placeholder="2026-07-04"
-            value={bkDate}
-            onChangeText={setBkDate}
-            placeholderTextColor={colors.textMuted}
-          />
-          {bkDateError && <Text style={styles.modalErrorText}>{bkDateError}</Text>}
-
-          <Text style={styles.modalLabel}>Start Time</Text>
-          <TextInput accessibilityLabel="Start Time"
-            style={[styles.modalInput, bkStartTimeError && styles.modalInputError]}
-            placeholder='e.g. "6:00 PM"'
-            value={bkStartTime}
-            onChangeText={setBkStartTime}
-            placeholderTextColor={colors.textMuted}
-          />
-          {bkStartTimeError && <Text style={styles.modalErrorText}>{bkStartTimeError}</Text>}
-
-          <Text style={styles.modalLabel}>End Time</Text>
-          <TextInput accessibilityLabel="End Time"
-            style={[styles.modalInput, bkEndTimeError && styles.modalInputError]}
-            placeholder='e.g. "10:00 PM"'
-            value={bkEndTime}
-            onChangeText={handleEndTimeChange}
-            placeholderTextColor={colors.textMuted}
-          />
-          {bkEndTimeError && <Text style={styles.modalErrorText}>{bkEndTimeError}</Text>}
-
-          <Text style={styles.modalLabel}>Hours Worked (auto-calculated)</Text>
-          <TextInput accessibilityLabel="e.g. 4"
-            style={styles.modalInput}
-            placeholder="e.g. 4"
-            value={bkHours}
-            onChangeText={setBkHours}
-            keyboardType="numeric"
-            placeholderTextColor={colors.textMuted}
-          />
-
-          <Text style={styles.modalLabel}>Amount to Pay ($, auto-calculated)</Text>
-          <TextInput accessibilityLabel="e.g. 60.00"
-            style={styles.modalInput}
-            placeholder="e.g. 60.00"
-            value={bkAmountPaid}
-            onChangeText={setBkAmountPaid}
-            keyboardType="decimal-pad"
-            placeholderTextColor={colors.textMuted}
-          />
-
-          <Text style={styles.modalLabel}>Notes (optional)</Text>
-          <TextInput accessibilityLabel="Special instructions..."
-            style={[styles.modalInput, { height: 80, textAlignVertical: 'top' }]}
-            placeholder="Special instructions..."
-            value={bkNotes}
-            onChangeText={setBkNotes}
-            multiline
-            placeholderTextColor={colors.textMuted}
-          />
-
-          <Button
-            title="Add Booking"
-            onPress={handleAddBooking}
-            fullWidth
-            size="lg"
-            disabled={!bkCaregiverId || !bkDate || !bkStartTime || !bkEndTime || bkHasErrors}
-          />
-          <Button
-            title="Cancel"
-            onPress={() => setShowAddBookingModal(false)}
-            variant="ghost"
-            fullWidth
-            style={{ marginTop: 8 }}
-          />
-        </ScrollView>
+        </KeyboardSafeView>
       </Modal>
 
       {/* Daycare Enrollment Modal */}
@@ -1040,60 +1045,62 @@ export function ChildcareManagerScreen({ navigation }: any) {
         presentationStyle="pageSheet"
         onRequestClose={() => setShowEnrollmentModal(null)}
       >
-        <ScrollView style={styles.modal} contentContainerStyle={{ paddingBottom: 60 }}>
-          <View style={styles.modalHandle} />
-          <Text style={styles.modalTitle}>Weekly Enrollment</Text>
+        <KeyboardSafeView>
+          <ScrollView style={styles.modal} contentContainerStyle={{ paddingBottom: 60 }}>
+            <View style={styles.modalHandle} />
+            <Text style={styles.modalTitle}>Weekly Enrollment</Text>
 
-          <Text style={styles.modalLabel}>Days</Text>
-          <View style={[styles.typeGrid, { marginBottom: 16 }]}>
-            {WEEKDAYS.map((day) => (
-              <Pressable accessibilityRole="button"
-                key={day}
-                onPress={() => toggleEnDay(day)}
-                style={[styles.typeChip, enSchedule.includes(day) && styles.typeChipActive]}
-              >
-                <Text style={[styles.typeChipText, enSchedule.includes(day) && styles.typeChipTextActive]}>{day}</Text>
-              </Pressable>
-            ))}
-          </View>
+            <Text style={styles.modalLabel}>Days</Text>
+            <View style={[styles.typeGrid, { marginBottom: 16 }]}>
+              {WEEKDAYS.map((day) => (
+                <Pressable accessibilityRole="button"
+                  key={day}
+                  onPress={() => toggleEnDay(day)}
+                  style={[styles.typeChip, enSchedule.includes(day) && styles.typeChipActive]}
+                >
+                  <Text style={[styles.typeChipText, enSchedule.includes(day) && styles.typeChipTextActive]}>{day}</Text>
+                </Pressable>
+              ))}
+            </View>
 
-          <Text style={styles.modalLabel}>Drop-off Time</Text>
-          <TextInput accessibilityLabel="Drop-off Time"
-            style={styles.modalInput}
-            placeholder='e.g. "7:30 AM"'
-            value={enStartTime}
-            onChangeText={setEnStartTime}
-            placeholderTextColor={colors.textMuted}
-          />
+            <Text style={styles.modalLabel}>Drop-off Time</Text>
+            <TextInput accessibilityLabel="Drop-off Time"
+              style={styles.modalInput}
+              placeholder='e.g. "7:30 AM"'
+              value={enStartTime}
+              onChangeText={setEnStartTime}
+              placeholderTextColor={colors.textMuted}
+            />
 
-          <Text style={styles.modalLabel}>Pick-up Time</Text>
-          <TextInput accessibilityLabel="Pick-up Time"
-            style={styles.modalInput}
-            placeholder='e.g. "5:30 PM"'
-            value={enEndTime}
-            onChangeText={setEnEndTime}
-            placeholderTextColor={colors.textMuted}
-          />
+            <Text style={styles.modalLabel}>Pick-up Time</Text>
+            <TextInput accessibilityLabel="Pick-up Time"
+              style={styles.modalInput}
+              placeholder='e.g. "5:30 PM"'
+              value={enEndTime}
+              onChangeText={setEnEndTime}
+              placeholderTextColor={colors.textMuted}
+            />
 
-          <Text style={styles.modalLabel}>Monthly Tuition ($)</Text>
-          <TextInput accessibilityLabel="e.g. 950"
-            style={styles.modalInput}
-            placeholder="e.g. 950"
-            value={enTuition}
-            onChangeText={setEnTuition}
-            keyboardType="numeric"
-            placeholderTextColor={colors.textMuted}
-          />
+            <Text style={styles.modalLabel}>Monthly Tuition ($)</Text>
+            <TextInput accessibilityLabel="e.g. 950"
+              style={styles.modalInput}
+              placeholder="e.g. 950"
+              value={enTuition}
+              onChangeText={setEnTuition}
+              keyboardType="numeric"
+              placeholderTextColor={colors.textMuted}
+            />
 
-          <Button title="Save Enrollment" onPress={handleSaveEnrollment} fullWidth size="lg" />
-          <Button
-            title="Cancel"
-            onPress={() => setShowEnrollmentModal(null)}
-            variant="ghost"
-            fullWidth
-            style={{ marginTop: 8 }}
-          />
-        </ScrollView>
+            <Button title="Save Enrollment" onPress={handleSaveEnrollment} fullWidth size="lg" />
+            <Button
+              title="Cancel"
+              onPress={() => setShowEnrollmentModal(null)}
+              variant="ghost"
+              fullWidth
+              style={{ marginTop: 8 }}
+            />
+          </ScrollView>
+        </KeyboardSafeView>
       </Modal>
 
       {/* Care Info Modal */}
@@ -1103,95 +1110,97 @@ export function ChildcareManagerScreen({ navigation }: any) {
         presentationStyle="pageSheet"
         onRequestClose={() => setShowCareInfoModal(null)}
       >
-        <ScrollView style={styles.modal} contentContainerStyle={{ paddingBottom: 60 }}>
-          <View style={styles.modalHandle} />
-          <Text style={styles.modalTitle}>
-            Care Info{showCareInfoModal ? ` — ${members.find((m) => m.id === showCareInfoModal)?.name ?? ''}` : ''}
-          </Text>
+        <KeyboardSafeView>
+          <ScrollView style={styles.modal} contentContainerStyle={{ paddingBottom: 60 }}>
+            <View style={styles.modalHandle} />
+            <Text style={styles.modalTitle}>
+              Care Info{showCareInfoModal ? ` — ${members.find((m) => m.id === showCareInfoModal)?.name ?? ''}` : ''}
+            </Text>
 
-          <Text style={styles.modalLabel}>Allergies (comma-separated)</Text>
-          <TextInput accessibilityLabel="e.g. Peanuts, Bee stings"
-            style={styles.modalInput}
-            placeholder="e.g. Peanuts, Bee stings"
-            value={ciAllergies}
-            onChangeText={setCiAllergies}
-            placeholderTextColor={colors.textMuted}
-          />
+            <Text style={styles.modalLabel}>Allergies (comma-separated)</Text>
+            <TextInput accessibilityLabel="e.g. Peanuts, Bee stings"
+              style={styles.modalInput}
+              placeholder="e.g. Peanuts, Bee stings"
+              value={ciAllergies}
+              onChangeText={setCiAllergies}
+              placeholderTextColor={colors.textMuted}
+            />
 
-          <Text style={styles.modalLabel}>Medical Conditions (comma-separated)</Text>
-          <TextInput accessibilityLabel="e.g. Asthma"
-            style={styles.modalInput}
-            placeholder="e.g. Asthma"
-            value={ciConditions}
-            onChangeText={setCiConditions}
-            placeholderTextColor={colors.textMuted}
-          />
+            <Text style={styles.modalLabel}>Medical Conditions (comma-separated)</Text>
+            <TextInput accessibilityLabel="e.g. Asthma"
+              style={styles.modalInput}
+              placeholder="e.g. Asthma"
+              value={ciConditions}
+              onChangeText={setCiConditions}
+              placeholderTextColor={colors.textMuted}
+            />
 
-          <Text style={styles.modalLabel}>Blood Type (optional)</Text>
-          <TextInput accessibilityLabel="e.g. O+"
-            style={styles.modalInput}
-            placeholder="e.g. O+"
-            value={ciBloodType}
-            onChangeText={setCiBloodType}
-            placeholderTextColor={colors.textMuted}
-          />
+            <Text style={styles.modalLabel}>Blood Type (optional)</Text>
+            <TextInput accessibilityLabel="e.g. O+"
+              style={styles.modalInput}
+              placeholder="e.g. O+"
+              value={ciBloodType}
+              onChangeText={setCiBloodType}
+              placeholderTextColor={colors.textMuted}
+            />
 
-          <Text style={styles.modalLabel}>Doctor Name</Text>
-          <TextInput accessibilityLabel="e.g. Dr. Martinez"
-            style={styles.modalInput}
-            placeholder="e.g. Dr. Martinez"
-            value={ciDoctorName}
-            onChangeText={setCiDoctorName}
-            placeholderTextColor={colors.textMuted}
-          />
+            <Text style={styles.modalLabel}>Doctor Name</Text>
+            <TextInput accessibilityLabel="e.g. Dr. Martinez"
+              style={styles.modalInput}
+              placeholder="e.g. Dr. Martinez"
+              value={ciDoctorName}
+              onChangeText={setCiDoctorName}
+              placeholderTextColor={colors.textMuted}
+            />
 
-          <Text style={styles.modalLabel}>Doctor Phone</Text>
-          <TextInput accessibilityLabel="+1 (555) 000-0000"
-            style={styles.modalInput}
-            placeholder="+1 (555) 000-0000"
-            value={ciDoctorPhone}
-            onChangeText={setCiDoctorPhone}
-            keyboardType="phone-pad"
-            placeholderTextColor={colors.textMuted}
-          />
+            <Text style={styles.modalLabel}>Doctor Phone</Text>
+            <TextInput accessibilityLabel="+1 (555) 000-0000"
+              style={styles.modalInput}
+              placeholder="+1 (555) 000-0000"
+              value={ciDoctorPhone}
+              onChangeText={setCiDoctorPhone}
+              keyboardType="phone-pad"
+              placeholderTextColor={colors.textMuted}
+            />
 
-          <Text style={styles.modalLabel}>Emergency Contact Name</Text>
-          <TextInput accessibilityLabel="e.g. Grandma Rosa"
-            style={styles.modalInput}
-            placeholder="e.g. Grandma Rosa"
-            value={ciEcName}
-            onChangeText={setCiEcName}
-            placeholderTextColor={colors.textMuted}
-          />
+            <Text style={styles.modalLabel}>Emergency Contact Name</Text>
+            <TextInput accessibilityLabel="e.g. Grandma Rosa"
+              style={styles.modalInput}
+              placeholder="e.g. Grandma Rosa"
+              value={ciEcName}
+              onChangeText={setCiEcName}
+              placeholderTextColor={colors.textMuted}
+            />
 
-          <Text style={styles.modalLabel}>Emergency Contact Relationship</Text>
-          <TextInput accessibilityLabel="e.g. Grandmother"
-            style={styles.modalInput}
-            placeholder="e.g. Grandmother"
-            value={ciEcRelationship}
-            onChangeText={setCiEcRelationship}
-            placeholderTextColor={colors.textMuted}
-          />
+            <Text style={styles.modalLabel}>Emergency Contact Relationship</Text>
+            <TextInput accessibilityLabel="e.g. Grandmother"
+              style={styles.modalInput}
+              placeholder="e.g. Grandmother"
+              value={ciEcRelationship}
+              onChangeText={setCiEcRelationship}
+              placeholderTextColor={colors.textMuted}
+            />
 
-          <Text style={styles.modalLabel}>Emergency Contact Phone</Text>
-          <TextInput accessibilityLabel="+1 (555) 000-0000"
-            style={styles.modalInput}
-            placeholder="+1 (555) 000-0000"
-            value={ciEcPhone}
-            onChangeText={setCiEcPhone}
-            keyboardType="phone-pad"
-            placeholderTextColor={colors.textMuted}
-          />
+            <Text style={styles.modalLabel}>Emergency Contact Phone</Text>
+            <TextInput accessibilityLabel="+1 (555) 000-0000"
+              style={styles.modalInput}
+              placeholder="+1 (555) 000-0000"
+              value={ciEcPhone}
+              onChangeText={setCiEcPhone}
+              keyboardType="phone-pad"
+              placeholderTextColor={colors.textMuted}
+            />
 
-          <Button title="Save Care Info" onPress={handleSaveCareInfo} fullWidth size="lg" />
-          <Button
-            title="Cancel"
-            onPress={() => setShowCareInfoModal(null)}
-            variant="ghost"
-            fullWidth
-            style={{ marginTop: 8 }}
-          />
-        </ScrollView>
+            <Button title="Save Care Info" onPress={handleSaveCareInfo} fullWidth size="lg" />
+            <Button
+              title="Cancel"
+              onPress={() => setShowCareInfoModal(null)}
+              variant="ghost"
+              fullWidth
+              style={{ marginTop: 8 }}
+            />
+          </ScrollView>
+        </KeyboardSafeView>
       </Modal>
     </View>
   );

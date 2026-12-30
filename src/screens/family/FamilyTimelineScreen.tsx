@@ -17,6 +17,7 @@ import { Avatar } from '../../components/common/Avatar';
 import { Button } from '../../components/common/Button';
 import { useTimelineStore, TimelineEntry, TimelineType } from '../../store/useTimelineStore';
 import { useFamilyStore } from '../../store/useFamilyStore';
+import { KeyboardSafeView } from '../../components/common/KeyboardSafeView';
 
 const ENTRY_TYPES: TimelineType[] = ['achievement', 'milestone', 'memory', 'event', 'goal', 'family'];
 const QUICK_EMOJIS = ['🏆', '🎉', '❤️', '🌟', '🎂', '🏠', '✈️', '🎓', '👶', '💑', '🌱', '🔥'];
@@ -237,71 +238,73 @@ export function FamilyTimelineScreen({ navigation }: any) {
       </CollapsibleHeader>
 
       <Modal visible={showModal} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setShowModal(false)}>
-        <ScrollView style={styles.modal} contentContainerStyle={{ paddingBottom: 40 }}>
-          <View style={styles.modalHandle} />
-          <Text style={styles.modalTitle}>{t('family.screens.familyTimeline.modalTitle')}</Text>
+        <KeyboardSafeView>
+          <ScrollView style={styles.modal} contentContainerStyle={{ paddingBottom: 40 }}>
+            <View style={styles.modalHandle} />
+            <Text style={styles.modalTitle}>{t('family.screens.familyTimeline.modalTitle')}</Text>
 
-          <Text style={styles.modalLabel}>{t('family.screens.familyTimeline.modalLabelType')}</Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 16 }}>
-            {ENTRY_TYPES.map((entryType) => {
-              const cfg = TYPE_CONFIG[entryType];
-              return (
-                <Pressable accessibilityRole="button" key={entryType} onPress={() => setNewType(entryType)} style={[styles.typeChip, newType === entryType && { backgroundColor: cfg.color + '20', borderColor: cfg.color }]}>
-                  <Ionicons name={cfg.icon as any} size={14} color={newType === entryType ? cfg.color : colors.textSecondary} />
-                  <Text style={[styles.typeChipText, newType === entryType && { color: cfg.color }]}>{t(`family.screens.familyTimeline.${cfg.labelKey}`)}</Text>
+            <Text style={styles.modalLabel}>{t('family.screens.familyTimeline.modalLabelType')}</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 16 }}>
+              {ENTRY_TYPES.map((entryType) => {
+                const cfg = TYPE_CONFIG[entryType];
+                return (
+                  <Pressable accessibilityRole="button" key={entryType} onPress={() => setNewType(entryType)} style={[styles.typeChip, newType === entryType && { backgroundColor: cfg.color + '20', borderColor: cfg.color }]}>
+                    <Ionicons name={cfg.icon as any} size={14} color={newType === entryType ? cfg.color : colors.textSecondary} />
+                    <Text style={[styles.typeChipText, newType === entryType && { color: cfg.color }]}>{t(`family.screens.familyTimeline.${cfg.labelKey}`)}</Text>
+                  </Pressable>
+                );
+              })}
+            </ScrollView>
+
+            <Text style={styles.modalLabel}>Emoji</Text>
+            <View style={styles.emojiGrid}>
+              {QUICK_EMOJIS.map((e) => (
+                <Pressable accessibilityRole="button" key={e} onPress={() => setNewEmoji(e)} style={[styles.emojiBtn, newEmoji === e && styles.emojiBtnActive]}>
+                  <Text style={styles.emojiText}>{e}</Text>
                 </Pressable>
-              );
-            })}
-          </ScrollView>
-
-          <Text style={styles.modalLabel}>Emoji</Text>
-          <View style={styles.emojiGrid}>
-            {QUICK_EMOJIS.map((e) => (
-              <Pressable accessibilityRole="button" key={e} onPress={() => setNewEmoji(e)} style={[styles.emojiBtn, newEmoji === e && styles.emojiBtnActive]}>
-                <Text style={styles.emojiText}>{e}</Text>
-              </Pressable>
-            ))}
-          </View>
-
-          <Text style={styles.modalLabel}>Title *</Text>
-          <TextInput accessibilityLabel="e.g. Aiden's First Home Run" style={styles.modalInput} placeholder="e.g. Aiden's First Home Run" value={newTitle} onChangeText={setNewTitle} placeholderTextColor={colors.textMuted} autoFocus />
-
-          <Text style={styles.modalLabel}>Description</Text>
-          <TextInput accessibilityLabel="Describe this moment..."
-            style={[styles.modalInput, styles.modalTextarea]}
-            placeholder="Describe this moment..."
-            value={newDesc}
-            onChangeText={setNewDesc}
-            multiline
-            numberOfLines={4}
-            placeholderTextColor={colors.textMuted}
-            textAlignVertical="top"
-          />
-
-          <Text style={styles.modalLabel}>About</Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 16 }}>
-            <Pressable accessibilityRole="button" onPress={() => setNewMemberId(null)} style={[styles.memberChip, !newMemberId && styles.memberChipActive]}>
-              <Text style={styles.memberChipName}>Family</Text>
-            </Pressable>
-            {members.map((m) => (
-              <Pressable accessibilityRole="button" key={m.id} onPress={() => setNewMemberId(m.id)} style={[styles.memberChip, newMemberId === m.id && styles.memberChipActive]}>
-                <Avatar name={m.name} color={m.avatarColor} size={28} />
-                <Text style={styles.memberChipName}>{m.name.split(' ')[0]}</Text>
-              </Pressable>
-            ))}
-          </ScrollView>
-
-          <View style={styles.highlightRow}>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.highlightLabel}>Mark as Highlight</Text>
-              <Text style={styles.highlightDesc}>Featured moments are shown with a gold star</Text>
+              ))}
             </View>
-            <Switch value={newHighlight} onValueChange={setNewHighlight} trackColor={{ true: '#F5A623' }} />
-          </View>
 
-          <Button title="Add to Timeline" onPress={handleAdd} fullWidth size="lg" disabled={!newTitle.trim()} style={{ marginTop: 8 }} />
-          <Button title="Cancel" onPress={() => setShowModal(false)} variant="ghost" fullWidth style={{ marginTop: 8 }} />
-        </ScrollView>
+            <Text style={styles.modalLabel}>Title *</Text>
+            <TextInput accessibilityLabel="e.g. Aiden's First Home Run" style={styles.modalInput} placeholder="e.g. Aiden's First Home Run" value={newTitle} onChangeText={setNewTitle} placeholderTextColor={colors.textMuted} autoFocus />
+
+            <Text style={styles.modalLabel}>Description</Text>
+            <TextInput accessibilityLabel="Describe this moment..."
+              style={[styles.modalInput, styles.modalTextarea]}
+              placeholder="Describe this moment..."
+              value={newDesc}
+              onChangeText={setNewDesc}
+              multiline
+              numberOfLines={4}
+              placeholderTextColor={colors.textMuted}
+              textAlignVertical="top"
+            />
+
+            <Text style={styles.modalLabel}>About</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 16 }}>
+              <Pressable accessibilityRole="button" onPress={() => setNewMemberId(null)} style={[styles.memberChip, !newMemberId && styles.memberChipActive]}>
+                <Text style={styles.memberChipName}>Family</Text>
+              </Pressable>
+              {members.map((m) => (
+                <Pressable accessibilityRole="button" key={m.id} onPress={() => setNewMemberId(m.id)} style={[styles.memberChip, newMemberId === m.id && styles.memberChipActive]}>
+                  <Avatar name={m.name} color={m.avatarColor} size={28} />
+                  <Text style={styles.memberChipName}>{m.name.split(' ')[0]}</Text>
+                </Pressable>
+              ))}
+            </ScrollView>
+
+            <View style={styles.highlightRow}>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.highlightLabel}>Mark as Highlight</Text>
+                <Text style={styles.highlightDesc}>Featured moments are shown with a gold star</Text>
+              </View>
+              <Switch value={newHighlight} onValueChange={setNewHighlight} trackColor={{ true: '#F5A623' }} />
+            </View>
+
+            <Button title="Add to Timeline" onPress={handleAdd} fullWidth size="lg" disabled={!newTitle.trim()} style={{ marginTop: 8 }} />
+            <Button title="Cancel" onPress={() => setShowModal(false)} variant="ghost" fullWidth style={{ marginTop: 8 }} />
+          </ScrollView>
+        </KeyboardSafeView>
       </Modal>
     </View>
   );

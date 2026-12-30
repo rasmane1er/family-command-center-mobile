@@ -204,7 +204,7 @@ const styles = StyleSheet.create({
   back: { marginRight: 12 },
   headerTitle: { flex: 1, fontSize: 18, fontWeight: '800', color: TEXT, textAlign: 'center' },
 
-  content: { padding: 16, paddingBottom: 40 },
+  content: { padding: 16, paddingBottom: 100 },
   card: { backgroundColor: CARD, borderRadius: 16, padding: 16, marginBottom: 14, shadowColor: '#000', shadowOpacity: 0.06, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 2 },
 
   pickTitle: { fontSize: 17, fontWeight: '800', color: TEXT, textAlign: 'center' },

@@ -30,6 +30,7 @@ import {
 import { useFamilyStore } from '../../store/useFamilyStore';
 import { useAuthStore } from '../../store/useAuthStore';
 import { useTranslation } from 'react-i18next';
+import { KeyboardSafeView } from '../../components/common/KeyboardSafeView';
 
 const SUBJECT_COLORS: SubjectColor[] = [
   '#E74C3C',
@@ -443,112 +444,114 @@ const visibleChildren =
         presentationStyle="pageSheet"
         onRequestClose={() => setShowAddModal(false)}
       >
-        <ScrollView style={styles.modal} contentContainerStyle={{ paddingBottom: 60 }}>
-          <View style={styles.modalHandle} />
-          <Text style={styles.modalTitle}>{t('homework.addAssignment')}</Text>
+        <KeyboardSafeView>
+          <ScrollView style={styles.modal} contentContainerStyle={{ paddingBottom: 60 }}>
+            <View style={styles.modalHandle} />
+            <Text style={styles.modalTitle}>{t('homework.addAssignment')}</Text>
 
-          <Text style={styles.modalLabel}>Member</Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 16 }}>
-           {visibleChildren.map((m) => (
-              <Pressable accessibilityRole="button"
-                key={m.id}
-                onPress={() => setModalMemberId(m.id)}
-                style={[styles.memberChip, modalMemberId === m.id && styles.memberChipActive]}
-              >
-                <Avatar name={m.name} color={m.avatarColor} size={26} />
-                <Text style={styles.memberChipText}>{m.name.split(' ')[0]}</Text>
-              </Pressable>
-            ))}
+            <Text style={styles.modalLabel}>Member</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 16 }}>
+             {visibleChildren.map((m) => (
+                <Pressable accessibilityRole="button"
+                  key={m.id}
+                  onPress={() => setModalMemberId(m.id)}
+                  style={[styles.memberChip, modalMemberId === m.id && styles.memberChipActive]}
+                >
+                  <Avatar name={m.name} color={m.avatarColor} size={26} />
+                  <Text style={styles.memberChipText}>{m.name.split(' ')[0]}</Text>
+                </Pressable>
+              ))}
+            </ScrollView>
+
+            <Text style={styles.modalLabel}>Subject</Text>
+            <TextInput accessibilityLabel="e.g. Math, Science, English..."
+              style={styles.modalInput}
+              placeholder="e.g. Math, Science, English..."
+              value={modalSubject}
+              onChangeText={setModalSubject}
+              placeholderTextColor={colors.textMuted}
+            />
+
+            <Text style={styles.modalLabel}>Subject Color</Text>
+            <View style={styles.colorRow}>
+              {SUBJECT_COLORS.map((c) => (
+                <Pressable accessibilityRole="button"
+                  key={c}
+                  onPress={() => setModalSubjectColor(c)}
+                  style={[styles.colorSwatch, { backgroundColor: c }, modalSubjectColor === c && styles.colorSwatchSelected]}
+                />
+              ))}
+            </View>
+
+            <Text style={styles.modalLabel}>Assignment Title</Text>
+            <TextInput accessibilityLabel="Assignment title..."
+              style={styles.modalInput}
+              placeholder="Assignment title..."
+              value={modalTitle}
+              onChangeText={setModalTitle}
+              placeholderTextColor={colors.textMuted}
+            />
+
+            <Text style={styles.modalLabel}>Description (optional)</Text>
+            <TextInput accessibilityLabel="Additional details..."
+              style={[styles.modalInput, { height: 80, textAlignVertical: 'top' }]}
+              placeholder="Additional details..."
+              value={modalDescription}
+              onChangeText={setModalDescription}
+              multiline
+              placeholderTextColor={colors.textMuted}
+            />
+
+            <Text style={styles.modalLabel}>Due Date (YYYY-MM-DD)</Text>
+            <TextInput accessibilityLabel="2026-07-01"
+              style={styles.modalInput}
+              placeholder="2026-07-01"
+              value={modalDueDate}
+              onChangeText={setModalDueDate}
+              placeholderTextColor={colors.textMuted}
+            />
+
+            <Text style={styles.modalLabel}>Priority</Text>
+            <View style={styles.chipRow}>
+              {(['low', 'medium', 'high'] as AssignmentPriority[]).map((p) => (
+                <Pressable accessibilityRole="button"
+                  key={p}
+                  onPress={() => setModalPriority(p)}
+                  style={[styles.priorityChip, modalPriority === p && styles.priorityChipActive]}
+                >
+                  <Text style={[styles.priorityChipText, modalPriority === p && styles.priorityChipTextActive]}>
+                    {p.charAt(0).toUpperCase() + p.slice(1)}
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
+
+            <Text style={styles.modalLabel}>Estimated Minutes (optional)</Text>
+            <TextInput accessibilityLabel="e.g. 45"
+              style={styles.modalInput}
+              placeholder="e.g. 45"
+              value={modalMinutes}
+              onChangeText={setModalMinutes}
+              keyboardType="numeric"
+              placeholderTextColor={colors.textMuted}
+            />
+
+            <Button
+              title="Add Assignment"
+              onPress={handleAddAssignment}
+              fullWidth
+              size="lg"
+              disabled={!modalTitle.trim() || !modalSubject.trim() || !modalDueDate.trim()}
+            />
+            <Button
+              title="Cancel"
+              onPress={() => setShowAddModal(false)}
+              variant="ghost"
+              fullWidth
+              style={{ marginTop: 8 }}
+            />
           </ScrollView>
-
-          <Text style={styles.modalLabel}>Subject</Text>
-          <TextInput accessibilityLabel="e.g. Math, Science, English..."
-            style={styles.modalInput}
-            placeholder="e.g. Math, Science, English..."
-            value={modalSubject}
-            onChangeText={setModalSubject}
-            placeholderTextColor={colors.textMuted}
-          />
-
-          <Text style={styles.modalLabel}>Subject Color</Text>
-          <View style={styles.colorRow}>
-            {SUBJECT_COLORS.map((c) => (
-              <Pressable accessibilityRole="button"
-                key={c}
-                onPress={() => setModalSubjectColor(c)}
-                style={[styles.colorSwatch, { backgroundColor: c }, modalSubjectColor === c && styles.colorSwatchSelected]}
-              />
-            ))}
-          </View>
-
-          <Text style={styles.modalLabel}>Assignment Title</Text>
-          <TextInput accessibilityLabel="Assignment title..."
-            style={styles.modalInput}
-            placeholder="Assignment title..."
-            value={modalTitle}
-            onChangeText={setModalTitle}
-            placeholderTextColor={colors.textMuted}
-          />
-
-          <Text style={styles.modalLabel}>Description (optional)</Text>
-          <TextInput accessibilityLabel="Additional details..."
-            style={[styles.modalInput, { height: 80, textAlignVertical: 'top' }]}
-            placeholder="Additional details..."
-            value={modalDescription}
-            onChangeText={setModalDescription}
-            multiline
-            placeholderTextColor={colors.textMuted}
-          />
-
-          <Text style={styles.modalLabel}>Due Date (YYYY-MM-DD)</Text>
-          <TextInput accessibilityLabel="2026-07-01"
-            style={styles.modalInput}
-            placeholder="2026-07-01"
-            value={modalDueDate}
-            onChangeText={setModalDueDate}
-            placeholderTextColor={colors.textMuted}
-          />
-
-          <Text style={styles.modalLabel}>Priority</Text>
-          <View style={styles.chipRow}>
-            {(['low', 'medium', 'high'] as AssignmentPriority[]).map((p) => (
-              <Pressable accessibilityRole="button"
-                key={p}
-                onPress={() => setModalPriority(p)}
-                style={[styles.priorityChip, modalPriority === p && styles.priorityChipActive]}
-              >
-                <Text style={[styles.priorityChipText, modalPriority === p && styles.priorityChipTextActive]}>
-                  {p.charAt(0).toUpperCase() + p.slice(1)}
-                </Text>
-              </Pressable>
-            ))}
-          </View>
-
-          <Text style={styles.modalLabel}>Estimated Minutes (optional)</Text>
-          <TextInput accessibilityLabel="e.g. 45"
-            style={styles.modalInput}
-            placeholder="e.g. 45"
-            value={modalMinutes}
-            onChangeText={setModalMinutes}
-            keyboardType="numeric"
-            placeholderTextColor={colors.textMuted}
-          />
-
-          <Button
-            title="Add Assignment"
-            onPress={handleAddAssignment}
-            fullWidth
-            size="lg"
-            disabled={!modalTitle.trim() || !modalSubject.trim() || !modalDueDate.trim()}
-          />
-          <Button
-            title="Cancel"
-            onPress={() => setShowAddModal(false)}
-            variant="ghost"
-            fullWidth
-            style={{ marginTop: 8 }}
-          />
-        </ScrollView>
+        </KeyboardSafeView>
       </Modal>
     </View>
   );

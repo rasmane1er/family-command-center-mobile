@@ -68,7 +68,7 @@ function SOSButton({ onPress, sending }: { onPress: () => void; sending: boolean
   );
 }
 
-export function KidsModeScreen({ navigation }: any) {
+export function KidsModeScreen({ navigation, route }: any) {
   const { t } = useTranslation('family');
   const insets = useSafeAreaInsets();
   const members = useFamilyStore((s) => s.members);
@@ -272,7 +272,7 @@ export function KidsModeScreen({ navigation }: any) {
       <CollapsibleHeader fullHeader={screenHeader} compactHeader={screenCompact}>
         {({ onScroll, onScrollEndDrag, onMomentumScrollEnd, scrollEventThrottle, contentPaddingTop }) => (
         <ScrollView
-          contentContainerStyle={[styles.content, { paddingBottom: 100, paddingTop: contentPaddingTop }]}
+          contentContainerStyle={[styles.content, { paddingBottom: route?.name === 'Home' ? 100 + insets.bottom : 100, paddingTop: contentPaddingTop }]}
           showsVerticalScrollIndicator={false}
           onScroll={onScroll}
           onScrollEndDrag={onScrollEndDrag}

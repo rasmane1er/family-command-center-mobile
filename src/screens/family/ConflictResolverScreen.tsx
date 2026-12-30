@@ -15,6 +15,7 @@ import { useAutomationStore } from '../../store/useAutomationStore';
 import { useFamilyStore } from '../../store/useFamilyStore';
 import { useAuthStore } from '../../store/useAuthStore';
 import { CollapsibleHeader } from '../../components/common/CollapsibleHeader';
+import { KeyboardSafeView } from '../../components/common/KeyboardSafeView';
 
 export function ConflictResolverScreen({ navigation }: any) {
   const { t } = useTranslation('family');
@@ -234,37 +235,39 @@ export function ConflictResolverScreen({ navigation }: any) {
       </CollapsibleHeader>
 
       <Modal visible={showModal} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setShowModal(false)}>
-        <ScrollView style={styles.modal} contentContainerStyle={{ paddingBottom: 40 }}>
-          <View style={styles.modalHandle} />
-          <Text style={styles.modalTitle}>Report a Conflict</Text>
+        <KeyboardSafeView>
+          <ScrollView style={styles.modal} contentContainerStyle={{ paddingBottom: 40 }}>
+            <View style={styles.modalHandle} />
+            <Text style={styles.modalTitle}>Report a Conflict</Text>
 
-          <Text style={styles.modalLabel}>Title *</Text>
-          <TextInput accessibilityLabel="e.g. Disagreement about screen time" style={styles.modalInput} placeholder="e.g. Disagreement about screen time" value={newTitle} onChangeText={setNewTitle} placeholderTextColor={colors.textMuted} autoFocus />
+            <Text style={styles.modalLabel}>Title *</Text>
+            <TextInput accessibilityLabel="e.g. Disagreement about screen time" style={styles.modalInput} placeholder="e.g. Disagreement about screen time" value={newTitle} onChangeText={setNewTitle} placeholderTextColor={colors.textMuted} autoFocus />
 
-          <Text style={styles.modalLabel}>Description</Text>
-          <TextInput accessibilityLabel="Describe what happened..." style={[styles.modalInput, styles.modalTextarea]} placeholder="Describe what happened..." value={newDesc} onChangeText={setNewDesc} placeholderTextColor={colors.textMuted} multiline numberOfLines={4} />
+            <Text style={styles.modalLabel}>Description</Text>
+            <TextInput accessibilityLabel="Describe what happened..." style={[styles.modalInput, styles.modalTextarea]} placeholder="Describe what happened..." value={newDesc} onChangeText={setNewDesc} placeholderTextColor={colors.textMuted} multiline numberOfLines={4} />
 
-          <Text style={styles.modalLabel}>Severity</Text>
-          <View style={styles.severityRow}>
-            {(['low', 'medium', 'high'] as const).map((s) => (
-              <Pressable accessibilityRole="button" key={s} onPress={() => setNewSeverity(s)} style={[styles.severityChip, newSeverity === s && { backgroundColor: s === 'high' ? colors.danger : s === 'medium' ? colors.warning : colors.success, borderColor: 'transparent' }]}>
-                <Text style={[styles.severityText, newSeverity === s && { color: '#fff' }]}>{s.charAt(0).toUpperCase() + s.slice(1)}</Text>
-              </Pressable>
-            ))}
-          </View>
+            <Text style={styles.modalLabel}>Severity</Text>
+            <View style={styles.severityRow}>
+              {(['low', 'medium', 'high'] as const).map((s) => (
+                <Pressable accessibilityRole="button" key={s} onPress={() => setNewSeverity(s)} style={[styles.severityChip, newSeverity === s && { backgroundColor: s === 'high' ? colors.danger : s === 'medium' ? colors.warning : colors.success, borderColor: 'transparent' }]}>
+                  <Text style={[styles.severityText, newSeverity === s && { color: '#fff' }]}>{s.charAt(0).toUpperCase() + s.slice(1)}</Text>
+                </Pressable>
+              ))}
+            </View>
 
-          <Text style={styles.modalLabel}>Parties Involved</Text>
-          <View style={styles.partiesGrid}>
-            {members.map((m) => (
-              <Pressable accessibilityRole="button" key={m.id} onPress={() => setNewParties(newParties.includes(m.id) ? newParties.filter((id) => id !== m.id) : [...newParties, m.id])} style={[styles.partyBtn, newParties.includes(m.id) && styles.partyBtnActive]}>
-                <Text style={[styles.partyBtnText, newParties.includes(m.id) && styles.partyBtnTextActive]}>{m.name}</Text>
-              </Pressable>
-            ))}
-          </View>
+            <Text style={styles.modalLabel}>Parties Involved</Text>
+            <View style={styles.partiesGrid}>
+              {members.map((m) => (
+                <Pressable accessibilityRole="button" key={m.id} onPress={() => setNewParties(newParties.includes(m.id) ? newParties.filter((id) => id !== m.id) : [...newParties, m.id])} style={[styles.partyBtn, newParties.includes(m.id) && styles.partyBtnActive]}>
+                  <Text style={[styles.partyBtnText, newParties.includes(m.id) && styles.partyBtnTextActive]}>{m.name}</Text>
+                </Pressable>
+              ))}
+            </View>
 
-          <Button title="Report Conflict" onPress={handleAddConflict} fullWidth size="lg" disabled={!newTitle.trim()} style={{ marginTop: 8 }} />
-          <Button title="Cancel" onPress={() => setShowModal(false)} variant="ghost" fullWidth style={{ marginTop: 8 }} />
-        </ScrollView>
+            <Button title="Report Conflict" onPress={handleAddConflict} fullWidth size="lg" disabled={!newTitle.trim()} style={{ marginTop: 8 }} />
+            <Button title="Cancel" onPress={() => setShowModal(false)} variant="ghost" fullWidth style={{ marginTop: 8 }} />
+          </ScrollView>
+        </KeyboardSafeView>
       </Modal>
     </View>
   );

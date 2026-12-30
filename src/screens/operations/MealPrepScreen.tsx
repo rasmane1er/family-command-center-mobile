@@ -9,9 +9,9 @@ import {
   TextInput,
   Alert,
   Switch,
-  KeyboardAvoidingView,
   Platform,
 } from 'react-native';
+import { KeyboardAvoidingView } from '../../components/common/KeyboardAvoidingView';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
@@ -429,7 +429,7 @@ export function MealPrepScreen({ navigation: _navigation }: any) {
 
         {/* Add Item Modal */}
         <Modal visible={showAddItem} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setShowAddItem(false)}>
-          <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
+          <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
             <ScrollView style={styles.modal} contentContainerStyle={{ padding: 20, paddingBottom: 40 }}>
               <View style={{ width: 40, height: 4, backgroundColor: '#ccc', borderRadius: 2, alignSelf: 'center', marginBottom: 16 }} />
               <Text style={styles.modalTitle}>Add Prep Item</Text>
@@ -473,7 +473,7 @@ export function MealPrepScreen({ navigation: _navigation }: any) {
 
         {/* Add Ingredient Modal */}
         <Modal visible={showAddIngredient} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setShowAddIngredient(false)}>
-          <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
+          <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
             <View style={{ ...styles.modal, padding: 20 }}>
               <View style={{ width: 40, height: 4, backgroundColor: '#ccc', borderRadius: 2, alignSelf: 'center', marginBottom: 16 }} />
               <Text style={styles.modalTitle}>Add Ingredient</Text>
@@ -556,7 +556,7 @@ export function MealPrepScreen({ navigation: _navigation }: any) {
 
       {/* Add Session Modal */}
       <Modal visible={showAddSession} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setShowAddSession(false)}>
-        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
+        <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
           <ScrollView style={styles.modal} contentContainerStyle={{ padding: 20, paddingBottom: 40 }}>
             <View style={{ width: 40, height: 4, backgroundColor: '#ccc', borderRadius: 2, alignSelf: 'center', marginBottom: 16 }} />
             <Text style={styles.modalTitle}>New Prep Session</Text>

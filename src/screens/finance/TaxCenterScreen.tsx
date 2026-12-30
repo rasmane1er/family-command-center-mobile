@@ -318,7 +318,7 @@ export function TaxCenterScreen({ navigation }: any) {
           onScrollEndDrag={onScrollEndDrag}
           onMomentumScrollEnd={onMomentumScrollEnd}
           scrollEventThrottle={scrollEventThrottle}
-          contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + 32, paddingTop: contentPaddingTop }]}
+          contentContainerStyle={[styles.scroll, { paddingBottom: 100, paddingTop: contentPaddingTop }]}
           showsVerticalScrollIndicator={false}
         >
         {/* Summary cards */}

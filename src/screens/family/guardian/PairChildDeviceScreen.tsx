@@ -180,7 +180,7 @@ export function PairChildDeviceScreen({ navigation }: any) {
       </LinearGradient>
 
       <ScrollView
-        contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 32 }]}
+        contentContainerStyle={[styles.content, { paddingBottom: 100 }]}
       >
         {/* Step 1: pick child */}
         <View style={[styles.card, shadows.card]}>
