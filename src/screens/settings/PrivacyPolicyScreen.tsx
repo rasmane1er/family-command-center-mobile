@@ -17,7 +17,6 @@ const SECTIONS: LegalSection[] = [
       'Location data: only for features you explicitly set up, such as geofence zones (home, school, work) or a linked child device in the Guardian feature. We do not track your location in the background outside of these features.',
       'Health information: medications, sleep logs, workout logs, and mood entries you choose to record in the Health Hub.',
       'Photos and documents: images you attach as proof of a completed task, and files you upload to the Document Vault, via your camera, photo library, or device file picker.',
-      'Contacts: only if you choose to invite a family member and grant contacts access to make that easier.',
       'Voice input: speech is converted to text using your device\'s operating system speech-recognition service (which, depending on your device, may process audio on-device or on that OS provider\'s own servers) for voice input to the AI Assistant. We do not receive, store, or transmit audio recordings ourselves.',
       'AI Assistant conversations: the questions you ask and the family context needed to answer them (e.g. upcoming bills, tasks) are sent to our AI provider (Google Gemini) to generate a response.',
       'Support messages: anything you submit through Help & Support tickets or Live Chat, so our support team can respond to you.',

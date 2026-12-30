@@ -68,8 +68,6 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     },
     permissions: [
       'android.permission.RECORD_AUDIO',
-      'android.permission.READ_CONTACTS',
-      'android.permission.WRITE_CONTACTS',
       'android.permission.ACCESS_COARSE_LOCATION',
       'android.permission.ACCESS_FINE_LOCATION',
       'android.permission.USE_BIOMETRIC',
@@ -96,13 +94,6 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       {
         photosPermission: 'Allow Family Command Center to access your photos.',
         cameraPermission: 'Allow Family Command Center to use your camera.',
-      },
-    ],
-    [
-      'expo-contacts',
-      {
-        contactsPermission:
-          'Allow Family Command Center to access your contacts so you can invite family members.',
       },
     ],
     ['expo-document-picker', { iCloudContainerEnvironment: 'Production' }],

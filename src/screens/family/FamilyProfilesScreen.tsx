@@ -3,7 +3,6 @@ import { format } from 'date-fns';
 import { useAuthStore } from '../../store/useAuthStore';
 import * as Sharing from 'expo-sharing';
 import * as Clipboard from 'expo-clipboard';
-import * as Contacts from 'expo-contacts';
 import { Alert } from 'react-native';
 import {
   ActivityIndicator,
@@ -300,28 +299,6 @@ export function FamilyProfilesScreen({ navigation, route }: any) {
       );
     } catch {
       Alert.alert(t('family.screens.familyProfiles.inviteErrorTitle'), t('family.screens.familyProfiles.inviteErrorMsg'));
-    }
-  };
-
-  const handleImportContacts = async () => {
-    try {
-      const permission = await Contacts.requestPermissionsAsync();
-      if (permission.status !== 'granted') {
-        Alert.alert(t('family.screens.familyProfiles.permissionNeededTitle'), t('family.screens.familyProfiles.permissionNeededMsg'));
-        return;
-      }
-      const result = await Contacts.getContactsAsync({
-        fields: [Contacts.Fields.Name, Contacts.Fields.PhoneNumbers, Contacts.Fields.Emails],
-        pageSize: 50,
-      });
-      const contacts = result.data.filter((contact) => contact.name);
-      Alert.alert(
-        t('family.screens.familyProfiles.contactsReadyTitle'),
-        t('family.screens.familyProfiles.contactsReadyMsg', { count: contacts.length })
-      );
-    } catch (error) {
-      console.log('Import contacts error:', error);
-      Alert.alert(t('family.screens.familyProfiles.importFailedTitle'), t('family.screens.familyProfiles.importFailedMsg'));
     }
   };
 
@@ -742,12 +719,6 @@ export function FamilyProfilesScreen({ navigation, route }: any) {
             <Button
               title={t('family.screens.familyProfiles.copyJoinCodeButton')}
               onPress={handleCopyInvite}
-              fullWidth
-              style={{ marginBottom: 12 }}
-            />
-            <Button
-              title={t('family.screens.familyProfiles.importContactsButton')}
-              onPress={handleImportContacts}
               fullWidth
               style={{ marginBottom: 12 }}
             />

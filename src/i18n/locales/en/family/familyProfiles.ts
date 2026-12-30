@@ -20,7 +20,6 @@ export default {
   viewJoinRequestsButton: 'View Join Requests ({{count}})',
   copyInviteLinkButton: 'Copy Invite Link',
   copyJoinCodeButton: 'Copy Family Join Code',
-  importContactsButton: 'Import Contacts',
   addManuallyButton: 'Add Manually',
   cancelButton: 'Cancel',
   addMemberModalTitle: 'Invite Family Member',
@@ -39,10 +38,4 @@ export default {
   okButton: 'OK',
   inviteErrorTitle: 'Invite Error',
   inviteErrorMsg: 'Could not create invite link.',
-  permissionNeededTitle: 'Permission Needed',
-  permissionNeededMsg: 'Please allow Contacts access to import family members.',
-  contactsReadyTitle: 'Contacts Ready',
-  contactsReadyMsg: '{{count}} contacts found. Next we will build the contact picker screen.',
-  importFailedTitle: 'Import Failed',
-  importFailedMsg: 'Contacts could not be loaded on this device.',
 };
