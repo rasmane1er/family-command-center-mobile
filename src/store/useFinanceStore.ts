@@ -57,7 +57,8 @@ interface FinanceState {
   deleteRecurringTransaction: (accountId: string, id: string) => Promise<void>;
   confirmRecurringTransaction: (accountId: string, id: string) => Promise<void>;
   skipRecurringTransaction: (accountId: string, id: string) => Promise<void>;
-  addTransaction: (t: Transaction) => void;
+  /** Resolves false if the server didn't save it, after taking it off the list again. */
+  addTransaction: (t: Transaction) => Promise<boolean>;
   deleteTransaction: (id: string) => void;
   addBudget: (b: Budget) => void;
   updateBudget: (id: string, updates: Partial<Budget>) => void;
@@ -250,8 +251,9 @@ export const useFinanceStore = create<FinanceState>()(
       const transactions = [t, ...s.transactions].slice(0, MAX_TRANSACTIONS);
       return { transactions, ...calcDerived(s.accounts, transactions) };
     });
-    manualTransactionService.createManualTransaction(t).catch(() => {
+    return manualTransactionService.createManualTransaction(t).then(() => true).catch(() => {
       set((s) => ({ transactions: prev, ...calcDerived(s.accounts, prev) }));
+      return false;
     });
   },
   deleteTransaction: (id) => {
@@ -307,7 +309,11 @@ export const useFinanceStore = create<FinanceState>()(
   markBillPaid: (id) => {
     const prev = get().bills;
     set((s) => ({ bills: s.bills.map((b) => (b.id === id ? { ...b, status: 'paid' } : b)) }));
-    billService.payBillRemote(id).catch(() => { set({ bills: prev }); });
+    // The server adds the next one for a repeating bill, so read the list again.
+    billService.payBillRemote(id).then(
+      () => { get().fetchBills().catch(() => {}); },
+      () => { set({ bills: prev }); },
+    );
   },
   fetchBills: async () => {
     const { bills } = await billService.fetchBills();

@@ -4,7 +4,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { format, addMonths } from 'date-fns';
+import { format } from 'date-fns';
 import * as Haptics from 'expo-haptics';
 import { colors } from '../../theme/colors';
 import { shadows } from '../../theme/spacing';
@@ -13,6 +13,8 @@ import { Card } from '../../components/common/Card';
 import { Avatar } from '../../components/common/Avatar';
 import { Badge } from '../../components/common/Badge';
 import { Button } from '../../components/common/Button';
+import { DateField } from '../../components/common/DateField';
+import { defaultBillingDate } from '../../utils/billDates';
 import { useFinanceStore } from '../../store/useFinanceStore';
 import { useFamilyStore } from '../../store/useFamilyStore';
 import { useAuthStore } from '../../store/useAuthStore';
@@ -98,6 +100,7 @@ export function SubscriptionsScreen({ navigation }: any) {
   const [newName, setNewName] = useState('');
   const [newAmount, setNewAmount] = useState('');
   const [newCycle, setNewCycle] = useState<'monthly' | 'quarterly' | 'annual'>('monthly');
+  const [pickedDate, setPickedDate] = useState<Date | null>(null);
   const [newCategory, setNewCategory] = useState('Entertainment');
   const [newSharedMembers, setNewSharedMembers] = useState<string[]>([]);
 
@@ -116,17 +119,19 @@ export function SubscriptionsScreen({ navigation }: any) {
     setNewSharedMembers((prev) => prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]);
   };
 
+  // One cycle from today until a date is picked.
+  const billingDate = pickedDate ?? defaultBillingDate(newCycle);
+
   const handleAdd = () => {
     const amount = parseFloat(newAmount);
     if (!newName.trim() || isNaN(amount) || amount <= 0) return;
-    const nextBillingDate = addMonths(new Date(), newCycle === 'monthly' ? 1 : newCycle === 'quarterly' ? 3 : 12);
     const sub: Subscription = {
       id: generateId(),
       familyId: useAuthStore.getState().familyId ?? '',
       name: newName.trim(),
       amount,
       billingCycle: newCycle,
-      nextBillingDate: nextBillingDate.toISOString(),
+      nextBillingDate: billingDate.toISOString(),
       category: newCategory,
       isActive: true,
       sharedMembers: newSharedMembers,
@@ -135,7 +140,7 @@ export function SubscriptionsScreen({ navigation }: any) {
     };
     addSubscription(sub);
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    setNewName(''); setNewAmount(''); setNewCycle('monthly'); setNewCategory('Entertainment'); setNewSharedMembers([]);
+    setNewName(''); setNewAmount(''); setNewCycle('monthly'); setNewCategory('Entertainment'); setNewSharedMembers([]); setPickedDate(null);
     setShowModal(false);
   };
 
@@ -364,6 +369,8 @@ export function SubscriptionsScreen({ navigation }: any) {
                 </Pressable>
               ))}
             </View>
+
+            <DateField label="Next billing date" value={billingDate} onChange={setPickedDate} />
 
             <Text style={styles.modalLabel}>Category</Text>
             <View style={styles.catGrid}>

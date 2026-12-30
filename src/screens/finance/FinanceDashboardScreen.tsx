@@ -5,7 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
 import { useFocusEffect } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { format, addMonths, differenceInDays } from 'date-fns';
+import { format, differenceInDays } from 'date-fns';
 import * as Haptics from 'expo-haptics';
 import Svg, { Circle, Defs, LinearGradient as SvgGrad, Stop } from 'react-native-svg';
 import { colors } from '../../theme/colors';
@@ -25,7 +25,9 @@ import { getDetectedBills, getInvestmentAccounts } from '../../services/autoFill
 import type { DetectedBill, PlaidInvestmentAccount } from '../../services/autoFillService';
 import { getDetectedSubscriptions, confirmSubscription } from '../../services/subscriptionDetectionService';
 import type { DetectedSubscription } from '../../services/subscriptionDetectionService';
-import type { AccountType, PlaidAccount, Bill, Subscription, FinancialAccount, Asset } from '../../types';
+import type { AccountType, PlaidAccount, Bill, Subscription, FinancialAccount, Asset, RecurrenceType } from '../../types';
+import { DateField } from '../../components/common/DateField';
+import { BILL_REPEATS, billStatusFor, defaultBillingDate, defaultDueDate } from '../../utils/billDates';
 import { useTranslation } from 'react-i18next';
 import { useResponsiveLayout } from '../../hooks/useResponsiveLayout';
 
@@ -162,7 +164,8 @@ export function FinanceDashboardScreen({ navigation }: any) {
   const [newBillName, setNewBillName] = useState('');
   const [newBillAmount, setNewBillAmount] = useState('');
   const [newBillCategory, setNewBillCategory] = useState(BILL_CATEGORIES[0]);
-  const [newBillDueDays, setNewBillDueDays] = useState('14');
+  const [newBillDueDate, setNewBillDueDate] = useState(defaultDueDate);
+  const [newBillRepeat, setNewBillRepeat] = useState<RecurrenceType>('monthly');
   const [newBillAutoPay, setNewBillAutoPay] = useState(false);
 
   const [showSubModal, setShowSubModal] = useState(false);
@@ -170,6 +173,8 @@ export function FinanceDashboardScreen({ navigation }: any) {
   const [newSubAmount, setNewSubAmount] = useState('');
   const [newSubCategory, setNewSubCategory] = useState(SUB_CATEGORIES[0]);
   const [newSubCycle, setNewSubCycle] = useState<typeof BILLING_CYCLES[number]>('monthly');
+  const [pickedSubDate, setPickedSubDate] = useState<Date | null>(null);
+  const subBillingDate = pickedSubDate ?? defaultBillingDate(newSubCycle);
 
   const [showAssetModal, setShowAssetModal] = useState(false);
   const [editingAssetId, setEditingAssetId] = useState<string | null>(null);
@@ -529,15 +534,13 @@ export function FinanceDashboardScreen({ navigation }: any) {
     const amount = parseFloat(newBillAmount);
     if (!newBillName.trim() || isNaN(amount) || amount <= 0) return;
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    const daysUntil = parseInt(newBillDueDays || '14', 10);
-    const dueDate = new Date(Date.now() + daysUntil * 86400000).toISOString();
-    const status: Bill['status'] = daysUntil < 0 ? 'overdue' : daysUntil <= 5 ? 'due_soon' : 'upcoming';
     addBill({
-      id: generateId(), familyId: useAuthStore.getState().familyId ?? '', name: newBillName.trim(), amount, dueDate,
-      category: newBillCategory, status, isAutoPay: newBillAutoPay, isRecurring: true, recurrence: 'monthly',
+      id: generateId(), familyId: useAuthStore.getState().familyId ?? '', name: newBillName.trim(), amount,
+      dueDate: newBillDueDate.toISOString(), status: billStatusFor(newBillDueDate),
+      category: newBillCategory, isAutoPay: newBillAutoPay, isRecurring: newBillRepeat !== 'none', recurrence: newBillRepeat,
       icon: BILL_CATEGORY_ICONS[newBillCategory] ?? 'receipt',
     });
-    setNewBillName(''); setNewBillAmount(''); setNewBillCategory(BILL_CATEGORIES[0]); setNewBillDueDays('14'); setNewBillAutoPay(false);
+    setNewBillName(''); setNewBillAmount(''); setNewBillCategory(BILL_CATEGORIES[0]); setNewBillDueDate(defaultDueDate()); setNewBillRepeat('monthly'); setNewBillAutoPay(false);
     setShowBillModal(false);
   };
 
@@ -550,14 +553,13 @@ export function FinanceDashboardScreen({ navigation }: any) {
     const amount = parseFloat(newSubAmount);
     if (!newSubName.trim() || isNaN(amount) || amount <= 0) return;
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    const nextBillingDate = addMonths(new Date(), newSubCycle === 'monthly' ? 1 : newSubCycle === 'quarterly' ? 3 : 12);
     const sub: Subscription = {
       id: generateId(), familyId: useAuthStore.getState().familyId ?? '', name: newSubName.trim(), amount,
-      billingCycle: newSubCycle, nextBillingDate: nextBillingDate.toISOString(), category: newSubCategory,
+      billingCycle: newSubCycle, nextBillingDate: subBillingDate.toISOString(), category: newSubCategory,
       isActive: true, sharedMembers: [], icon: SUB_ICONS[newSubCategory] ?? 'apps-outline', color: SUB_COLORS[newSubCategory] ?? colors.primary,
     };
     addSubscription(sub);
-    setNewSubName(''); setNewSubAmount(''); setNewSubCategory(SUB_CATEGORIES[0]); setNewSubCycle('monthly');
+    setNewSubName(''); setNewSubAmount(''); setNewSubCategory(SUB_CATEGORIES[0]); setNewSubCycle('monthly'); setPickedSubDate(null);
     setShowSubModal(false);
   };
 
@@ -1549,8 +1551,15 @@ export function FinanceDashboardScreen({ navigation }: any) {
                 </Pressable>
               ))}
             </View>
-            <Text style={s.modalLabel}>Due In (days)</Text>
-            <TextInput accessibilityLabel="14" style={s.modalInput} placeholder="14" value={newBillDueDays} onChangeText={setNewBillDueDays} keyboardType="number-pad" placeholderTextColor={colors.textMuted} />
+            <DateField label="Due date" value={newBillDueDate} onChange={setNewBillDueDate} />
+            <Text style={s.modalLabel}>Repeats</Text>
+            <View style={s.typeGrid}>
+              {BILL_REPEATS.map((r) => (
+                <Pressable accessibilityRole="button" accessibilityState={{ selected: newBillRepeat === r.value }} key={r.value} onPress={() => setNewBillRepeat(r.value)} style={[s.typeChip, newBillRepeat === r.value && s.typeChipActive]}>
+                  <Text style={[s.typeChipText, newBillRepeat === r.value && s.typeChipTextActive]}>{r.label}</Text>
+                </Pressable>
+              ))}
+            </View>
             <Pressable accessibilityRole="button" onPress={() => setNewBillAutoPay(!newBillAutoPay)} style={s.autoPayRow}>
               <Ionicons name={newBillAutoPay ? 'checkbox' : 'square-outline'} size={22} color={newBillAutoPay ? colors.primary : colors.textMuted} />
               <Text style={s.autoPayText}>Auto-pay enabled</Text>
@@ -1579,6 +1588,7 @@ export function FinanceDashboardScreen({ navigation }: any) {
                 </Pressable>
               ))}
             </View>
+            <DateField label="Next billing date" value={subBillingDate} onChange={setPickedSubDate} />
             <Text style={s.modalLabel}>Category</Text>
             <View style={[s.typeGrid, { marginBottom: 24 }]}>
               {SUB_CATEGORIES.map((c) => (

@@ -471,6 +471,11 @@ export function DashboardScreen({ navigation }: any) {
       return;
     }
 
+    if (route === 'AddExpense') {
+      navigation.navigate('Finance', { screen: 'Budgeting', params: { source: 'dashboard', addExpense: Date.now() }, initial: false } as any);
+      return;
+    }
+
     if (route === 'Budgeting') {
       navigation.navigate('Finance', { screen: 'Budgeting', params: { source: 'dashboard' }, initial: false } as any);
       return;
@@ -529,7 +534,7 @@ export function DashboardScreen({ navigation }: any) {
     { key: 'task', label: t('dashboard.screens.main.fabAddTask'), icon: 'checkmark-done', route: 'Tasks', gradient: ['#14B8A6', '#0D9488'] as const },
     { key: 'event', label: t('dashboard.screens.main.fabAddEvent'), icon: 'calendar', route: 'Calendar', gradient: ['#3B82F6', '#2563EB'] as const },
     ...(isParent
-      ? [{ key: 'expense', label: t('dashboard.screens.main.fabAddExpense'), icon: 'wallet', route: 'Budgeting', gradient: ['#F59E0B', '#D97706'] as const }]
+      ? [{ key: 'expense', label: t('dashboard.screens.main.fabAddExpense'), icon: 'wallet', route: 'AddExpense', gradient: ['#F59E0B', '#D97706'] as const }]
       : []),
     { key: 'ai', label: t('dashboard.screens.main.fabAskAi'), icon: 'sparkles', route: 'AIAssistant', gradient: ['#8B5CF6', '#6D28D9'] as const },
   ];
@@ -1016,7 +1021,7 @@ export function DashboardScreen({ navigation }: any) {
           {[
             { label: t('dashboard.screens.main.fabAddTask'), icon: 'checkbox-outline', route: 'Tasks' },
             { label: t('dashboard.screens.main.fabAddEvent'), icon: 'calendar-outline', route: 'Calendar' },
-            ...(isParent ? [{ label: t('dashboard.screens.main.fabAddExpense'), icon: 'wallet-outline', route: 'Budgeting' }] : []),
+            ...(isParent ? [{ label: t('dashboard.screens.main.fabAddExpense'), icon: 'wallet-outline', route: 'AddExpense' }] : []),
             { label: t('dashboard.screens.main.fabAskAi'), icon: 'sparkles-outline', route: 'AIAssistant' },
           ].map((item) => (
             <Pressable accessibilityRole="button" key={item.label} style={dynStyles.fabMenuItem} onPress={() => handleQuickAction(item.route)}>

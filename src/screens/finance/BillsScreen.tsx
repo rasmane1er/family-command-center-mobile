@@ -15,7 +15,10 @@ import { useFinanceStore } from '../../store/useFinanceStore';
 import { useAuthStore } from '../../store/useAuthStore';
 import { getDetectedBills } from '../../services/autoFillService';
 import type { DetectedBill } from '../../services/autoFillService';
-import type { Bill } from '../../types';
+import type { Bill, RecurrenceType } from '../../types';
+import { DateField } from '../../components/common/DateField';
+import { atNoon } from '../../utils/calendarDates';
+import { BILL_REPEATS, billStatusFor, defaultDueDate } from '../../utils/billDates';
 import { CollapsibleHeader } from '../../components/common/CollapsibleHeader';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -68,7 +71,8 @@ export function BillsScreen({ navigation, route }: any) {
   // Modal form state
   const [newName, setNewName] = useState('');
   const [newAmount, setNewAmount] = useState('');
-  const [newDueDays, setNewDueDays] = useState('14');
+  const [newDueDate, setNewDueDate] = useState(defaultDueDate);
+  const [newRepeat, setNewRepeat] = useState<RecurrenceType>('monthly');
   const [newCategory, setNewCategory] = useState('Utilities');
   const [newIsAutoPay, setNewIsAutoPay] = useState(false);
 
@@ -105,17 +109,17 @@ export function BillsScreen({ navigation, route }: any) {
       return;
     }
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    const dueDate = newDueDate.toISOString();
+    const repeats = { isRecurring: newRepeat !== 'none', recurrence: newRepeat };
     if (editingBill) {
-      const dueDate = new Date(Date.now() + parseInt(newDueDays || '14') * 86400000).toISOString();
-      updateBill(editingBill.id, { name: newName.trim(), amount, dueDate, category: newCategory, isAutoPay: newIsAutoPay, isRecurring: editingBill.isRecurring });
+      const status = editingBill.status === 'paid' ? 'paid' : billStatusFor(newDueDate);
+      updateBill(editingBill.id, { name: newName.trim(), amount, dueDate, status, category: newCategory, isAutoPay: newIsAutoPay, ...repeats });
       setEditingBill(null);
       resetModal();
       setShowAddModal(false);
       return;
     }
-    const dueDate = new Date(Date.now() + parseInt(newDueDays || '14') * 86400000).toISOString();
-    const daysUntil = parseInt(newDueDays || '14');
-    const status: Bill['status'] = daysUntil < 0 ? 'overdue' : daysUntil <= 5 ? 'due_soon' : 'upcoming';
+    const status = billStatusFor(newDueDate);
     const newBill: Bill = {
       id: generateId(),
       familyId: useAuthStore.getState().familyId ?? '',
@@ -125,8 +129,7 @@ export function BillsScreen({ navigation, route }: any) {
       category: newCategory,
       status,
       isAutoPay: newIsAutoPay,
-      isRecurring: true,
-      recurrence: 'monthly',
+      ...repeats,
       icon: CATEGORY_ICONS[newCategory] ?? 'receipt',
     };
     addBill(newBill);
@@ -140,16 +143,15 @@ export function BillsScreen({ navigation, route }: any) {
     if (typeof result.category === 'string' && CATEGORIES.includes(result.category)) setNewCategory(result.category);
     if (typeof result.dueDate === 'string') {
       const parsed = new Date(result.dueDate);
-      if (!isNaN(parsed.getTime())) {
-        setNewDueDays(String(Math.max(0, differenceInDays(parsed, new Date()))));
-      }
+      if (!isNaN(parsed.getTime())) setNewDueDate(atNoon(parsed));
     }
   };
 
   const resetModal = () => {
     setNewName('');
     setNewAmount('');
-    setNewDueDays('14');
+    setNewDueDate(defaultDueDate());
+    setNewRepeat('monthly');
     setNewCategory('Utilities');
     setNewIsAutoPay(false);
   };
@@ -182,16 +184,15 @@ export function BillsScreen({ navigation, route }: any) {
     setNewName(detected.merchantName);
     setNewAmount(String(detected.amount));
     setNewCategory(detected.category);
-    const daysUntil = differenceInDays(new Date(detected.nextDueDate), new Date());
-    setNewDueDays(String(Math.max(0, daysUntil)));
+    setNewDueDate(atNoon(new Date(detected.nextDueDate)));
   };
 
   const handleEditBill = (bill: Bill) => {
-    const daysUntil = differenceInDays(new Date(bill.dueDate), new Date());
     setEditingBill(bill);
     setNewName(bill.name);
     setNewAmount(String(bill.amount));
-    setNewDueDays(String(Math.max(0, daysUntil)));
+    setNewDueDate(new Date(bill.dueDate));
+    setNewRepeat(bill.isRecurring ? bill.recurrence : 'none');
     setNewCategory(bill.category);
     setNewIsAutoPay(bill.isAutoPay);
     setShowAddModal(true);
@@ -434,15 +435,21 @@ export function BillsScreen({ navigation, route }: any) {
                 keyboardType="decimal-pad"
               />
 
-              <Text style={s.modalLabel}>Due in (days)</Text>
-              <TextInput accessibilityLabel="14"
-                style={s.modalInput}
-                value={newDueDays}
-                onChangeText={setNewDueDays}
-                placeholder="14"
-                placeholderTextColor={colors.textMuted}
-                keyboardType="numeric"
-              />
+              <DateField label="Due date" value={newDueDate} onChange={setNewDueDate} />
+
+              <Text style={s.modalLabel}>Repeats</Text>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 16 }}>
+                {BILL_REPEATS.map((r) => (
+                  <Pressable accessibilityRole="button"
+                    accessibilityState={{ selected: newRepeat === r.value }}
+                    key={r.value}
+                    onPress={() => setNewRepeat(r.value)}
+                    style={[s.catChip, newRepeat === r.value && s.catChipActive]}
+                  >
+                    <Text style={[s.catChipText, newRepeat === r.value && s.catChipTextActive]}>{r.label}</Text>
+                  </Pressable>
+                ))}
+              </ScrollView>
 
               <Text style={s.modalLabel}>Category</Text>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 16 }}>
@@ -461,7 +468,7 @@ export function BillsScreen({ navigation, route }: any) {
               <View style={s.autoPayRow}>
                 <View>
                   <Text style={s.autoPayLabel}>Auto-Pay</Text>
-                  <Text style={s.autoPaySub}>Automatically paid each month</Text>
+                  <Text style={s.autoPaySub}>Paid automatically when due</Text>
                 </View>
                 <Switch
                   value={newIsAutoPay}

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View, Text, StyleSheet, ScrollView, Pressable, Modal, TextInput, Alert, RefreshControl,
 } from 'react-native';
@@ -53,6 +53,7 @@ const PRESET_ICONS = [
 ];
 
 import { generateId } from '../../utils/generateId';
+import { AddExpenseModal } from '../../components/finance/AddExpenseModal';
 import { KeyboardSafeView } from '../../components/common/KeyboardSafeView';
 
 export function BudgetingScreen({ navigation, route }: any) {
@@ -64,6 +65,13 @@ export function BudgetingScreen({ navigation, route }: any) {
 
   const [refreshing, setRefreshing] = useState(false);
   const [showAddModal, setShowAddModal] = useState(false);
+  const [showExpense, setShowExpense] = useState(false);
+
+  // The home screen's "Add Expense" opens the form straight away. The value
+  // changes on every tap, so it opens again next time too.
+  useEffect(() => {
+    if (route.params?.addExpense) setShowExpense(true);
+  }, [route.params?.addExpense]);
   const [editingBudget, setEditingBudget] = useState<Budget | null>(null);
   const [newCategory, setNewCategory] = useState('');
   const [newLimit, setNewLimit] = useState('');
@@ -265,6 +273,11 @@ export function BudgetingScreen({ navigation, route }: any) {
             onScrollEndDrag={onScrollEndDrag}
             onMomentumScrollEnd={onMomentumScrollEnd}
             scrollEventThrottle={scrollEventThrottle}>
+        <Pressable accessibilityRole="button" onPress={() => setShowExpense(true)} style={s.expenseBtn}>
+          <Ionicons name="remove-circle" size={18} color="#fff" />
+          <Text style={s.expenseBtnText}>Add Expense</Text>
+        </Pressable>
+
         <View style={s.sectionHeader}>
           <Text style={s.sectionTitle}>Budget by Category</Text>
           <Text style={s.budgetCount}>{budgets.length} categories</Text>
@@ -350,6 +363,8 @@ export function BudgetingScreen({ navigation, route }: any) {
           </ScrollView>
         )}
       </CollapsibleHeader>
+
+      <AddExpenseModal visible={showExpense} onClose={() => setShowExpense(false)} />
 
       {/* Add Budget Modal */}
       <Modal visible={showAddModal} transparent animationType="slide">
@@ -466,6 +481,8 @@ export function BudgetingScreen({ navigation, route }: any) {
 function makeStyles(colors: any) {
   return StyleSheet.create({
     container: { flex: 1, backgroundColor: colors.background },
+    expenseBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: colors.primary, borderRadius: 14, paddingVertical: 13, marginBottom: 16 },
+    expenseBtnText: { color: '#fff', fontSize: 15, fontWeight: '700' },
     addBtn: { width: 40, height: 40, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center' },
     totalCard: { flexDirection: 'row', backgroundColor: 'rgba(0,0,0,0.15)', borderRadius: 16, padding: 16 },
     totalItem: { flex: 1, alignItems: 'center' },

@@ -133,7 +133,7 @@ export function ConnectBankScreen({ navigation }: any) {
           <View style={{ flex: 1 }}>
             <Text style={styles.infoTitle}>Bank-grade security</Text>
             <Text style={styles.infoText}>
-              Powered by Plaid. Your bank credentials are entered directly with your bank — we never see them. Read-only access only.
+              Powered by Plaid. Your bank login is entered with Plaid or your bank, never with us. Read-only access only.
             </Text>
           </View>
         </View>
