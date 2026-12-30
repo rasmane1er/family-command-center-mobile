@@ -19,6 +19,7 @@ import { shadows } from '../../../theme/spacing';
 import { CollapsibleHeader } from '../../../components/common/CollapsibleHeader';
 import type { ChildDeviceStatus } from '../../../types';
 import { useTranslation } from 'react-i18next';
+import { webProtectionState } from './webProtectionState';
 
 const statusColors: Record<ChildDeviceStatus, string> = {
   online: colors.success,
@@ -658,28 +659,15 @@ export function ChildDeviceDetailScreen({ navigation, route }: any) {
             <View style={[styles.card, shadows.card]}>
               <View style={styles.cardHeader}>
                 <Ionicons name="shield-checkmark" size={18} color="#16A085" />
-                <Text style={styles.cardTitle}>Web Filter</Text>
+                <Text style={styles.cardTitle}>{t('family.screens.webProtection.title')}</Text>
               </View>
               <Text style={[styles.noLocationText, { marginBottom: 10 }]}>
-                {device.platform === 'ios'
-                  ? 'Blocks all web content in Safari (iOS). Enable to shield from adult/gambling sites.'
-                  : 'Blocks adult, gambling & violence sites at DNS level (works in all browsers).'}
+                {t(`family.screens.webProtection.${webProtectionState(device)}`)}
               </Text>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
                 <Pressable accessibilityRole="button"
-                  style={[
-                    styles.filterBtn,
-                    { flex: 1, backgroundColor: webFilterOn ? '#E8F5E9' : undefined },
-                  ]}
-                  onPress={() => {
-                    if (!webFilterOn) {
-                      sendCommand(device.id, 'web_filter_on', {
-                        categories: ['adult', 'violence', 'gambling'],
-                      });
-                    } else {
-                      sendCommand(device.id, 'web_filter_off');
-                    }
-                  }}
+                  style={[styles.filterBtn, { flex: 1, backgroundColor: webFilterOn ? '#E8F5E9' : undefined }]}
+                  onPress={() => (navigation as any).navigate('WebProtection', { deviceId: device.id })}
                 >
                   <Ionicons
                     name={webFilterOn ? 'shield-checkmark' : 'shield-outline'}
@@ -687,7 +675,7 @@ export function ChildDeviceDetailScreen({ navigation, route }: any) {
                     color={webFilterOn ? '#16A085' : colors.textMuted}
                   />
                   <Text style={[styles.filterBtnText, webFilterOn && { color: '#16A085' }]}>
-                    {webFilterOn ? 'Web Filter ON' : 'Enable Web Filter'}
+                    {t('family.screens.webProtection.cardButton')}
                   </Text>
                 </Pressable>
               </View>
@@ -743,6 +731,15 @@ export function ChildDeviceDetailScreen({ navigation, route }: any) {
             >
               <Ionicons name="location" size={20} color="#2980B9" />
               <Text style={styles.navRowText}>Manage Geofence Zones</Text>
+              <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+            </Pressable>
+
+            <Pressable accessibilityRole="button"
+              style={[styles.navRow, shadows.sm]}
+              onPress={() => (navigation as any).navigate('LocationHistory', { deviceId })}
+            >
+              <Ionicons name="map" size={20} color="#16A085" />
+              <Text style={styles.navRowText}>{t('family.screens.locationHistory.title')}</Text>
               <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
             </Pressable>
 

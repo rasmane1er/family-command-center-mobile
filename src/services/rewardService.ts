@@ -5,7 +5,7 @@ export function fetchRewards(): Promise<{ rewards: Reward[] }> {
   return apiRequest('/rewards');
 }
 
-export function createReward(reward: Reward): Promise<{ reward: Reward }> {
+export function createReward(reward: Reward & { screenMinutes?: number }): Promise<{ reward: Reward }> {
   return apiRequest('/rewards', { method: 'POST', body: JSON.stringify(reward) });
 }
 
@@ -35,7 +35,7 @@ export function createRewardCatalogItem(item: RewardCatalogItem): Promise<{ item
 
 export function updateRewardCatalogItemRemote(
   id: string,
-  updates: Pick<RewardCatalogItem, 'name' | 'description' | 'cost'>,
+  updates: Pick<RewardCatalogItem, 'name' | 'description' | 'cost' | 'screenMinutes'>,
 ): Promise<{ item: RewardCatalogItem }> {
   return apiRequest(`/rewards/catalog/${id}`, { method: 'PATCH', body: JSON.stringify(updates) });
 }

@@ -91,7 +91,7 @@ function TabItem({
   );
 }
 
-const HIDDEN_SCREENS = new Set(['ReceiptScanner', 'EnterPairingCode', 'RegisterChildDevice', 'ScanItem', 'GuardianChat', 'BlockedSites', 'RecipeCookMode']);
+const HIDDEN_SCREENS = new Set(['ReceiptScanner', 'EnterPairingCode', 'RegisterChildDevice', 'ScanItem', 'GuardianChat', 'BlockedSites', 'WebProtection', 'LocationHistory', 'RecipeCookMode']);
 
 export function CustomTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();

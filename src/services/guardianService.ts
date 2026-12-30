@@ -36,6 +36,17 @@ export function fetchDevices(): Promise<{ devices: ChildDevice[] }> {
   return apiRequest('/guardian/devices');
 }
 
+export function saveWebSites(
+  deviceId: string,
+  blockedSites: string[],
+  allowedSites: string[],
+): Promise<{ blockedSites: string[]; allowedSites: string[] }> {
+  return apiRequest(`/guardian/devices/${deviceId}/web-sites`, {
+    method: 'PUT',
+    body: JSON.stringify({ blockedSites, allowedSites }),
+  });
+}
+
 export function fetchInstalledApps(deviceId: string): Promise<{ apps: { packageName: string; label: string }[] }> {
   return apiRequest(`/guardian/devices/${deviceId}/installed-apps`);
 }
@@ -230,6 +241,9 @@ export function updateScreenTimeRule(
     allowedApps: string[];
     scheduledDowntime: ScheduledDowntime[];
     isActive: boolean;
+    weekdayLimits: ScreenTimeRule['weekdayLimits'];
+    appLimits: ScreenTimeRule['appLimits'];
+    approveNewApps: boolean;
   }>
 ): Promise<{ rule: ScreenTimeRule }> {
   return apiRequest(`/guardian/screen-time/${id}`, {
@@ -376,4 +390,17 @@ export function postChildNotification(
     method: 'POST',
     body: JSON.stringify(n),
   });
+}
+
+export interface LocationPoint {
+  id: string;
+  lat: number;
+  lng: number;
+  address: string | null;
+  createdAt: string;
+}
+
+/** Where a child phone has been, newest first. */
+export function fetchLocationHistory(deviceId: string): Promise<{ points: LocationPoint[] }> {
+  return apiRequest(`/guardian/devices/${deviceId}/locations`);
 }

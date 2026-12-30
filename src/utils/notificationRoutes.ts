@@ -68,6 +68,8 @@ export function targetForData(data: Data | undefined): NotificationTarget | null
       return { tab: 'Home' };
     case 'join_request':
       return { tab: 'Family', screen: 'JoinRequests' };
+    case 'new_app':
+      return { tab: 'Family', screen: 'ScreenTime' };
     case 'approval_request':
       return { tab: 'Family', screen: 'ApprovalRequests' };
     case 'geofence':
@@ -76,6 +78,7 @@ export function targetForData(data: Data | undefined): NotificationTarget | null
     case 'exited':
     case 'low_battery':
     case 'tamper_alert':
+    case 'web_filter_alert':
     case 'device_status_changed':
     case 'child_notification':
       return device();

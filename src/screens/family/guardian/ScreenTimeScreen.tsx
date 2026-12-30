@@ -25,6 +25,7 @@ import { CollapsibleHeader } from '../../../components/common/CollapsibleHeader'
 import type { DayOfWeek, ScheduledDowntime, ScreenTimeRule } from '../../../types';
 import { useTranslation } from 'react-i18next';
 import { fetchInstalledApps } from '../../../services/guardianService';
+import { ScreenTimeExtras } from './ScreenTimeExtras';
 
 const ALL_DAYS: DayOfWeek[] = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 
@@ -109,6 +110,10 @@ export function ScreenTimeScreen({ navigation }: any) {
   const removeScreenTimeRule = useGuardianStore((s) => s.removeScreenTimeRule);
   const devices = useGuardianStore((s) => s.devices);
   const sendCommand = useGuardianStore((s) => s.sendCommand);
+  const hydrate = useGuardianStore((s) => s.hydrate);
+
+  // The server adds newly installed apps to the blocked list by itself.
+  useEffect(() => { hydrate(); }, [hydrate]);
 
   const members = useFamilyStore((s) => s.members);
   const family = useFamilyStore((s) => s.family);
@@ -116,6 +121,8 @@ export function ScreenTimeScreen({ navigation }: any) {
   const [selectedMemberId, setSelectedMemberId] = useState<string | null>(null);
   const [showAddDowntime, setShowAddDowntime] = useState(false);
   const [showAddApp, setShowAddApp] = useState(false);
+  // The app list is used both to block an app and to give it a daily allowance.
+  const [pickerMode, setPickerMode] = useState<'block' | 'limit'>('block');
 
   const [dtLabel, setDtLabel] = useState('');
   const [dtStart, setDtStart] = useState('22:00');
@@ -161,6 +168,10 @@ export function ScreenTimeScreen({ navigation }: any) {
     }
   }, [activeDevice]);
 
+  // For showing blocked apps by name rather than by package.
+  useEffect(() => { loadInstalledApps(); }, [activeDevice?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  const appName = (pkg: string) => installedApps.find((a) => a.packageName === pkg)?.label ?? pkg;
+
   const handleToggleApp = (pkg: string, currentlyBlocked: boolean) => {
     const rid = ensureRule();
     const existing = memberRule?.blockedApps ?? [];
@@ -191,6 +202,27 @@ export function ScreenTimeScreen({ navigation }: any) {
     addScreenTimeRule(newRule);
 
     return id;
+  };
+
+  const saveRule = (updates: Partial<ScreenTimeRule>) => {
+    if (!activeMemberId) return;
+    updateScreenTimeRule(ensureRule(), updates);
+  };
+
+  const openPicker = (mode: 'block' | 'limit') => {
+    setPickerMode(mode);
+    setAppsSearch('');
+    setShowAddApp(true);
+    loadInstalledApps();
+  };
+
+  const toggleAppLimit = (packageName: string, label: string) => {
+    const limits = memberRule?.appLimits ?? [];
+    saveRule({
+      appLimits: limits.some((a) => a.packageName === packageName)
+        ? limits.filter((a) => a.packageName !== packageName)
+        : [...limits, { packageName, label, minutes: 60 }],
+    });
   };
 
   const handleLimitChange = (delta: number) => {
@@ -281,6 +313,13 @@ export function ScreenTimeScreen({ navigation }: any) {
 
     const rid = ensureRule();
     const pkg = resolvePackageName(appInput);
+
+    if (pickerMode === 'limit') {
+      if (!(memberRule?.appLimits ?? []).some((a) => a.packageName === pkg)) toggleAppLimit(pkg, appInput.trim());
+      setAppInput('');
+      setShowAddApp(false);
+      return;
+    }
 
     const existing = memberRule?.blockedApps ?? [];
     if (existing.includes(pkg)) { setAppInput(''); setShowAddApp(false); return; }
@@ -541,6 +580,14 @@ export function ScreenTimeScreen({ navigation }: any) {
                 </View>
               </View>
 
+              <ScreenTimeExtras
+                rule={memberRule}
+                platform={activeDevice?.platform}
+                limitSteps={LIMIT_STEPS}
+                onChange={saveRule}
+                onAddAppLimit={() => openPicker('limit')}
+              />
+
               <View style={[styles.card, shadows.card]}>
                 <View style={styles.cardHeaderRow}>
                   <View style={styles.cardHeader}>
@@ -601,11 +648,7 @@ export function ScreenTimeScreen({ navigation }: any) {
                   </View>
 
                   <Pressable accessibilityRole="button"
-                    onPress={() => {
-                      setAppsSearch('');
-                      setShowAddApp(true);
-                      loadInstalledApps();
-                    }}
+                    onPress={() => openPicker('block')}
                     style={styles.smallAddBtn}
                   >
                     <Ionicons name="add" size={18} color={colors.primary} />
@@ -627,7 +670,7 @@ export function ScreenTimeScreen({ navigation }: any) {
                       color={colors.danger}
                     />
                     <Text style={styles.appChipText} numberOfLines={1}>
-                      {pkg}
+                      {appName(pkg)}
                     </Text>
                     <Pressable accessibilityRole="button" onPress={() => handleRemoveApp(pkg)}>
                       <Ionicons
@@ -759,7 +802,9 @@ export function ScreenTimeScreen({ navigation }: any) {
         <View style={styles.modal}>
           <View style={styles.modalHandle} />
           <View style={styles.pickerHeader}>
-            <Text style={styles.modalTitle}>Block Apps</Text>
+            <Text style={styles.modalTitle}>
+              {pickerMode === 'limit' ? t('family.screens.limits.appAdd') : 'Block Apps'}
+            </Text>
             <Pressable accessibilityRole="button" onPress={() => setShowAddApp(false)} style={styles.pickerClose}>
               <Ionicons name="close" size={22} color={colors.text} />
             </Pressable>
@@ -797,7 +842,9 @@ export function ScreenTimeScreen({ navigation }: any) {
                 placeholderTextColor={colors.textMuted}
               />
               <Pressable accessibilityRole="button" style={[styles.saveBtn, { marginHorizontal: 16, marginTop: 12 }]} onPress={handleAddApp}>
-                <Text style={styles.saveBtnText}>Block App</Text>
+                <Text style={styles.saveBtnText}>
+                  {pickerMode === 'limit' ? t('family.screens.limits.appAdd') : 'Block App'}
+                </Text>
               </Pressable>
             </View>
           ) : (
@@ -811,11 +858,15 @@ export function ScreenTimeScreen({ navigation }: any) {
               style={{ flex: 1 }}
               contentContainerStyle={{ paddingBottom: 40 }}
               renderItem={({ item }) => {
-                const isBlocked = (memberRule?.blockedApps ?? []).includes(item.packageName);
+                const isBlocked = pickerMode === 'limit'
+                  ? (memberRule?.appLimits ?? []).some((a) => a.packageName === item.packageName)
+                  : (memberRule?.blockedApps ?? []).includes(item.packageName);
                 return (
                   <Pressable accessibilityRole="button"
                     style={styles.appPickerRow}
-                    onPress={() => handleToggleApp(item.packageName, isBlocked)}
+                    onPress={() => (pickerMode === 'limit'
+                      ? toggleAppLimit(item.packageName, item.label)
+                      : handleToggleApp(item.packageName, isBlocked))}
                   >
                     <View style={[styles.appPickerIcon, { backgroundColor: isBlocked ? '#fef2f2' : '#f5f5f5' }]}>
                       <Ionicons

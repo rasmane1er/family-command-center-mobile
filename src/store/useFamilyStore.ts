@@ -83,7 +83,7 @@ interface FamilyState {
   awardPoints: (memberId: string, points: number) => void;
 
   addRewardCatalogItem: (item: RewardCatalogItem) => void;
-  updateRewardCatalogItem: (id: string, updates: Pick<RewardCatalogItem, 'name' | 'description' | 'cost'>) => void;
+  updateRewardCatalogItem: (id: string, updates: Pick<RewardCatalogItem, 'name' | 'description' | 'cost' | 'screenMinutes'>) => void;
   deleteRewardCatalogItem: (id: string) => void;
   fetchRewardCatalog: () => Promise<void>;
   // One-time starter catalog so the Store tab isn't empty on a brand-new

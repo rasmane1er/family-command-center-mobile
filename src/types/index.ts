@@ -693,6 +693,8 @@ export interface RewardCatalogItem {
   name: string;
   description?: string;
   cost: number;
+  /** Extra screen time added to the child's phone when redeemed. */
+  screenMinutes?: number;
   icon?: string;
   color?: string;
 }
@@ -1123,6 +1125,11 @@ export interface ScreenTimeRule {
   scheduledDowntime: ScheduledDowntime[];
   isActive: boolean;
   createdAt: string;
+  /** 'mon'..'sun' limits that replace the everyday one. */
+  weekdayLimits?: Partial<Record<DayOfWeek, number>>;
+  /** Daily allowance for single apps (Android). */
+  appLimits?: { packageName: string; label: string; minutes: number }[];
+  approveNewApps?: boolean;
 }
 
 export type ChildDeviceStatus = 'online' | 'offline' | 'restricted' | 'school_mode' | 'bedtime';
@@ -1151,6 +1158,10 @@ export interface ChildDevice {
   // Single source of truth for guardian-set control state
   controlMode: 'normal' | 'locked' | 'school' | 'bedtime';
   webFilterEnabled: boolean;
+  // As the child phone reports it; missing on phones with an older app.
+  webFilterState?: 'off' | 'active' | 'stopped' | 'private_dns' | null;
+  webBlockedSites?: string[];
+  webAllowedSites?: string[];
   blockedApps: string[] | null;
 }
 

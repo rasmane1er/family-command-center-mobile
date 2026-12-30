@@ -44,6 +44,7 @@ export function RewardsScreen({ navigation, route }: any) {
   const [rewardName, setRewardName] = useState('');
   const [rewardDesc, setRewardDesc] = useState('');
   const [rewardCost, setRewardCost] = useState('');
+  const [rewardMinutes, setRewardMinutes] = useState('');
   const [showAdjust, setShowAdjust] = useState(false);
   const [adjustAmount, setAdjustAmount] = useState('');
   const members = useFamilyStore((s) => s.members);
@@ -150,6 +151,7 @@ export function RewardsScreen({ navigation, route }: any) {
               redeemedAt: new Date().toISOString(),
               icon: reward.icon,
               color: reward.color,
+              ...(reward.screenMinutes ? { screenMinutes: reward.screenMinutes } : {}),
             });
             const details = { name: activeChild.name, reward: reward.name, cost: reward.cost };
             addNotification({
@@ -174,6 +176,7 @@ export function RewardsScreen({ navigation, route }: any) {
     setRewardName(item?.name ?? '');
     setRewardDesc(item?.description ?? '');
     setRewardCost(item ? String(item.cost) : '');
+    setRewardMinutes(item?.screenMinutes ? String(item.screenMinutes) : '');
     setShowRewardForm(true);
   };
 
@@ -183,7 +186,14 @@ export function RewardsScreen({ navigation, route }: any) {
       Alert.alert(t('rewards.missingTitle'), t('rewards.missingBody'));
       return;
     }
-    const details = { name: rewardName.trim(), description: rewardDesc.trim(), cost };
+    const screenMinutes = Math.min(1440, Math.max(0, Math.round(Number(rewardMinutes.trim()) || 0)));
+    const details = {
+      name: rewardName.trim(),
+      description: rewardDesc.trim(),
+      cost,
+      // Sent as 0 only to clear minutes the reward already had.
+      ...(screenMinutes || editingReward?.screenMinutes ? { screenMinutes } : {}),
+    };
     if (editingReward) {
       updateRewardCatalogItem(editingReward.id, details);
     } else {
@@ -530,10 +540,20 @@ export function RewardsScreen({ navigation, route }: any) {
 
           <Text style={styles.modalLabel}>{t('rewards.costLabel')}</Text>
           <TextInput accessibilityLabel={t('rewards.costLabel')}
-            style={[styles.modalInput, { marginBottom: 24 }]}
+            style={styles.modalInput}
             placeholder={t('rewards.costPlaceholder')}
             value={rewardCost}
             onChangeText={setRewardCost}
+            keyboardType="number-pad"
+            placeholderTextColor={colors.textMuted}
+          />
+
+          <Text style={styles.modalLabel}>{t('rewards.minutesLabel')}</Text>
+          <TextInput accessibilityLabel={t('rewards.minutesLabel')}
+            style={[styles.modalInput, { marginBottom: 24 }]}
+            placeholder="30"
+            value={rewardMinutes}
+            onChangeText={setRewardMinutes}
             keyboardType="number-pad"
             placeholderTextColor={colors.textMuted}
           />

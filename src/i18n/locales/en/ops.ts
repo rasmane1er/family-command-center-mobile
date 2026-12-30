@@ -91,6 +91,7 @@ export default {
     descPlaceholder: 'e.g. Pick the pizza toppings',
     costLabel: 'Point Cost *',
     costPlaceholder: 'e.g. 200',
+    minutesLabel: "Extra screen time (minutes, optional)",
     adjustPoints: 'Adjust points',
     adjustTitle: '{{name}}\'s points',
     adjustAmount: 'Number of points',
